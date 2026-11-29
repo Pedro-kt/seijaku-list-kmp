@@ -5,6 +5,12 @@ import com.yumedev.seijakulistkmp.features.achievements.data.checker.MetricsCalc
 import com.yumedev.seijakulistkmp.features.achievements.data.checker.RequirementEngine
 import com.yumedev.seijakulistkmp.features.achievements.data.repository.AchievementsRepositoryImpl
 import com.yumedev.seijakulistkmp.features.achievements.domain.repository.AchievementsRepository
+import com.yumedev.seijakulistkmp.features.achievements.domain.usecases.CheckAchievementsUseCase
+import com.yumedev.seijakulistkmp.features.achievements.domain.usecases.GetAchievementsUseCase
+import com.yumedev.seijakulistkmp.features.achievements.domain.usecases.GetUserAchievementsWithProgressUseCase
+import com.yumedev.seijakulistkmp.features.achievements.domain.usecases.GetUserLevelUseCase
+import com.yumedev.seijakulistkmp.features.achievements.domain.usecases.RecalculateAchievementsUseCase
+import com.yumedev.seijakulistkmp.features.achievements.domain.usecases.UnlockAchievementUseCase
 import com.yumedev.seijakulistkmp.features.tracking.data.local.TrackingDatabase
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.bind
@@ -22,4 +28,11 @@ val achievementsModule = module {
     singleOf(::AchievementChecker)
 
     singleOf(::AchievementsRepositoryImpl) bind AchievementsRepository::class
+
+    singleOf(::GetAchievementsUseCase)
+    singleOf(::GetUserAchievementsWithProgressUseCase)
+    singleOf(::GetUserLevelUseCase)
+    singleOf(::UnlockAchievementUseCase)
+    singleOf(::CheckAchievementsUseCase)
+    singleOf(::RecalculateAchievementsUseCase)
 }
