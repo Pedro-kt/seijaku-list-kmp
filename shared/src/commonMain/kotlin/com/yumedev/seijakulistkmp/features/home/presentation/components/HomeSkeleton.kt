@@ -253,53 +253,25 @@ fun QuickFilterChipsSkeleton(modifier: Modifier = Modifier) {
         label = "shimmer"
     )
 
-    Column(
+    LazyRow(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        contentPadding = PaddingValues(horizontal = 16.dp)
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            repeat(2) {
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(44.dp)
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(
-                            brush = Brush.linearGradient(
-                                colors = shimmerColors,
-                                start = androidx.compose.ui.geometry.Offset(translateAnim - 1000f, 0f),
-                                end = androidx.compose.ui.geometry.Offset(translateAnim, 0f)
-                            )
+        items(4) {
+            Box(
+                modifier = Modifier
+                    .width(130.dp)
+                    .height(32.dp)
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(
+                        brush = Brush.linearGradient(
+                            colors = shimmerColors,
+                            start = androidx.compose.ui.geometry.Offset(translateAnim - 1000f, 0f),
+                            end = androidx.compose.ui.geometry.Offset(translateAnim, 0f)
                         )
-                )
-            }
-        }
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            repeat(2) {
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(44.dp)
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(
-                            brush = Brush.linearGradient(
-                                colors = shimmerColors,
-                                start = androidx.compose.ui.geometry.Offset(translateAnim - 1000f, 0f),
-                                end = androidx.compose.ui.geometry.Offset(translateAnim, 0f)
-                            )
-                        )
-                )
-            }
+                    )
+            )
         }
     }
 }
