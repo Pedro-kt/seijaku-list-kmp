@@ -1,5 +1,8 @@
 package com.yumedev.seijakulistkmp.di
 
+import com.yumedev.seijakulistkmp.features.achievements.data.checker.AchievementChecker
+import com.yumedev.seijakulistkmp.features.achievements.data.checker.MetricsCalculator
+import com.yumedev.seijakulistkmp.features.achievements.data.checker.RequirementEngine
 import com.yumedev.seijakulistkmp.features.achievements.data.repository.AchievementsRepositoryImpl
 import com.yumedev.seijakulistkmp.features.achievements.domain.repository.AchievementsRepository
 import com.yumedev.seijakulistkmp.features.tracking.data.local.TrackingDatabase
@@ -13,6 +16,10 @@ val achievementsModule = module {
     single { get<TrackingDatabase>().achievementCategoryDao() }
     single { get<TrackingDatabase>().userAchievementDao() }
     single { get<TrackingDatabase>().userLevelDao() }
+
+    singleOf(::MetricsCalculator)
+    singleOf(::RequirementEngine)
+    singleOf(::AchievementChecker)
 
     singleOf(::AchievementsRepositoryImpl) bind AchievementsRepository::class
 }

@@ -1,0 +1,71 @@
+package com.yumedev.seijakulistkmp.features.achievements.data.checker
+
+import com.yumedev.seijakulistkmp.features.achievements.domain.models.UserMetrics
+import com.yumedev.seijakulistkmp.features.detail.data.local.dao.FavoriteEpisodeDao
+import com.yumedev.seijakulistkmp.features.profile.data.local.dao.UserProfileDao
+import com.yumedev.seijakulistkmp.features.tracking.data.local.dao.MediaListDao
+import kotlinx.coroutines.flow.firstOrNull
+
+class MetricsCalculator(
+    private val userProfileDao: UserProfileDao,
+    private val mediaListDao: MediaListDao,
+    private val favoriteEpisodeDao: FavoriteEpisodeDao
+) {
+
+    suspend fun calculateMetrics(userId: String): UserMetrics {
+        val userProfile = userProfileDao.getCurrentProfile().firstOrNull()
+        val allEntries = mediaListDao.getAllEntries()
+
+        val animeEntries = allEntries.filter { it.mediaType == "ANIME" }
+        val mangaEntries = allEntries.filter { it.mediaType == "MANGA" }
+
+        val completedAnime = animeEntries.count { it.status == "COMPLETED" }
+        val completedManga = mangaEntries.count { it.status == "COMPLETED" }
+
+        val ratingsGiven = allEntries.count { it.score != null && it.score!! > 0 }
+        val perfectScores = allEntries.count { it.score == 10f }
+
+        val scores = allEntries.mapNotNull { it.score }.filter { it > 0 }
+        val averageScore = if (scores.isNotEmpty()) {
+            scores.average().toFloat()
+        } else {
+            0f
+        }
+
+        val usedStatuses = allEntries.map { it.status }.toSet()
+
+        val completedLongSeries = animeEntries.count {
+            it.status == "COMPLETED" && (it.mediaTotalEpisodes ?: 0) >= 100
+        }
+
+        val completedVeryLongSeries = animeEntries.count {
+            it.status == "COMPLETED" && (it.mediaTotalEpisodes ?: 0) >= 200
+        }
+
+        return UserMetrics(
+            userId = userId,
+            episodesWatched = userProfile?.episodesWatched ?: 0,
+            chaptersRead = userProfile?.chaptersRead ?: 0,
+            volumesRead = userProfile?.volumesRead ?: 0,
+            minutesWatched = userProfile?.minutesWatched ?: 0,
+            totalEntries = allEntries.size,
+            animeCount = animeEntries.size,
+            mangaCount = mangaEntries.size,
+            completedCount = completedAnime + completedManga,
+            animeCompleted = completedAnime,
+            mangaCompleted = completedManga,
+            ratingsGiven = ratingsGiven,
+            perfectScores = perfectScores,
+            favoriteEpisodesCount = 0,
+            averageScore = averageScore,
+            uniqueGenres = emptySet(),
+            uniqueStudios = emptySet(),
+            uniqueDecades = emptySet(),
+            uniqueFormats = emptySet(),
+            usedStatuses = usedStatuses,
+            completedLongSeries = completedLongSeries,
+            completedVeryLongSeries = completedVeryLongSeries,
+            franchiseCompletions = emptyMap()
+        )
+    }
+}
