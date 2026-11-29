@@ -413,6 +413,9 @@ private fun AnimeTabContent(
                 list = state.continueWatchingList,
                 onUpdateProgress = { mediaId, newProgress ->
                     viewModel.updateAnimeProgress(mediaId, newProgress)
+                },
+                onMediaClick = { mediaId ->
+                    onAnimeClick(mediaId)
                 }
             )
         }
@@ -631,6 +634,9 @@ private fun MangaTabContent(
                 list = state.continueReadingList,
                 onUpdateProgress = { mediaId, newProgress ->
                     viewModel.updateMangaProgress(mediaId, newProgress)
+                },
+                onMediaClick = { mediaId ->
+                    onMangaClick(mediaId)
                 }
             )
         }

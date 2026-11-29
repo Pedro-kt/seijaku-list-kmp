@@ -137,11 +137,17 @@ fun MediaProgressCard(
         MediaType.MANGA -> totalChapters?.let { "$displayProgress/$it" } ?: "$displayProgress"
     }
 
-    val canDecrement = temporaryProgress != null && temporaryProgress > 0
+    val canDecrement = temporaryProgress != null && temporaryProgress > (originalProgress ?: entry.progress)
 
     LaunchedEffect(lastActionTime) {
         if (lastActionTime > 0L) {
             delay(3000)
+            showDecrementButton = false
+        }
+    }
+
+    LaunchedEffect(canDecrement) {
+        if (!canDecrement) {
             showDecrementButton = false
         }
     }
@@ -188,7 +194,7 @@ fun MediaProgressCard(
                 modifier = Modifier.wrapContentWidth(),
                 shape = RoundedCornerShape(50),
                 colors = FloatingToolbarDefaults.standardFloatingToolbarColors(
-                    toolbarContainerColor = MaterialTheme.colorScheme.surfaceVariant
+                    toolbarContainerColor = MaterialTheme.colorScheme.primaryContainer
                 ),
                 contentPadding = PaddingValues(
                     horizontal = responsive.mediumPadding,
@@ -203,10 +209,13 @@ fun MediaProgressCard(
                 if (showDecrement) {
                     DecrementChip(
                         onDecrementClick = {
-                            onDecrementProgress()
-                            showDecrementButton = true
-                            lastActionTime = System.currentTimeMillis()
-                        }
+                            if (canDecrement) {
+                                onDecrementProgress()
+                                showDecrementButton = true
+                                lastActionTime = System.currentTimeMillis()
+                            }
+                        },
+                        enabled = canDecrement
                     )
                 } else {
                     StatusChip(
@@ -315,6 +324,7 @@ fun MediaProgressCard(
 @Composable
 private fun DecrementChip(
     onDecrementClick: () -> Unit,
+    enabled: Boolean = true,
     modifier: Modifier = Modifier
 ) {
     val responsive = ResponsiveTheme.values
@@ -322,21 +332,22 @@ private fun DecrementChip(
     val isPressed by interactionSource.collectIsPressedAsState()
 
     val scale by animateFloatAsState(
-        targetValue = if (isPressed) InteractionAnimations.PRESS_SCALE else 1f,
+        targetValue = if (isPressed && enabled) InteractionAnimations.PRESS_SCALE else 1f,
         animationSpec = ExpressiveMotion.quickSpring
     )
 
     val backgroundAlpha by animateFloatAsState(
-        targetValue = if (isPressed) 0.2f else 0.12f,
+        targetValue = if (isPressed && enabled) 0.2f else 0.12f,
         animationSpec = ExpressiveMotion.smoothSpring
     )
 
     Surface(
-        onClick = onDecrementClick,
+        onClick = { if (enabled) onDecrementClick() },
         modifier = modifier.scale(scale),
         shape = RoundedCornerShape(50),
         color = MaterialTheme.colorScheme.surface,
-        interactionSource = interactionSource
+        interactionSource = interactionSource,
+        enabled = enabled
     ) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(responsive.smallSpacing),
@@ -346,13 +357,13 @@ private fun DecrementChip(
             Icon(
                 imageVector = TablerIcons.Outlined.Minus,
                 contentDescription = stringResource(Res.string.list_decrease),
-                tint = MaterialTheme.colorScheme.onSurface,
+                tint = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
                 modifier = Modifier.size(16.dp)
             )
             Text(
                 text = stringResource(Res.string.list_decrease),
                 style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurface,
+                color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
                 fontWeight = FontWeight.SemiBold
             )
         }
@@ -418,7 +429,7 @@ private fun StatusChip(
         Text(
             text = statusText,
             style = MaterialTheme.typography.labelLarge,
-            color = statusColor,
+            color = MaterialTheme.colorScheme.onSurface,
             fontWeight = FontWeight.SemiBold,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
         )

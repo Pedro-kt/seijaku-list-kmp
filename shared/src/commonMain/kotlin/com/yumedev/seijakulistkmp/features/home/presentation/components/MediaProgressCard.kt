@@ -7,6 +7,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -49,6 +50,7 @@ fun MediaProgressCard(
     entry: MediaListEntry,
     mediaType: MediaType,
     onUpdateProgress: (Int) -> Unit,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val responsive = ResponsiveTheme.values
@@ -76,6 +78,7 @@ fun MediaProgressCard(
     }
 
     Card(
+        onClick = onClick,
         modifier = modifier
             .width(280.dp)
             .height(responsive.continueWatchingCardHeight),

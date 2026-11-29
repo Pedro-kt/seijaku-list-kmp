@@ -23,6 +23,7 @@ import com.yumedev.seijakulistkmp.ui.theme.ResponsiveTheme
 fun ContinueReadingSection(
     list: List<MediaListEntry>,
     onUpdateProgress: (Int, Int) -> Unit,
+    onMediaClick: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
     if (list.size <= 1) return
@@ -55,7 +56,8 @@ fun ContinueReadingSection(
                     mediaType = MediaType.MANGA,
                     onUpdateProgress = { newProgress ->
                         onUpdateProgress(list[page].mediaId, newProgress)
-                    }
+                    },
+                    onClick = { onMediaClick(list[page].mediaId) }
                 )
             }
         }
