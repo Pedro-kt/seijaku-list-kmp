@@ -284,7 +284,11 @@ fun ProfileScreenContent(
                     onSettingsClick = onSettingsClick,
                     onAchievementsClick = onAchievementsClick,
                     onAddFavorite = onOpenFavoriteSelector,
-                    onFavoriteClick = { entry -> },
+                    onFavoriteClick = { entry ->
+                        entry.favoritePosition?.let { position ->
+                            onOpenFavoriteSelector(position)
+                        }
+                    },
                     onReorderFavorites = onReorderFavorites,
                     onEpisodeFavoriteClick = onEpisodeFavoriteClick,
                     onToggleEpisodesSearch = onToggleEpisodesSearch,
@@ -330,9 +334,15 @@ fun ProfileScreenContent(
                     val allEntries by getMediaList(mediaType).collectAsState(initial = emptyList())
 
                     val excludedMediaIds = if (uiState.selectedTab == 0) {
-                        uiState.favoriteAnime.map { it.mediaId }.toSet()
+                        uiState.favoriteAnime
+                            .filter { it.favoritePosition != uiState.selectedFavoritePosition }
+                            .map { it.mediaId }
+                            .toSet()
                     } else {
-                        uiState.favoriteManga.map { it.mediaId }.toSet()
+                        uiState.favoriteManga
+                            .filter { it.favoritePosition != uiState.selectedFavoritePosition }
+                            .map { it.mediaId }
+                            .toSet()
                     }
 
                     FavoriteMediaSelectorBottomSheet(
