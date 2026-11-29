@@ -39,7 +39,7 @@ interface MediaListDao {
     @Query("""
         SELECT * FROM media_list_entries
         WHERE media_type = :mediaType AND status = :status
-        ORDER BY updated_at DESC
+        ORDER BY created_at DESC
     """)
     fun observeEntriesByTypeAndStatus(
         mediaType: String,

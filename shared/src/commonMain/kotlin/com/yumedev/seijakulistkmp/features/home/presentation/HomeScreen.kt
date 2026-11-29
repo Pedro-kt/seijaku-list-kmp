@@ -413,8 +413,7 @@ private fun AnimeTabContent(
                 list = state.continueWatchingList,
                 onUpdateProgress = { mediaId, newProgress ->
                     viewModel.updateAnimeProgress(mediaId, newProgress)
-                },
-                modifier = Modifier.padding(horizontal = responsive.horizontalPadding)
+                }
             )
         }
 
@@ -632,8 +631,7 @@ private fun MangaTabContent(
                 list = state.continueReadingList,
                 onUpdateProgress = { mediaId, newProgress ->
                     viewModel.updateMangaProgress(mediaId, newProgress)
-                },
-                modifier = Modifier.padding(horizontal = responsive.horizontalPadding)
+                }
             )
         }
 
