@@ -1,6 +1,13 @@
 package com.yumedev.seijakulistkmp.features.main.presentation
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -79,10 +86,30 @@ fun MainScreenContent() {
             }
         }
     ) { paddingValues ->
-        Box(
-            modifier = Modifier.fillMaxSize()
-        ) {
-            when (selectedItem) {
+        AnimatedContent(
+            targetState = selectedItem,
+            modifier = Modifier.fillMaxSize(),
+            transitionSpec = {
+                val isForward = targetState.index > initialState.index
+                val slideDirection = if (isForward) 1 else -1
+                val enterOffset = slideDirection * 1000
+                val exitOffset = -slideDirection * 1000
+
+                (slideInHorizontally(
+                    initialOffsetX = { enterOffset },
+                    animationSpec = tween(durationMillis = 300)
+                ) + fadeIn(
+                    animationSpec = tween(durationMillis = 300)
+                )) togetherWith (slideOutHorizontally(
+                    targetOffsetX = { exitOffset },
+                    animationSpec = tween(durationMillis = 300)
+                ) + fadeOut(
+                    animationSpec = tween(durationMillis = 300)
+                ))
+            },
+            label = "BottomNavTransition"
+        ) { targetItem ->
+            when (targetItem) {
                 BottomNavItem.Home -> HomeScreenContent(
                     onNavigateToSearch = {
                         shouldExpandSearch = true
