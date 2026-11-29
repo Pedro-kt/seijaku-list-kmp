@@ -222,7 +222,9 @@ class MangaHomeViewModel(
                 totalEpisodes = null,
                 totalChapters = currentDetail.chapters,
                 totalVolumes = currentDetail.volumes,
-                mediaStatus = currentDetail.status
+                mediaStatus = currentDetail.status,
+                format = currentDetail.format,
+                startYear = currentDetail.year
             )
 
             val result = if (existingEntry != null) {
@@ -295,10 +297,17 @@ class MangaHomeViewModel(
         viewModelScope.launch {
             isUpdating = true
 
+            val entry = _state.value.continueReadingList.find { it.mediaId == mediaId }
+            val maxProgress = entry?.mediaInfo?.totalChapters
+
+            val shouldComplete = maxProgress != null && newProgress >= maxProgress
+            val newStatus = if (shouldComplete) MediaListStatus.COMPLETED else null
+
             updateListEntryUseCase(
                 mediaId = mediaId,
                 mediaType = MediaType.MANGA,
-                progress = newProgress
+                progress = newProgress,
+                status = newStatus
             )
 
             isUpdating = false

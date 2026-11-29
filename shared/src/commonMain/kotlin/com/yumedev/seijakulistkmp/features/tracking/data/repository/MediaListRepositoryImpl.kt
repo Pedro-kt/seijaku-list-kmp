@@ -62,7 +62,9 @@ class MediaListRepositoryImpl(
             mediaTotalEpisodes = mediaInfo.totalEpisodes,
             mediaTotalChapters = mediaInfo.totalChapters,
             mediaTotalVolumes = mediaInfo.totalVolumes,
-            mediaStatus = mediaInfo.mediaStatus
+            mediaStatus = mediaInfo.mediaStatus,
+            mediaFormat = mediaInfo.format,
+            mediaStartYear = mediaInfo.startYear
         )
 
         val id = mediaListDao.insertEntry(entity)

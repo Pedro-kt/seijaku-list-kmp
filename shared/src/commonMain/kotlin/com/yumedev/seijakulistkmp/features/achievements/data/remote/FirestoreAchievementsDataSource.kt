@@ -2,6 +2,7 @@ package com.yumedev.seijakulistkmp.features.achievements.data.remote
 
 import com.yumedev.seijakulistkmp.core.domain.model.Result
 import com.yumedev.seijakulistkmp.features.achievements.data.remote.dto.UserAchievementDto
+import com.yumedev.seijakulistkmp.features.achievements.data.remote.dto.UserLevelDto
 import dev.gitlive.firebase.Firebase
 import dev.gitlive.firebase.firestore.firestore
 import kotlinx.coroutines.flow.Flow
@@ -88,5 +89,29 @@ class FirestoreAchievementsDataSource {
                 println("Error observing achievements: ${e.message}")
                 emit(emptyList())
             }
+    }
+
+    suspend fun saveUserLevel(uid: String, userLevel: UserLevelDto): Result<Unit> {
+        return try {
+            val docRef = usersCollection.document(uid).collection("user_level").document("current")
+            docRef.set(userLevel)
+            Result.Success(Unit)
+        } catch (e: Exception) {
+            Result.Failure(Exception("Failed to save user level to Firestore: ${e.message}"))
+        }
+    }
+
+    suspend fun getUserLevel(uid: String): Result<UserLevelDto?> {
+        return try {
+            val document = usersCollection.document(uid).collection("user_level").document("current").get()
+            val userLevel = if (document.exists) {
+                document.data<UserLevelDto>()
+            } else {
+                null
+            }
+            Result.Success(userLevel)
+        } catch (e: Exception) {
+            Result.Failure(Exception("Failed to get user level from Firestore: ${e.message}"))
+        }
     }
 }

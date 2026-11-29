@@ -92,8 +92,9 @@ class ProfileRepositoryImpl(
         val mangaEntries = allEntries.filter { it.mediaType == "MANGA" }
 
         val animeCount = animeEntries.size
-        val animeMeanScore = if (animeEntries.isNotEmpty()) {
-            animeEntries.mapNotNull { it.score?.toDouble() }.average()
+        val animeScores = animeEntries.mapNotNull { it.score?.toDouble() }
+        val animeMeanScore = if (animeScores.isNotEmpty()) {
+            animeScores.average()
         } else {
             0.0
         }
@@ -101,13 +102,16 @@ class ProfileRepositoryImpl(
         val minutesWatched = animeEntries.sumOf { it.progress * 24 }
 
         val mangaCount = mangaEntries.size
-        val mangaMeanScore = if (mangaEntries.isNotEmpty()) {
-            mangaEntries.mapNotNull { it.score?.toDouble() }.average()
+        val mangaScores = mangaEntries.mapNotNull { it.score?.toDouble() }
+        val mangaMeanScore = if (mangaScores.isNotEmpty()) {
+            mangaScores.average()
         } else {
             0.0
         }
         val chaptersRead = mangaEntries.sumOf { it.progress }
         val volumesRead = mangaEntries.sumOf { it.progressVolumes ?: 0 }
+
+        val now = Clock.System.now().toEpochMilliseconds()
 
         userProfileDao.updateStatistics(
             profileId = profile.id,
@@ -119,8 +123,35 @@ class ProfileRepositoryImpl(
             mangaMeanScore = mangaMeanScore,
             chaptersRead = chaptersRead,
             volumesRead = volumesRead,
-            updatedAt = Clock.System.now().toEpochMilliseconds(),
+            updatedAt = now,
         )
+
+        val userId = Firebase.auth.currentUser?.uid
+        if (userId != null) {
+            val statisticsUpdates = mapOf(
+                "statistics" to mapOf(
+                    "anime" to mapOf(
+                        "count" to animeCount,
+                        "episodesWatched" to episodesWatched,
+                        "minutesWatched" to minutesWatched,
+                        "meanScore" to animeMeanScore,
+                        "chaptersRead" to 0,
+                        "volumesRead" to 0
+                    ),
+                    "manga" to mapOf(
+                        "count" to mangaCount,
+                        "chaptersRead" to chaptersRead,
+                        "volumesRead" to volumesRead,
+                        "meanScore" to mangaMeanScore,
+                        "episodesWatched" to 0,
+                        "minutesWatched" to 0
+                    )
+                ),
+                "updatedAt" to now
+            )
+
+            firestoreProfileDataSource.updateProfile(userId, statisticsUpdates)
+        }
     }
 
     override suspend fun hasLocalProfile(): Boolean {

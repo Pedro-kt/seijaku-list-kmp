@@ -5,6 +5,7 @@ import com.yumedev.seijakulistkmp.features.achievements.data.checker.MetricsCalc
 import com.yumedev.seijakulistkmp.features.achievements.data.checker.RequirementEngine
 import com.yumedev.seijakulistkmp.features.achievements.data.local.dao.AchievementDao
 import com.yumedev.seijakulistkmp.features.achievements.data.local.dao.UserAchievementDao
+import com.yumedev.seijakulistkmp.features.achievements.data.local.dao.UserLevelDao
 import com.yumedev.seijakulistkmp.features.achievements.data.mappers.toDomain
 import com.yumedev.seijakulistkmp.features.achievements.data.remote.FirestoreAchievementsDataSource
 import com.yumedev.seijakulistkmp.features.achievements.data.remote.mapper.toDto
@@ -19,6 +20,7 @@ import kotlinx.coroutines.launch
 class RecalculateAchievementsUseCase(
     private val achievementDao: AchievementDao,
     private val userAchievementDao: UserAchievementDao,
+    private val userLevelDao: UserLevelDao,
     private val metricsCalculator: MetricsCalculator,
     private val requirementEngine: RequirementEngine,
     private val unlockAchievementUseCase: UnlockAchievementUseCase,
@@ -40,6 +42,7 @@ class RecalculateAchievementsUseCase(
             if (achievementEntity.id in unlockedIds) continue
 
             val achievement = achievementEntity.toDomain()
+            val currentValue = requirementEngine.getCurrentValue(achievement.requirement, metrics)
             val isUnlocked = requirementEngine.evaluate(achievement.requirement, metrics)
 
             if (isUnlocked) {
@@ -49,7 +52,6 @@ class RecalculateAchievementsUseCase(
                 }
                 unlockedCount++
             } else {
-                val currentValue = requirementEngine.getCurrentValue(achievement.requirement, metrics)
                 val userAchievement = userAchievements.find { it.achievementId == achievement.id }
                 if (userAchievement != null && userAchievement.currentValue != currentValue) {
                     val updated = userAchievement.copy(
@@ -66,10 +68,33 @@ class RecalculateAchievementsUseCase(
                                 firestoreDataSource.saveAchievement(currentUser.uid, dto)
                             }
                         } catch (e: Exception) {
-                            println("Failed to sync achievement progress to Firestore: ${e.message}")
                         }
                     }
                 }
+            }
+        }
+
+        val currentLevel = userLevelDao.getUserLevel(userId).firstOrNull()
+        if (currentLevel != null) {
+            val unlockedList = userAchievements.filter { it.isUnlocked }.map { it.achievementId }
+            val actualUnlockedCount = unlockedList.size
+
+            if (currentLevel.achievementsUnlocked != actualUnlockedCount) {
+                val totalPoints = allAchievements
+                    .filter { it.id in unlockedList }
+                    .sumOf { it.points }
+
+                val newLevel = com.yumedev.seijakulistkmp.features.achievements.data.mappers.calculateLevelFromPoints(totalPoints)
+
+                val correctedLevel = currentLevel.copy(
+                    currentLevel = newLevel,
+                    totalPoints = totalPoints,
+                    achievementsUnlocked = actualUnlockedCount,
+                    totalAchievements = allAchievements.size,
+                    updatedAt = kotlinx.datetime.Clock.System.now().toEpochMilliseconds()
+                )
+
+                userLevelDao.updateUserLevel(correctedLevel)
             }
         }
 

@@ -7,6 +7,7 @@ import com.yumedev.seijakulistkmp.features.achievements.data.mappers.calculateLe
 import com.yumedev.seijakulistkmp.features.achievements.data.remote.FirestoreAchievementsDataSource
 import com.yumedev.seijakulistkmp.features.achievements.data.remote.mapper.toDto
 import com.yumedev.seijakulistkmp.features.achievements.domain.models.Achievement
+import com.yumedev.seijakulistkmp.features.achievements.data.local.entities.UserLevelEntity
 import com.yumedev.seijakulistkmp.features.achievements.domain.repository.AchievementsRepository
 import com.yumedev.seijakulistkmp.features.auth.domain.usecase.GetCurrentUserUseCase
 import kotlinx.coroutines.CoroutineScope
@@ -39,13 +40,14 @@ class UnlockAchievementUseCase(
             )
             userAchievementDao.updateUserAchievement(updated)
 
+            var updatedLevel: UserLevelEntity? = null
             val userLevel = userLevelDao.getUserLevel(userId).firstOrNull()
             if (userLevel != null) {
                 val newTotalPoints = userLevel.totalPoints + achievement.points
                 val newLevel = calculateLevelFromPoints(newTotalPoints)
                 val newAchievementsUnlocked = userLevel.achievementsUnlocked + 1
 
-                val updatedLevel = userLevel.copy(
+                updatedLevel = userLevel.copy(
                     currentLevel = newLevel,
                     totalPoints = newTotalPoints,
                     achievementsUnlocked = newAchievementsUnlocked,
@@ -60,9 +62,13 @@ class UnlockAchievementUseCase(
                     if (currentUser != null) {
                         val dto = updated.toDto()
                         firestoreDataSource.saveAchievement(currentUser.uid, dto)
+
+                        if (updatedLevel != null) {
+                            val levelDto = updatedLevel.toDto()
+                            firestoreDataSource.saveUserLevel(currentUser.uid, levelDto)
+                        }
                     }
                 } catch (e: Exception) {
-                    println("Failed to sync achievement to Firestore: ${e.message}")
                     val needsSyncUpdate = updated.copy(
                         needsSync = true,
                         isSynced = false

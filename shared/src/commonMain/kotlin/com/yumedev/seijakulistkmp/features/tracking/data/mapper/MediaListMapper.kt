@@ -33,7 +33,9 @@ fun MediaListEntryEntity.toDomain(): MediaListEntry {
                 totalEpisodes = mediaTotalEpisodes,
                 totalChapters = mediaTotalChapters,
                 totalVolumes = mediaTotalVolumes,
-                mediaStatus = mediaStatus
+                mediaStatus = mediaStatus,
+                format = mediaFormat,
+                startYear = mediaStartYear
             )
         } else null,
         mediaStatus = mediaStatus,
@@ -66,6 +68,8 @@ fun MediaListEntry.toEntity(): MediaListEntryEntity {
         mediaTotalChapters = mediaInfo?.totalChapters,
         mediaTotalVolumes = mediaInfo?.totalVolumes,
         mediaStatus = mediaStatus,
-        favoritePosition = favoritePosition
+        favoritePosition = favoritePosition,
+        mediaFormat = mediaInfo?.format,
+        mediaStartYear = mediaInfo?.startYear
     )
 }

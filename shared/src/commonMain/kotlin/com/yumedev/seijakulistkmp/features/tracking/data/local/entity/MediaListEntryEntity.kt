@@ -86,5 +86,11 @@ data class MediaListEntryEntity(
     val mediaStatus: String? = null,
 
     @ColumnInfo(name = "favorite_position")
-    val favoritePosition: Int? = null
+    val favoritePosition: Int? = null,
+
+    @ColumnInfo(name = "media_format")
+    val mediaFormat: String? = null,
+
+    @ColumnInfo(name = "media_start_year")
+    val mediaStartYear: Int? = null
 )

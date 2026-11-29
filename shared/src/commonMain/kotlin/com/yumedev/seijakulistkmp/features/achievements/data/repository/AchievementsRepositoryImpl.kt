@@ -97,41 +97,46 @@ class AchievementsRepositoryImpl(
     }
 
     override suspend fun initializeUserAchievements(userId: String) {
-        val existingLevel = userLevelDao.getUserLevel(userId).firstOrNull()
-        if (existingLevel != null) return
-
         val allAchievements = achievementDao.getAllAchievements().firstOrNull() ?: emptyList()
+        val existingUserAchievements = userAchievementDao.getAllByUser(userId)
         val now = Clock.System.now().toEpochMilliseconds()
 
+        val existingAchievementIds = existingUserAchievements.map { it.achievementId }.toSet()
+
         allAchievements.forEach { achievementEntity ->
-            val achievement = achievementEntity.toDomain()
-            val userAchievement = UserAchievementEntity(
-                id = 0,
-                userId = userId,
-                achievementId = achievement.id,
-                currentValue = 0,
-                targetValue = getTargetValue(achievement),
-                isUnlocked = false,
-                unlockedAt = null,
-                lastCheckedAt = now,
-                createdAt = now,
-                updatedAt = now,
-                isSynced = false,
-                needsSync = false
-            )
-            userAchievementDao.insertUserAchievement(userAchievement)
+            if (achievementEntity.id !in existingAchievementIds) {
+                val achievement = achievementEntity.toDomain()
+                val userAchievement = UserAchievementEntity(
+                    id = 0,
+                    userId = userId,
+                    achievementId = achievement.id,
+                    currentValue = 0,
+                    targetValue = getTargetValue(achievement),
+                    isUnlocked = false,
+                    unlockedAt = null,
+                    lastCheckedAt = now,
+                    createdAt = now,
+                    updatedAt = now,
+                    isSynced = false,
+                    needsSync = false
+                )
+                userAchievementDao.insertUserAchievement(userAchievement)
+            }
         }
 
-        val totalAchievements = allAchievements.size
-        val userLevel = UserLevelEntity(
-            userId = userId,
-            currentLevel = 1,
-            totalPoints = 0,
-            achievementsUnlocked = 0,
-            totalAchievements = totalAchievements,
-            updatedAt = now
-        )
-        userLevelDao.insertUserLevel(userLevel)
+        val existingLevel = userLevelDao.getUserLevel(userId).firstOrNull()
+        if (existingLevel == null) {
+            val totalAchievements = allAchievements.size
+            val userLevel = UserLevelEntity(
+                userId = userId,
+                currentLevel = 1,
+                totalPoints = 0,
+                achievementsUnlocked = 0,
+                totalAchievements = totalAchievements,
+                updatedAt = now
+            )
+            userLevelDao.insertUserLevel(userLevel)
+        }
     }
 
     override suspend fun checkAndUnlockAchievements(

@@ -224,7 +224,9 @@ class AnimeHomeViewModel(
                 totalEpisodes = currentDetail.episodes,
                 totalChapters = null,
                 totalVolumes = null,
-                mediaStatus = currentDetail.status
+                mediaStatus = currentDetail.status,
+                format = currentDetail.format,
+                startYear = currentDetail.year
             )
 
             val result = if (existingEntry != null) {
@@ -297,10 +299,17 @@ class AnimeHomeViewModel(
         viewModelScope.launch {
             isUpdating = true
 
+            val entry = _state.value.continueWatchingList.find { it.mediaId == mediaId }
+            val maxProgress = entry?.mediaInfo?.totalEpisodes
+
+            val shouldComplete = maxProgress != null && newProgress >= maxProgress
+            val newStatus = if (shouldComplete) MediaListStatus.COMPLETED else null
+
             updateListEntryUseCase(
                 mediaId = mediaId,
                 mediaType = MediaType.ANIME,
-                progress = newProgress
+                progress = newProgress,
+                status = newStatus
             )
 
             isUpdating = false

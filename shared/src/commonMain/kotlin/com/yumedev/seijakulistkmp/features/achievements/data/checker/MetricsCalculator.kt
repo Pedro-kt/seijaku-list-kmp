@@ -13,7 +13,7 @@ class MetricsCalculator(
 ) {
 
     suspend fun calculateMetrics(userId: String): UserMetrics {
-        val userProfile = userProfileDao.getCurrentProfile().firstOrNull()
+        val userProfile = userProfileDao.getCurrentProfileSync()
         val allEntries = mediaListDao.getAllEntries()
         val favoriteEpisodes = favoriteEpisodeDao.getAllByUser(userId)
 
@@ -49,6 +49,16 @@ class MetricsCalculator(
             (it.mediaTotalEpisodes ?: 0) >= 200
         }
 
+        val uniqueFormats = allEntries
+            .filter { it.mediaFormat != null }
+            .map { it.mediaFormat!! }
+            .toSet()
+
+        val uniqueDecades = allEntries
+            .filter { it.mediaStartYear != null }
+            .map { (it.mediaStartYear!! / 10) * 10 }
+            .toSet()
+
         return UserMetrics(
             userId = userId,
             episodesWatched = userProfile?.episodesWatched ?: 0,
@@ -67,8 +77,8 @@ class MetricsCalculator(
             averageScore = averageScore,
             uniqueGenres = emptySet(),
             uniqueStudios = emptySet(),
-            uniqueDecades = emptySet(),
-            uniqueFormats = emptySet(),
+            uniqueDecades = uniqueDecades,
+            uniqueFormats = uniqueFormats,
             usedStatuses = usedStatuses,
             completedLongSeries = completedLongSeries,
             completedVeryLongSeries = completedVeryLongSeries,

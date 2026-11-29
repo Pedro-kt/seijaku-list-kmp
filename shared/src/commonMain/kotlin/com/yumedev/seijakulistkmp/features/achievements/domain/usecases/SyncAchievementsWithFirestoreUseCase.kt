@@ -2,16 +2,21 @@ package com.yumedev.seijakulistkmp.features.achievements.domain.usecases
 
 import com.yumedev.seijakulistkmp.core.domain.model.Result
 import com.yumedev.seijakulistkmp.features.achievements.data.local.dao.UserAchievementDao
+import com.yumedev.seijakulistkmp.features.achievements.data.local.dao.UserLevelDao
 import com.yumedev.seijakulistkmp.features.achievements.data.remote.FirestoreAchievementsDataSource
 import com.yumedev.seijakulistkmp.features.achievements.data.remote.mapper.toDto
 import com.yumedev.seijakulistkmp.features.achievements.data.remote.mapper.toEntity
+import com.yumedev.seijakulistkmp.features.achievements.domain.repository.AchievementsRepository
 import com.yumedev.seijakulistkmp.features.auth.domain.usecase.GetCurrentUserUseCase
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.firstOrNull
 
 class SyncAchievementsWithFirestoreUseCase(
     private val getCurrentUser: GetCurrentUserUseCase,
     private val userAchievementDao: UserAchievementDao,
+    private val userLevelDao: UserLevelDao,
     private val firestoreDataSource: FirestoreAchievementsDataSource,
+    private val achievementsRepository: AchievementsRepository,
     private val recalculateAchievementsUseCase: RecalculateAchievementsUseCase
 ) {
     suspend operator fun invoke(): Result<SyncResult> {
@@ -45,7 +50,7 @@ class SyncAchievementsWithFirestoreUseCase(
             println("Error migrating achievements: ${e.message}")
         }
 
-        recalculateAchievementsUseCase(userId = uid, notifyUser = false)
+        achievementsRepository.seedAchievementsIfNeeded()
 
         val localAchievements = userAchievementDao.getAllByUser(uid)
 
@@ -115,6 +120,41 @@ class SyncAchievementsWithFirestoreUseCase(
                     }
                 }
             }
+        }
+
+        achievementsRepository.initializeUserAchievements(uid)
+
+        recalculateAchievementsUseCase(userId = uid, notifyUser = false)
+
+        try {
+            val localLevel = userLevelDao.getUserLevel(uid).firstOrNull()
+            val firestoreLevelResult = firestoreDataSource.getUserLevel(uid)
+
+            when {
+                firestoreLevelResult is Result.Success -> {
+                    val firestoreLevel = firestoreLevelResult.data
+
+                    when {
+                        localLevel == null && firestoreLevel != null -> {
+                            userLevelDao.insertUserLevel(firestoreLevel.toEntity())
+                        }
+                        localLevel != null && firestoreLevel == null -> {
+                            val levelDto = localLevel.toDto()
+                            firestoreDataSource.saveUserLevel(uid, levelDto)
+                        }
+                        localLevel != null && firestoreLevel != null -> {
+                            if (firestoreLevel.updatedAt > localLevel.updatedAt) {
+                                userLevelDao.insertUserLevel(firestoreLevel.toEntity())
+                            } else if (localLevel.updatedAt > firestoreLevel.updatedAt) {
+                                val levelDto = localLevel.toDto()
+                                firestoreDataSource.saveUserLevel(uid, levelDto)
+                            }
+                        }
+                    }
+                }
+            }
+        } catch (e: Exception) {
+            println("Error syncing user level: ${e.message}")
         }
 
         return Result.Success(

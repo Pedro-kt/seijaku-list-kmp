@@ -29,6 +29,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
 class ProfileViewModel(
@@ -186,18 +187,22 @@ class ProfileViewModel(
                 val userId = getAchievementsUserId()
                 val allAchievements = achievementsRepository.getAllAchievements().firstOrNull() ?: emptyList()
 
-                getUserLevel(userId).collect { userLevel ->
-                    val userAchievements = getUserAchievementsWithProgress(userId).firstOrNull() ?: emptyList()
+                combine(
+                    getUserLevel(userId),
+                    getUserAchievementsWithProgress(userId)
+                ) { userLevel: com.yumedev.seijakulistkmp.features.achievements.domain.models.UserLevel?,
+                    userAchievements: List<com.yumedev.seijakulistkmp.features.achievements.domain.models.UserAchievement> ->
+
                     val unlockedCount = userAchievements.count { it.isUnlocked }
 
-                    _uiState.update {
-                        it.copy(
+                    _uiState.update { state ->
+                        state.copy(
                             userLevel = userLevel,
                             unlockedAchievementsCount = unlockedCount,
                             totalAchievementsCount = allAchievements.size
                         )
                     }
-                }
+                }.collect { }
             } catch (e: Exception) {
             }
         }
