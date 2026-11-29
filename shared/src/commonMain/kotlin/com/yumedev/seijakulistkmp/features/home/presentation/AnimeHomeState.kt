@@ -24,6 +24,8 @@ data class AnimeHomeState(
     val isLoadingTopRated: Boolean = false,
     val topRatedError: String? = null,
 
+    val continueWatchingList: List<MediaListEntry> = emptyList(),
+
     val isRefreshing: Boolean = false,
     val isInitialLoading: Boolean = true,
 
