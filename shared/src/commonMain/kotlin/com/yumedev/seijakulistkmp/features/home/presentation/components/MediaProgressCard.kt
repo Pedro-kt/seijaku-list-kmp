@@ -84,7 +84,7 @@ fun MediaProgressCard(
             .width(280.dp)
             .height(responsive.continueWatchingCardHeight),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer
+            containerColor = MaterialTheme.colorScheme.surfaceContainer
         ),
         shape = RoundedCornerShape(16.dp)
     ) {
