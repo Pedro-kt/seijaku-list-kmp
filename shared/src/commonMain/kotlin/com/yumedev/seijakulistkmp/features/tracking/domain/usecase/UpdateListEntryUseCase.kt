@@ -6,6 +6,7 @@ import com.yumedev.seijakulistkmp.features.achievements.domain.models.Achievemen
 import com.yumedev.seijakulistkmp.features.achievements.domain.usecases.CheckAchievementsUseCase
 import com.yumedev.seijakulistkmp.features.auth.domain.usecase.GetCurrentUserUseCase
 import com.yumedev.seijakulistkmp.features.profile.domain.usecase.GetCurrentProfileUseCase
+import com.yumedev.seijakulistkmp.features.profile.domain.usecase.UpdateProfileStatisticsUseCase
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListEntry
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListPriority
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListStatus
@@ -19,7 +20,8 @@ class UpdateListEntryUseCase(
     private val repository: MediaListRepository,
     private val checkAchievementsUseCase: CheckAchievementsUseCase,
     private val getCurrentUserUseCase: GetCurrentUserUseCase,
-    private val getCurrentProfileUseCase: GetCurrentProfileUseCase
+    private val getCurrentProfileUseCase: GetCurrentProfileUseCase,
+    private val updateProfileStatisticsUseCase: UpdateProfileStatisticsUseCase
 ) {
     suspend operator fun invoke(
         mediaId: Int,
@@ -41,36 +43,36 @@ class UpdateListEntryUseCase(
         )
 
         if (result is Result.Success) {
-            CoroutineScope(Dispatchers.Default).launch {
-                val userId = getUserId()
-                val entryId = result.data.id.toLong()
+            updateProfileStatisticsUseCase()
 
-                if (progress != null) {
-                    checkAchievementsUseCase(
-                        userId = userId,
-                        trigger = AchievementTrigger.ProgressUpdated(
-                            entryId = entryId,
-                            newProgress = progress
-                        )
-                    )
-                }
+            val userId = getUserId()
+            val entryId = result.data.id.toLong()
 
-                if (status == MediaListStatus.COMPLETED) {
-                    checkAchievementsUseCase(
-                        userId = userId,
-                        trigger = AchievementTrigger.MediaCompleted(entryId = entryId)
+            if (progress != null) {
+                checkAchievementsUseCase(
+                    userId = userId,
+                    trigger = AchievementTrigger.ProgressUpdated(
+                        entryId = entryId,
+                        newProgress = progress
                     )
-                }
+                )
+            }
 
-                if (score != null && score > 0f) {
-                    checkAchievementsUseCase(
-                        userId = userId,
-                        trigger = AchievementTrigger.RatingGiven(
-                            entryId = entryId,
-                            score = score
-                        )
+            if (status == MediaListStatus.COMPLETED) {
+                checkAchievementsUseCase(
+                    userId = userId,
+                    trigger = AchievementTrigger.MediaCompleted(entryId = entryId)
+                )
+            }
+
+            if (score != null && score > 0f) {
+                checkAchievementsUseCase(
+                    userId = userId,
+                    trigger = AchievementTrigger.RatingGiven(
+                        entryId = entryId,
+                        score = score
                     )
-                }
+                )
             }
         }
 

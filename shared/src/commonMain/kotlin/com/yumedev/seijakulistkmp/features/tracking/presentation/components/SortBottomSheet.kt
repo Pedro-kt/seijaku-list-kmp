@@ -28,8 +28,12 @@ fun SortBottomSheet(
     modifier: Modifier = Modifier
 ) {
     val responsive = ResponsiveTheme.values
+    val sheetState = rememberModalBottomSheetState(
+        skipPartiallyExpanded = true
+    )
     ModalBottomSheet(
         onDismissRequest = onDismiss,
+        sheetState = sheetState,
         modifier = modifier
     ) {
         Column(

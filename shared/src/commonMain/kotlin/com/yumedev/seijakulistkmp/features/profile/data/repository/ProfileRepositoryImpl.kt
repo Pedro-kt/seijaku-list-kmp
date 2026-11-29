@@ -98,7 +98,7 @@ class ProfileRepositoryImpl(
             0.0
         }
         val episodesWatched = animeEntries.sumOf { it.progress }
-        val minutesWatched = 0 // TODO: Calculate based on episode duration when available
+        val minutesWatched = animeEntries.sumOf { it.progress * 24 }
 
         val mangaCount = mangaEntries.size
         val mangaMeanScore = if (mangaEntries.isNotEmpty()) {

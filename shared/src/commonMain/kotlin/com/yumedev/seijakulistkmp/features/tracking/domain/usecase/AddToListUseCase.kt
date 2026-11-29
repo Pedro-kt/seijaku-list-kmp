@@ -6,6 +6,7 @@ import com.yumedev.seijakulistkmp.features.achievements.domain.models.Achievemen
 import com.yumedev.seijakulistkmp.features.achievements.domain.usecases.CheckAchievementsUseCase
 import com.yumedev.seijakulistkmp.features.auth.domain.usecase.GetCurrentUserUseCase
 import com.yumedev.seijakulistkmp.features.profile.domain.usecase.GetCurrentProfileUseCase
+import com.yumedev.seijakulistkmp.features.profile.domain.usecase.UpdateProfileStatisticsUseCase
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.CachedMediaInfo
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListEntry
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListStatus
@@ -19,7 +20,8 @@ class AddToListUseCase(
     private val repository: MediaListRepository,
     private val checkAchievementsUseCase: CheckAchievementsUseCase,
     private val getCurrentUserUseCase: GetCurrentUserUseCase,
-    private val getCurrentProfileUseCase: GetCurrentProfileUseCase
+    private val getCurrentProfileUseCase: GetCurrentProfileUseCase,
+    private val updateProfileStatisticsUseCase: UpdateProfileStatisticsUseCase
 ) {
     suspend operator fun invoke(
         mediaId: Int,
@@ -30,17 +32,17 @@ class AddToListUseCase(
         val result = repository.addToList(mediaId, mediaType, status, mediaInfo)
 
         if (result is Result.Success) {
-            CoroutineScope(Dispatchers.Default).launch {
-                val userId = getUserId()
+            updateProfileStatisticsUseCase()
 
-                checkAchievementsUseCase(
-                    userId = userId,
-                    trigger = AchievementTrigger.MediaAdded(
-                        mediaId = mediaId,
-                        mediaType = mediaType
-                    )
+            val userId = getUserId()
+
+            checkAchievementsUseCase(
+                userId = userId,
+                trigger = AchievementTrigger.MediaAdded(
+                    mediaId = mediaId,
+                    mediaType = mediaType
                 )
-            }
+            )
         }
 
         return result

@@ -15,6 +15,7 @@ class MetricsCalculator(
     suspend fun calculateMetrics(userId: String): UserMetrics {
         val userProfile = userProfileDao.getCurrentProfile().firstOrNull()
         val allEntries = mediaListDao.getAllEntries()
+        val favoriteEpisodes = favoriteEpisodeDao.getAllByUser(userId)
 
         val animeEntries = allEntries.filter { it.mediaType == "ANIME" }
         val mangaEntries = allEntries.filter { it.mediaType == "MANGA" }
@@ -56,7 +57,7 @@ class MetricsCalculator(
             mangaCompleted = completedManga,
             ratingsGiven = ratingsGiven,
             perfectScores = perfectScores,
-            favoriteEpisodesCount = 0,
+            favoriteEpisodesCount = favoriteEpisodes.size,
             averageScore = averageScore,
             uniqueGenres = emptySet(),
             uniqueStudios = emptySet(),

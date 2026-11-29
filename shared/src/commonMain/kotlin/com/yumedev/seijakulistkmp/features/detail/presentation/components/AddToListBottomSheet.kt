@@ -140,6 +140,10 @@ fun AddToListBottomSheet(
     val totalProgress = if (isAnime) totalEpisodes else totalChapters
     val maxProgress = MediaListValidator.getMaxAllowedProgress(totalProgress, mediaStatus)
 
+    val sheetState = rememberModalBottomSheetState(
+        skipPartiallyExpanded = true
+    )
+
     var selectedStatus by remember(currentStatus, mediaType, mediaStatus) {
         mutableStateOf(currentStatus ?: getDefaultStatus(mediaType, mediaStatus))
     }
@@ -189,6 +193,7 @@ fun AddToListBottomSheet(
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
+        sheetState = sheetState,
         modifier = modifier,
         containerColor = MaterialTheme.colorScheme.surface,
         contentColor = MaterialTheme.colorScheme.onSurface,
