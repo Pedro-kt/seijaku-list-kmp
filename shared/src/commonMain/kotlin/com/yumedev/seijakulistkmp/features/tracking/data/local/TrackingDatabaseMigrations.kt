@@ -87,3 +87,80 @@ val MIGRATION_8_9 = object : Migration(8, 9) {
         connection.execSQL("ALTER TABLE user_profiles ADD COLUMN firstAccessYear INTEGER DEFAULT NULL")
     }
 }
+
+val MIGRATION_9_10 = object : Migration(9, 10) {
+    override suspend fun migrate(connection: SQLiteConnection) {
+        connection.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS achievement_categories (
+                id TEXT PRIMARY KEY NOT NULL,
+                name_key TEXT NOT NULL,
+                icon_name TEXT NOT NULL,
+                color TEXT NOT NULL,
+                `order` INTEGER NOT NULL
+            )
+            """.trimIndent()
+        )
+        connection.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_achievement_categories_id ON achievement_categories(id)")
+
+        connection.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS achievements (
+                id TEXT PRIMARY KEY NOT NULL,
+                category_id TEXT NOT NULL,
+                name_key TEXT NOT NULL,
+                description_key TEXT NOT NULL,
+                icon_name TEXT NOT NULL,
+                tier TEXT NOT NULL,
+                points INTEGER NOT NULL,
+                is_secret INTEGER NOT NULL,
+                is_temporal INTEGER NOT NULL,
+                temporal_start_date TEXT,
+                temporal_end_date TEXT,
+                requirement_json TEXT NOT NULL,
+                `order` INTEGER NOT NULL
+            )
+            """.trimIndent()
+        )
+        connection.execSQL("CREATE INDEX IF NOT EXISTS index_achievements_category_id ON achievements(category_id)")
+        connection.execSQL("CREATE INDEX IF NOT EXISTS index_achievements_tier ON achievements(tier)")
+
+        connection.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS user_level (
+                user_id TEXT PRIMARY KEY NOT NULL,
+                current_level INTEGER NOT NULL,
+                total_points INTEGER NOT NULL,
+                achievements_unlocked INTEGER NOT NULL,
+                total_achievements INTEGER NOT NULL,
+                updated_at INTEGER NOT NULL
+            )
+            """.trimIndent()
+        )
+        connection.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_user_level_user_id ON user_level(user_id)")
+
+        connection.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS user_achievements (
+                id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                user_id TEXT NOT NULL,
+                achievement_id TEXT NOT NULL,
+                current_value INTEGER NOT NULL,
+                target_value INTEGER NOT NULL,
+                is_unlocked INTEGER NOT NULL,
+                unlocked_at INTEGER,
+                last_checked_at INTEGER NOT NULL,
+                created_at INTEGER NOT NULL,
+                updated_at INTEGER NOT NULL,
+                is_synced INTEGER NOT NULL,
+                needs_sync INTEGER NOT NULL,
+                FOREIGN KEY(achievement_id) REFERENCES achievements(id) ON DELETE CASCADE
+            )
+            """.trimIndent()
+        )
+        connection.execSQL("CREATE INDEX IF NOT EXISTS index_user_achievements_user_id ON user_achievements(user_id)")
+        connection.execSQL("CREATE INDEX IF NOT EXISTS index_user_achievements_achievement_id ON user_achievements(achievement_id)")
+        connection.execSQL("CREATE INDEX IF NOT EXISTS index_user_achievements_is_unlocked ON user_achievements(is_unlocked)")
+        connection.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_user_achievements_user_id_achievement_id ON user_achievements(user_id, achievement_id)")
+    }
+}
