@@ -26,13 +26,22 @@ sealed class AchievementRequirement {
         CHAPTERS_READ,
         VOLUMES_READ,
         MINUTES_WATCHED,
+        TOTAL_ENTRIES,
         ANIME_COUNT,
         MANGA_COUNT,
+        COMPLETED_COUNT,
         ANIME_COMPLETED,
         MANGA_COMPLETED,
+        COMPLETED_MANGA_COUNT,
+        COMPLETED_LONG_SERIES,
+        COMPLETED_VERY_LONG_SERIES,
+        FRANCHISE_COMPLETION,
         RATINGS_GIVEN,
         RATING_10_COUNT,
-        FAVORITE_EPISODES_COUNT
+        PERFECT_SCORES,
+        FAVORITE_EPISODES_COUNT,
+        AVERAGE_SCORE_RANGE,
+        ALL_STATUSES_USED
     }
 
     enum class DiversityMetric {
