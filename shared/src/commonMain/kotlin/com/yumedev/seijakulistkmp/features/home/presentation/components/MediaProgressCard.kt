@@ -1,19 +1,20 @@
 package com.yumedev.seijakulistkmp.features.home.presentation.components
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -29,6 +30,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -42,7 +44,6 @@ import com.yumedev.seijakulistkmp.core.domain.model.MediaType
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListEntry
 import com.yumedev.seijakulistkmp.ui.theme.ResponsiveTheme
 import dev.seyfarth.tablericons.TablerIcons
-import dev.seyfarth.tablericons.outlined.Minus
 import dev.seyfarth.tablericons.outlined.Plus
 
 @Composable
@@ -60,22 +61,22 @@ fun MediaProgressCard(
         MediaType.MANGA -> entry.mediaInfo?.totalChapters
     }
 
-    val canDecrement = remember(entry.progress) { entry.progress > 0 }
     val canIncrement = remember(entry.progress, total) {
         total == null || entry.progress < total
     }
 
-    val progressText = remember(entry.progress, total, mediaType) {
-        formatProgress(entry.progress, total, mediaType)
-    }
-
-    val progressPercentage = remember(entry.progress, total) {
+    val targetProgressPercentage = remember(entry.progress, total) {
         if (total != null && total > 0) {
             entry.progress.toFloat() / total.toFloat()
         } else {
             0f
         }
     }
+
+    val animatedProgressPercentage by animateFloatAsState(
+        targetValue = targetProgressPercentage,
+        animationSpec = tween(durationMillis = 300)
+    )
 
     Card(
         onClick = onClick,
@@ -112,102 +113,74 @@ fun MediaProgressCard(
                         ),
                     verticalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Column(
+                    Text(
+                        text = entry.mediaInfo?.title ?: "",
+                        style = MaterialTheme.typography.bodyLarge,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.padding(end = responsive.smallPadding)
-                    ) {
-                        Text(
-                            text = entry.mediaInfo?.title ?: "",
-                            style = MaterialTheme.typography.bodyMedium,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis
-                        )
-
-                        Spacer(modifier = Modifier.height(4.dp))
-
-                        Text(
-                            text = progressText,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
+                    )
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.End
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
+                        AnimatedContent(
+                            targetState = entry.progress,
+                            transitionSpec = {
+                                if (targetState > initialState) {
+                                    (slideInVertically(
+                                        animationSpec = tween(300),
+                                        initialOffsetY = { it }
+                                    ) + fadeIn(animationSpec = tween(300))).togetherWith(
+                                        slideOutVertically(
+                                            animationSpec = tween(300),
+                                            targetOffsetY = { -it }
+                                        ) + fadeOut(animationSpec = tween(300))
+                                    )
+                                } else {
+                                    (slideInVertically(
+                                        animationSpec = tween(300),
+                                        initialOffsetY = { -it }
+                                    ) + fadeIn(animationSpec = tween(300))).togetherWith(
+                                        slideOutVertically(
+                                            animationSpec = tween(300),
+                                            targetOffsetY = { it }
+                                        ) + fadeOut(animationSpec = tween(300))
+                                    )
+                                }
+                            },
+                            label = "progressNumber"
+                        ) { progress ->
+                            Text(
+                                text = formatProgress(progress, total, mediaType),
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.padding(start = responsive.smallPadding)
+                            )
+                        }
+
                         Surface(
                             shape = RoundedCornerShape(topStart = 16.dp),
                             color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.width(100.dp)
+                            modifier = Modifier.size(40.dp)
                         ) {
-                            Row(
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.padding(horizontal = 2.dp, vertical = 2.dp)
+                            IconButton(
+                                onClick = {
+                                    if (canIncrement) {
+                                        onUpdateProgress(entry.progress + 1)
+                                    }
+                                },
+                                enabled = canIncrement,
+                                modifier = Modifier.fillMaxSize()
                             ) {
-                                IconButton(
-                                    onClick = { onUpdateProgress(entry.progress - 1) },
-                                    enabled = canDecrement,
-                                    modifier = Modifier
-                                        .size(32.dp)
-                                        .alpha(if (canDecrement) 1f else 0.38f)
-                                ) {
-                                    Icon(
-                                        imageVector = TablerIcons.Outlined.Minus,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(18.dp),
-                                        tint = MaterialTheme.colorScheme.onPrimary
-                                    )
-                                }
-
-                                AnimatedContent(
-                                    targetState = entry.progress,
-                                    transitionSpec = {
-                                        if (targetState > initialState) {
-                                            (slideInVertically(
-                                                animationSpec = tween(200),
-                                                initialOffsetY = { it }
-                                            ) + fadeIn(animationSpec = tween(200))).togetherWith(
-                                                slideOutVertically(
-                                                    animationSpec = tween(200),
-                                                    targetOffsetY = { -it }
-                                                ) + fadeOut(animationSpec = tween(200))
-                                            )
-                                        } else {
-                                            (slideInVertically(
-                                                animationSpec = tween(200),
-                                                initialOffsetY = { -it }
-                                            ) + fadeIn(animationSpec = tween(200))).togetherWith(
-                                                slideOutVertically(
-                                                    animationSpec = tween(200),
-                                                    targetOffsetY = { it }
-                                                ) + fadeOut(animationSpec = tween(200))
-                                            )
-                                        }
-                                    },
-                                    label = "progressNumber"
-                                ) { progress ->
-                                    Text(
-                                        text = progress.toString(),
-                                        style = MaterialTheme.typography.titleSmall,
-                                        color = MaterialTheme.colorScheme.onPrimary
-                                    )
-                                }
-
-                                IconButton(
-                                    onClick = { onUpdateProgress(entry.progress + 1) },
-                                    enabled = canIncrement,
-                                    modifier = Modifier
-                                        .size(32.dp)
-                                        .alpha(if (canIncrement) 1f else 0.38f)
-                                ) {
-                                    Icon(
-                                        imageVector = TablerIcons.Outlined.Plus,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(18.dp),
-                                        tint = MaterialTheme.colorScheme.onPrimary
-                                    )
-                                }
+                                Icon(
+                                    imageVector = TablerIcons.Outlined.Plus,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(20.dp),
+                                    tint = MaterialTheme.colorScheme.onPrimary
+                                )
                             }
                         }
                     }
@@ -215,7 +188,7 @@ fun MediaProgressCard(
             }
 
             LinearProgressIndicator(
-                progress = { progressPercentage },
+                progress = { animatedProgressPercentage },
                 modifier = Modifier
                     .fillMaxWidth()
                     .align(Alignment.BottomCenter),
