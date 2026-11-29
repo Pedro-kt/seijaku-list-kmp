@@ -40,6 +40,8 @@ import com.yumedev.seijakulistkmp.features.detail.presentation.components.AddToL
 import com.yumedev.seijakulistkmp.features.detail.presentation.utils.toCore
 import com.yumedev.seijakulistkmp.features.home.domain.model.SectionType
 import com.yumedev.seijakulistkmp.features.home.presentation.components.AnimeSection
+import com.yumedev.seijakulistkmp.features.home.presentation.components.ContinueReadingSection
+import com.yumedev.seijakulistkmp.features.home.presentation.components.ContinueWatchingSection
 import com.yumedev.seijakulistkmp.features.home.presentation.components.FeaturedCarousel
 import com.yumedev.seijakulistkmp.features.home.presentation.components.FeaturedCarouselSkeleton
 import com.yumedev.seijakulistkmp.features.home.presentation.components.HomeLoadingSkeleton
@@ -407,6 +409,16 @@ private fun AnimeTabContent(
         }
 
         item {
+            ContinueWatchingSection(
+                list = state.continueWatchingList,
+                onUpdateProgress = { mediaId, newProgress ->
+                    viewModel.updateAnimeProgress(mediaId, newProgress)
+                },
+                modifier = Modifier.padding(horizontal = responsive.horizontalPadding)
+            )
+        }
+
+        item {
             val airingNowTitle = stringResource(Res.string.airing_now)
         AnimeSection(
                 title = airingNowTitle,
@@ -615,7 +627,16 @@ private fun MangaTabContent(
             }
         }
 
-        // Publishing Now Section
+        item {
+            ContinueReadingSection(
+                list = state.continueReadingList,
+                onUpdateProgress = { mediaId, newProgress ->
+                    viewModel.updateMangaProgress(mediaId, newProgress)
+                },
+                modifier = Modifier.padding(horizontal = responsive.horizontalPadding)
+            )
+        }
+
         item {
             val publishingNowTitle = stringResource(Res.string.publishing_now)
             MangaSection(
