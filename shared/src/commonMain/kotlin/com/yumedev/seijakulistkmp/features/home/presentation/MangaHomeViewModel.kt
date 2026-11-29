@@ -2,6 +2,7 @@ package com.yumedev.seijakulistkmp.features.home.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.yumedev.seijakulistkmp.core.domain.model.MediaType
 import com.yumedev.seijakulistkmp.core.error.ErrorMapper
 import com.yumedev.seijakulistkmp.core.util.MediaStringFormatter
 import com.yumedev.seijakulistkmp.features.detail.domain.usecase.GetMangaDetailUseCase
@@ -13,6 +14,7 @@ import com.yumedev.seijakulistkmp.features.home.presentation.mapper.toMangaCardI
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.CachedMediaInfo
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListPriority
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListStatus
+import com.yumedev.seijakulistkmp.features.tracking.domain.repository.MediaListRepository
 import com.yumedev.seijakulistkmp.features.tracking.domain.usecase.AddToListUseCase
 import com.yumedev.seijakulistkmp.features.tracking.domain.usecase.GetListEntryUseCase
 import com.yumedev.seijakulistkmp.features.tracking.domain.usecase.UpdateListEntryUseCase
@@ -21,6 +23,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -30,6 +33,7 @@ class MangaHomeViewModel(
     private val addToListUseCase: AddToListUseCase,
     private val updateListEntryUseCase: UpdateListEntryUseCase,
     private val getListEntryUseCase: GetListEntryUseCase,
+    private val mediaListRepository: MediaListRepository,
     private val mediaStringFormatter: MediaStringFormatter,
     private val errorUiMapper: ErrorUiMapper
 ) : ViewModel() {
@@ -39,9 +43,14 @@ class MangaHomeViewModel(
 
     private var mangaAutoScrollJob: Job? = null
     private var hasLoadedData = false
+    private var isUpdating = false
 
     companion object {
         private const val AUTO_SCROLL_DELAY_MS = 5000L
+    }
+
+    init {
+        observeContinueReadingList()
     }
 
     fun loadAllSections() {
@@ -268,6 +277,31 @@ class MangaHomeViewModel(
                 isBottomSheetVisible = false,
                 isLoadingBottomSheet = false
             )
+        }
+    }
+
+    private fun observeContinueReadingList() {
+        viewModelScope.launch {
+            mediaListRepository.observeList(MediaType.MANGA, MediaListStatus.CURRENT)
+                .collectLatest { entries ->
+                    _state.update { it.copy(continueReadingList = entries) }
+                }
+        }
+    }
+
+    fun updateMangaProgress(mediaId: Int, newProgress: Int) {
+        if (isUpdating) return
+
+        viewModelScope.launch {
+            isUpdating = true
+
+            updateListEntryUseCase(
+                mediaId = mediaId,
+                mediaType = MediaType.MANGA,
+                progress = newProgress
+            )
+
+            isUpdating = false
         }
     }
 

@@ -240,6 +240,43 @@ fun MediaSectionSkeleton(modifier: Modifier = Modifier) {
 }
 
 @Composable
+fun QuickFilterChipsSkeleton(modifier: Modifier = Modifier) {
+    val shimmerColors = getShimmerColors()
+    val transition = rememberInfiniteTransition(label = "shimmer")
+    val translateAnim by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1000f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(1200, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "shimmer"
+    )
+
+    LazyRow(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        contentPadding = PaddingValues(horizontal = 16.dp)
+    ) {
+        items(4) {
+            Box(
+                modifier = Modifier
+                    .width(130.dp)
+                    .height(32.dp)
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(
+                        brush = Brush.linearGradient(
+                            colors = shimmerColors,
+                            start = androidx.compose.ui.geometry.Offset(translateAnim - 1000f, 0f),
+                            end = androidx.compose.ui.geometry.Offset(translateAnim, 0f)
+                        )
+                    )
+            )
+        }
+    }
+}
+
+@Composable
 fun HomeLoadingSkeleton(modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
@@ -248,6 +285,8 @@ fun HomeLoadingSkeleton(modifier: Modifier = Modifier) {
         verticalArrangement = Arrangement.spacedBy(32.dp)
     ) {
         FeaturedCarouselSkeleton(modifier = Modifier.padding(top = 16.dp))
+
+        QuickFilterChipsSkeleton()
 
         repeat(3) {
             MediaSectionSkeleton()

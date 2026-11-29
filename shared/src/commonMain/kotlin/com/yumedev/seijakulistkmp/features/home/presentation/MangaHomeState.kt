@@ -32,6 +32,8 @@ data class MangaHomeState(
     val isLoadingManhwaManga: Boolean = false,
     val manhwaMangaError: String? = null,
 
+    val continueReadingList: List<MediaListEntry> = emptyList(),
+
     val isRefreshing: Boolean = false,
     val isInitialLoading: Boolean = true,
 

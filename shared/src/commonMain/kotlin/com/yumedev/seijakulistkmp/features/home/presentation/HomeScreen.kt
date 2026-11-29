@@ -40,10 +40,13 @@ import com.yumedev.seijakulistkmp.features.detail.presentation.components.AddToL
 import com.yumedev.seijakulistkmp.features.detail.presentation.utils.toCore
 import com.yumedev.seijakulistkmp.features.home.domain.model.SectionType
 import com.yumedev.seijakulistkmp.features.home.presentation.components.AnimeSection
+import com.yumedev.seijakulistkmp.features.home.presentation.components.ContinueReadingSection
+import com.yumedev.seijakulistkmp.features.home.presentation.components.ContinueWatchingSection
 import com.yumedev.seijakulistkmp.features.home.presentation.components.FeaturedCarousel
 import com.yumedev.seijakulistkmp.features.home.presentation.components.FeaturedCarouselSkeleton
 import com.yumedev.seijakulistkmp.features.home.presentation.components.HomeLoadingSkeleton
 import com.yumedev.seijakulistkmp.features.home.presentation.components.MangaSection
+import com.yumedev.seijakulistkmp.features.home.presentation.components.QuickFilterChipsSkeleton
 import com.yumedev.seijakulistkmp.features.search.presentation.components.QuickFilterChips
 import com.yumedev.seijakulistkmp.features.search.presentation.model.QuickFilter
 import com.yumedev.seijakulistkmp.features.home.presentation.model.AnimeCardItem
@@ -174,7 +177,8 @@ fun HomeScreenContent(
                         Box(
                             Modifier
                                 .tabIndicatorOffset(tabPositions[selectedTabIndex])
-                                .fillMaxWidth()
+                                .wrapContentSize(Alignment.Center)
+                                .width(120.dp)
                                 .height(responsive.smallPadding)
                                 .background(
                                     color = MaterialTheme.colorScheme.primary,
@@ -386,15 +390,34 @@ private fun AnimeTabContent(
         if (state.featuredAnimeError == null) {
             item {
                 Spacer(modifier = Modifier.height(responsive.mediumSpacing))
-                QuickFilterChips(
-                    onFilterClick = { filter, label ->
-                        navigator?.push(
-                            SearchScreen(quickFilter = filter)
+                when {
+                    state.isLoadingFeaturedAnime -> {
+                        QuickFilterChipsSkeleton()
+                    }
+                    else -> {
+                        QuickFilterChips(
+                            onFilterClick = { filter, label ->
+                                navigator?.push(
+                                    SearchScreen(quickFilter = filter)
+                                )
+                            }
                         )
                     }
-                )
+                }
                 Spacer(modifier = Modifier.height(responsive.mediumSpacing))
             }
+        }
+
+        item {
+            ContinueWatchingSection(
+                list = state.continueWatchingList,
+                onUpdateProgress = { mediaId, newProgress ->
+                    viewModel.updateAnimeProgress(mediaId, newProgress)
+                },
+                onMediaClick = { mediaId ->
+                    onAnimeClick(mediaId)
+                }
+            )
         }
 
         item {
@@ -588,18 +611,36 @@ private fun MangaTabContent(
         if (state.featuredMangaError == null) {
             item {
                 Spacer(modifier = Modifier.height(responsive.mediumSpacing))
-                QuickFilterChips(
-                    onFilterClick = { filter, _ ->
-                        navigator?.push(
-                            SearchScreen(quickFilter = filter)
+                when {
+                    state.isLoadingFeaturedManga -> {
+                        QuickFilterChipsSkeleton()
+                    }
+                    else -> {
+                        QuickFilterChips(
+                            onFilterClick = { filter, _ ->
+                                navigator?.push(
+                                    SearchScreen(quickFilter = filter)
+                                )
+                            }
                         )
                     }
-                )
+                }
                 Spacer(modifier = Modifier.height(responsive.mediumSpacing))
             }
         }
 
-        // Publishing Now Section
+        item {
+            ContinueReadingSection(
+                list = state.continueReadingList,
+                onUpdateProgress = { mediaId, newProgress ->
+                    viewModel.updateMangaProgress(mediaId, newProgress)
+                },
+                onMediaClick = { mediaId ->
+                    onMangaClick(mediaId)
+                }
+            )
+        }
+
         item {
             val publishingNowTitle = stringResource(Res.string.publishing_now)
             MangaSection(
