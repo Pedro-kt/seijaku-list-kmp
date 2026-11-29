@@ -781,13 +781,19 @@ fun ProfileHeroSection(
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
             )
 
-            val localDate = remember(profile.createdAt) {
-                profile.createdAt.toLocalDateTime(TimeZone.currentSystemDefault())
-            }
             val monthNames = listOf(
                 "Jan", "Feb", "Mar", "Apr", "May", "Jun",
                 "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
             )
+
+            val memberSinceMonth = profile.firstAccessMonth ?: run {
+                val date = profile.createdAt.toLocalDateTime(TimeZone.currentSystemDefault())
+                date.monthNumber
+            }
+            val memberSinceYear = profile.firstAccessYear ?: run {
+                val date = profile.createdAt.toLocalDateTime(TimeZone.currentSystemDefault())
+                date.year
+            }
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -797,8 +803,8 @@ fun ProfileHeroSection(
                 Text(
                     text = stringResource(
                         Res.string.profile_member_since,
-                        monthNames[localDate.monthNumber - 1],
-                        localDate.year
+                        monthNames[memberSinceMonth - 1],
+                        memberSinceYear
                     ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),

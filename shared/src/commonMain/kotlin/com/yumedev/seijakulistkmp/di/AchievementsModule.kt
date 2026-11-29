@@ -3,6 +3,7 @@ package com.yumedev.seijakulistkmp.di
 import com.yumedev.seijakulistkmp.features.achievements.data.checker.AchievementChecker
 import com.yumedev.seijakulistkmp.features.achievements.data.checker.MetricsCalculator
 import com.yumedev.seijakulistkmp.features.achievements.data.checker.RequirementEngine
+import com.yumedev.seijakulistkmp.features.achievements.data.remote.FirestoreAchievementsDataSource
 import com.yumedev.seijakulistkmp.features.achievements.data.repository.AchievementsRepositoryImpl
 import com.yumedev.seijakulistkmp.features.achievements.domain.notifier.AchievementNotifier
 import com.yumedev.seijakulistkmp.features.achievements.domain.repository.AchievementsRepository
@@ -11,6 +12,8 @@ import com.yumedev.seijakulistkmp.features.achievements.domain.usecases.GetAchie
 import com.yumedev.seijakulistkmp.features.achievements.domain.usecases.GetUserAchievementsWithProgressUseCase
 import com.yumedev.seijakulistkmp.features.achievements.domain.usecases.GetUserLevelUseCase
 import com.yumedev.seijakulistkmp.features.achievements.domain.usecases.RecalculateAchievementsUseCase
+import com.yumedev.seijakulistkmp.features.achievements.domain.usecases.SaveUserAchievementToFirestoreUseCase
+import com.yumedev.seijakulistkmp.features.achievements.domain.usecases.SyncAchievementsWithFirestoreUseCase
 import com.yumedev.seijakulistkmp.features.achievements.domain.usecases.UnlockAchievementUseCase
 import com.yumedev.seijakulistkmp.features.achievements.presentation.AchievementsViewModel
 import com.yumedev.seijakulistkmp.features.tracking.data.local.TrackingDatabase
@@ -31,6 +34,8 @@ val achievementsModule = module {
     singleOf(::AchievementChecker)
     singleOf(::AchievementNotifier)
 
+    singleOf(::FirestoreAchievementsDataSource)
+
     singleOf(::AchievementsRepositoryImpl) bind AchievementsRepository::class
 
     singleOf(::GetAchievementsUseCase)
@@ -39,6 +44,8 @@ val achievementsModule = module {
     singleOf(::UnlockAchievementUseCase)
     singleOf(::CheckAchievementsUseCase)
     singleOf(::RecalculateAchievementsUseCase)
+    singleOf(::SaveUserAchievementToFirestoreUseCase)
+    singleOf(::SyncAchievementsWithFirestoreUseCase)
 
     viewModelOf(::AchievementsViewModel)
 }

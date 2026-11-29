@@ -1,0 +1,160 @@
+package com.yumedev.seijakulistkmp.features.achievements.domain.usecases
+
+import com.yumedev.seijakulistkmp.core.domain.model.Result
+import com.yumedev.seijakulistkmp.features.achievements.data.local.dao.UserAchievementDao
+import com.yumedev.seijakulistkmp.features.achievements.data.remote.FirestoreAchievementsDataSource
+import com.yumedev.seijakulistkmp.features.achievements.data.remote.mapper.toDto
+import com.yumedev.seijakulistkmp.features.achievements.data.remote.mapper.toEntity
+import com.yumedev.seijakulistkmp.features.auth.domain.usecase.GetCurrentUserUseCase
+import kotlinx.coroutines.flow.first
+
+class SyncAchievementsWithFirestoreUseCase(
+    private val getCurrentUser: GetCurrentUserUseCase,
+    private val userAchievementDao: UserAchievementDao,
+    private val firestoreDataSource: FirestoreAchievementsDataSource,
+    private val recalculateAchievementsUseCase: RecalculateAchievementsUseCase
+) {
+    suspend operator fun invoke(): Result<SyncResult> {
+        val currentUser = getCurrentUser().first()
+            ?: return Result.Failure(Exception("User not authenticated"))
+
+        val uid = currentUser.uid
+
+        try {
+            val achievementsWithDifferentUserId = userAchievementDao.getAllExceptUser(uid)
+            if (achievementsWithDifferentUserId.isNotEmpty()) {
+                val existingAchievementsForUser = userAchievementDao.getAllByUser(uid)
+                val existingIds = existingAchievementsForUser.map { it.achievementId }.toSet()
+
+                achievementsWithDifferentUserId.forEach { oldAchievement ->
+                    if (oldAchievement.achievementId in existingIds) {
+                        userAchievementDao.deleteById(oldAchievement.id)
+                    } else {
+                        val migratedAchievement = oldAchievement.copy(
+                            id = 0,
+                            userId = uid,
+                            needsSync = true,
+                            isSynced = false
+                        )
+                        userAchievementDao.insertUserAchievement(migratedAchievement)
+                        userAchievementDao.deleteById(oldAchievement.id)
+                    }
+                }
+            }
+        } catch (e: Exception) {
+            println("Error migrating achievements: ${e.message}")
+        }
+
+        recalculateAchievementsUseCase(userId = uid, notifyUser = false)
+
+        val localAchievements = userAchievementDao.getAllByUser(uid)
+
+        val firestoreResult = firestoreDataSource.getAllAchievements(uid)
+        if (firestoreResult is Result.Failure) {
+            return Result.Failure(firestoreResult.exception)
+        }
+
+        val firestoreAchievements = (firestoreResult as Result.Success).data
+
+        val localAchievementsMap = localAchievements.associateBy { it.achievementId }
+        val firestoreAchievementsMap = firestoreAchievements.associateBy { it.achievementId }
+
+        var downloaded = 0
+        var uploaded = 0
+        var merged = 0
+
+        firestoreAchievementsMap.forEach { (achievementId, cloudAchievement) ->
+            val localAchievement = localAchievementsMap[achievementId]
+
+            when {
+                localAchievement == null -> {
+                    val entityToInsert = cloudAchievement.toEntity(id = 0, userId = uid)
+                    userAchievementDao.insertUserAchievement(entityToInsert)
+                    downloaded++
+                }
+
+                shouldUseCloudVersion(cloudAchievement, localAchievement) -> {
+                    val entityToUpdate = cloudAchievement.toEntity(id = localAchievement.id, userId = uid)
+                    userAchievementDao.updateUserAchievement(entityToUpdate)
+                    merged++
+                }
+            }
+        }
+
+        localAchievementsMap.forEach { (achievementId, localAchievement) ->
+            val cloudAchievement = firestoreAchievementsMap[achievementId]
+
+            when {
+                cloudAchievement == null -> {
+                    val dto = localAchievement.toDto()
+                    val saveResult = firestoreDataSource.saveAchievement(uid, dto)
+
+                    if (saveResult is Result.Success) {
+                        val updatedEntity = localAchievement.copy(
+                            isSynced = true,
+                            needsSync = false,
+                            updatedAt = System.currentTimeMillis()
+                        )
+                        userAchievementDao.updateUserAchievement(updatedEntity)
+                        uploaded++
+                    }
+                }
+
+                shouldUseLocalVersion(localAchievement, cloudAchievement) -> {
+                    val dto = localAchievement.toDto()
+                    val saveResult = firestoreDataSource.saveAchievement(uid, dto)
+
+                    if (saveResult is Result.Success) {
+                        val updatedEntity = localAchievement.copy(
+                            isSynced = true,
+                            needsSync = false,
+                            updatedAt = System.currentTimeMillis()
+                        )
+                        userAchievementDao.updateUserAchievement(updatedEntity)
+                        merged++
+                    }
+                }
+            }
+        }
+
+        return Result.Success(
+            SyncResult(
+                downloaded = downloaded,
+                uploaded = uploaded,
+                merged = merged,
+                total = localAchievements.size + downloaded
+            )
+        )
+    }
+
+    private fun shouldUseCloudVersion(
+        cloud: com.yumedev.seijakulistkmp.features.achievements.data.remote.dto.UserAchievementDto,
+        local: com.yumedev.seijakulistkmp.features.achievements.data.local.entities.UserAchievementEntity
+    ): Boolean {
+        if (!cloud.isUnlocked && local.isUnlocked) return false
+        if (cloud.isUnlocked && !local.isUnlocked) return true
+
+        val cloudSyncedAt = cloud.syncedAt ?: cloud.updatedAt
+        return cloudSyncedAt > local.updatedAt
+    }
+
+    private fun shouldUseLocalVersion(
+        local: com.yumedev.seijakulistkmp.features.achievements.data.local.entities.UserAchievementEntity,
+        cloud: com.yumedev.seijakulistkmp.features.achievements.data.remote.dto.UserAchievementDto
+    ): Boolean {
+        if (local.isUnlocked && !cloud.isUnlocked) return true
+        if (!local.isUnlocked && cloud.isUnlocked) return false
+
+        if (!local.isSynced || local.needsSync) return true
+
+        val cloudSyncedAt = cloud.syncedAt ?: cloud.updatedAt
+        return local.updatedAt > cloudSyncedAt
+    }
+
+    data class SyncResult(
+        val downloaded: Int,
+        val uploaded: Int,
+        val merged: Int,
+        val total: Int
+    )
+}

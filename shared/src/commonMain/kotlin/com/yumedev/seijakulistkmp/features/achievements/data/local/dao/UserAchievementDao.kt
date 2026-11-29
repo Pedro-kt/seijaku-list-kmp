@@ -20,8 +20,17 @@ interface UserAchievementDao {
     @Query("SELECT * FROM user_achievements WHERE user_id = :userId AND achievement_id = :achievementId")
     suspend fun getUserAchievement(userId: String, achievementId: String): UserAchievementEntity?
 
+    @Query("SELECT * FROM user_achievements WHERE user_id = :userId")
+    suspend fun getAllByUser(userId: String): List<UserAchievementEntity>
+
+    @Query("SELECT * FROM user_achievements WHERE user_id != :userId")
+    suspend fun getAllExceptUser(userId: String): List<UserAchievementEntity>
+
     @Query("SELECT * FROM user_achievements WHERE user_id = :userId AND needs_sync = 1")
     suspend fun getAchievementsNeedingSync(userId: String): List<UserAchievementEntity>
+
+    @Query("DELETE FROM user_achievements WHERE id = :id")
+    suspend fun deleteById(id: Long)
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertUserAchievement(achievement: UserAchievementEntity): Long

@@ -5,7 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.yumedev.seijakulistkmp.core.analytics.AnalyticsEvents
 import com.yumedev.seijakulistkmp.core.analytics.AnalyticsManager
 import com.yumedev.seijakulistkmp.core.domain.model.Result
-import com.yumedev.seijakulistkmp.features.achievements.domain.usecases.RecalculateAchievementsUseCase
+import com.yumedev.seijakulistkmp.features.achievements.domain.usecases.SyncAchievementsWithFirestoreUseCase
 import com.yumedev.seijakulistkmp.features.auth.domain.model.AuthError
 import com.yumedev.seijakulistkmp.features.auth.domain.usecase.*
 import com.yumedev.seijakulistkmp.features.detail.domain.usecase.SyncFavoriteEpisodesWithFirestoreUseCase
@@ -26,7 +26,7 @@ class AuthViewModel(
     private val syncProfileWithFirestore: SyncProfileWithFirestoreUseCase,
     private val syncMediaListWithFirestore: SyncMediaListWithFirestoreUseCase,
     private val syncFavoriteEpisodesWithFirestore: SyncFavoriteEpisodesWithFirestoreUseCase,
-    private val recalculateAchievements: RecalculateAchievementsUseCase,
+    private val syncAchievementsWithFirestore: SyncAchievementsWithFirestoreUseCase,
     private val analyticsManager: AnalyticsManager,
 ) : ViewModel() {
 
@@ -153,10 +153,9 @@ class AuthViewModel(
                     }
 
                     try {
-                        result.data?.let { user ->
-                            recalculateAchievements(user.uid, notifyUser = true)
-                        }
+                        syncAchievementsWithFirestore()
                     } catch (e: Exception) {
+                        syncErrors++
                         analyticsManager.logError(e, mapOf(
                             "flow" to "login_sync",
                             "sync_type" to "achievements"
@@ -247,10 +246,9 @@ class AuthViewModel(
                     }
 
                     try {
-                        result.data?.let { user ->
-                            recalculateAchievements(user.uid, notifyUser = true)
-                        }
+                        syncAchievementsWithFirestore()
                     } catch (e: Exception) {
+                        syncErrors++
                         analyticsManager.logError(e, mapOf(
                             "flow" to "register_sync",
                             "sync_type" to "achievements"
@@ -330,10 +328,9 @@ class AuthViewModel(
                     }
 
                     try {
-                        result.data?.let { user ->
-                            recalculateAchievements(user.uid, notifyUser = true)
-                        }
+                        syncAchievementsWithFirestore()
                     } catch (e: Exception) {
+                        syncErrors++
                         analyticsManager.logError(e, mapOf(
                             "flow" to "google_signin_sync",
                             "sync_type" to "achievements"
