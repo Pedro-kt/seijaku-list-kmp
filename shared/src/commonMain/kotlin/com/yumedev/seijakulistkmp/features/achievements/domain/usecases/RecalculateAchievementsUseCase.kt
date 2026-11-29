@@ -6,6 +6,7 @@ import com.yumedev.seijakulistkmp.features.achievements.data.checker.Requirement
 import com.yumedev.seijakulistkmp.features.achievements.data.local.dao.AchievementDao
 import com.yumedev.seijakulistkmp.features.achievements.data.local.dao.UserAchievementDao
 import com.yumedev.seijakulistkmp.features.achievements.data.mappers.toDomain
+import com.yumedev.seijakulistkmp.features.achievements.domain.notifier.AchievementNotifier
 import kotlinx.coroutines.flow.firstOrNull
 
 class RecalculateAchievementsUseCase(
@@ -13,9 +14,10 @@ class RecalculateAchievementsUseCase(
     private val userAchievementDao: UserAchievementDao,
     private val metricsCalculator: MetricsCalculator,
     private val requirementEngine: RequirementEngine,
-    private val unlockAchievementUseCase: UnlockAchievementUseCase
+    private val unlockAchievementUseCase: UnlockAchievementUseCase,
+    private val achievementNotifier: AchievementNotifier
 ) {
-    suspend operator fun invoke(userId: String): Int {
+    suspend operator fun invoke(userId: String, notifyUser: Boolean = false): Int {
         val metrics = metricsCalculator.calculateMetrics(userId)
 
         val allAchievements = achievementDao.getAllAchievements().firstOrNull() ?: emptyList()
@@ -32,7 +34,10 @@ class RecalculateAchievementsUseCase(
             val isUnlocked = requirementEngine.evaluate(achievement.requirement, metrics)
 
             if (isUnlocked) {
-                unlockAchievementUseCase(userId, achievement)
+                val unlockedAchievement = unlockAchievementUseCase(userId, achievement)
+                if (notifyUser) {
+                    achievementNotifier.notifyUnlocked(unlockedAchievement)
+                }
                 unlockedCount++
             } else {
                 val currentValue = requirementEngine.getCurrentValue(achievement.requirement, metrics)

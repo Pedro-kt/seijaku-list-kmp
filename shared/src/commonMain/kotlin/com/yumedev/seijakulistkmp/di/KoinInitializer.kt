@@ -14,14 +14,14 @@ fun initKoin(googleWebClientId: String, appDeclaration: KoinAppDeclaration = {})
             platformUtilsModule,
             analyticsModule,
             authModule,
+            achievementsModule,
             homeModule,
             searchModule,
             detailModule,
             characterModule,
             settingsModule,
             trackingModule,
-            scheduleModule,
-            achievementsModule
+            scheduleModule
         )
     }
 }

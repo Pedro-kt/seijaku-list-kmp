@@ -70,10 +70,12 @@ import com.yumedev.seijakulistkmp.core.utils.rememberFilePicker
 import com.yumedev.seijakulistkmp.core.utils.rememberToastManager
 import com.yumedev.seijakulistkmp.features.profile.domain.model.UserProfile
 import com.yumedev.seijakulistkmp.features.detail.domain.model.FavoriteEpisode
+import com.yumedev.seijakulistkmp.features.profile.presentation.components.AchievementsBadge
 import com.yumedev.seijakulistkmp.features.profile.presentation.components.EditFavoriteEpisodeBottomSheet
 import com.yumedev.seijakulistkmp.features.profile.presentation.components.FavoriteEpisodesSection
 import com.yumedev.seijakulistkmp.features.profile.presentation.components.FavoriteMediaSelectorBottomSheet
 import com.yumedev.seijakulistkmp.features.profile.presentation.components.ProfileTopFavoritesSection
+import com.yumedev.seijakulistkmp.features.achievements.presentation.AchievementsScreen
 import com.yumedev.seijakulistkmp.features.profile.presentation.model.ProfileError
 import com.yumedev.seijakulistkmp.features.profile.presentation.model.ProfileUiState
 import com.yumedev.seijakulistkmp.features.settings.presentation.SettingsScreen
@@ -160,6 +162,7 @@ class ProfileScreen : Screen {
         ProfileScreenContent(
             uiState = uiState,
             onSettingsClick = { navigator.push(SettingsScreen()) },
+            onAchievementsClick = { navigator.push(AchievementsScreen()) },
             onEditProfile = viewModel::onEditProfile,
             onDismissEditDialog = viewModel::onDismissEditDialog,
             onSaveProfileInfo = viewModel::onSaveProfileInfo,
@@ -211,6 +214,7 @@ class ProfileScreen : Screen {
 fun ProfileScreenContent(
     uiState: ProfileUiState,
     onSettingsClick: () -> Unit,
+    onAchievementsClick: () -> Unit,
     onEditProfile: () -> Unit,
     onDismissEditDialog: () -> Unit,
     onSaveProfileInfo: (String, String?) -> Unit,
@@ -272,9 +276,13 @@ fun ProfileScreenContent(
                     expandedAnimeGroups = uiState.expandedAnimeGroups,
                     selectedTab = uiState.selectedTab,
                     isAuthenticated = uiState.isAuthenticated,
+                    userLevel = uiState.userLevel,
+                    unlockedAchievementsCount = uiState.unlockedAchievementsCount,
+                    totalAchievementsCount = uiState.totalAchievementsCount,
                     onTabChanged = onTabChanged,
                     onEditProfile = onEditProfile,
                     onSettingsClick = onSettingsClick,
+                    onAchievementsClick = onAchievementsClick,
                     onAddFavorite = onOpenFavoriteSelector,
                     onFavoriteClick = { entry -> },
                     onReorderFavorites = onReorderFavorites,
@@ -359,9 +367,13 @@ fun ProfileContent(
     expandedAnimeGroups: Set<Int>,
     selectedTab: Int,
     isAuthenticated: Boolean,
+    userLevel: com.yumedev.seijakulistkmp.features.achievements.domain.models.UserLevel?,
+    unlockedAchievementsCount: Int,
+    totalAchievementsCount: Int,
     onTabChanged: (Int) -> Unit,
     onEditProfile: () -> Unit,
     onSettingsClick: () -> Unit,
+    onAchievementsClick: () -> Unit,
     onAvatarClick: () -> Unit,
     onRemoveAvatar: () -> Unit,
     onAddFavorite: (Int) -> Unit,
@@ -396,8 +408,12 @@ fun ProfileContent(
         ProfileHeroSection(
             profile = profile,
             isAuthenticated = isAuthenticated,
+            userLevel = userLevel,
+            unlockedAchievementsCount = unlockedAchievementsCount,
+            totalAchievementsCount = totalAchievementsCount,
             onAvatarClick = onAvatarClick,
             onRemoveAvatar = onRemoveAvatar,
+            onAchievementsClick = onAchievementsClick,
             modifier = Modifier.fillMaxWidth(),
         )
 
@@ -643,8 +659,12 @@ private fun ProfileTopAppBar(
 fun ProfileHeroSection(
     profile: UserProfile,
     isAuthenticated: Boolean,
+    userLevel: com.yumedev.seijakulistkmp.features.achievements.domain.models.UserLevel?,
+    unlockedAchievementsCount: Int,
+    totalAchievementsCount: Int,
     onAvatarClick: () -> Unit,
     onRemoveAvatar: () -> Unit,
+    onAchievementsClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val responsive = ResponsiveTheme.values
@@ -769,15 +789,28 @@ fun ProfileHeroSection(
                 "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
             )
 
-            Text(
-                text = stringResource(
-                    Res.string.profile_member_since,
-                    monthNames[localDate.monthNumber - 1],
-                    localDate.year
-                ),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = stringResource(
+                        Res.string.profile_member_since,
+                        monthNames[localDate.monthNumber - 1],
+                        localDate.year
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
+                )
+
+                AchievementsBadge(
+                    currentLevel = userLevel?.currentLevel ?: 1,
+                    unlockedCount = unlockedAchievementsCount,
+                    totalCount = if (totalAchievementsCount > 0) totalAchievementsCount else 41,
+                    onClick = onAchievementsClick
+                )
+            }
 
             if (!profile.about.isNullOrBlank()) {
                 Spacer(modifier = Modifier.height(responsive.smallSpacing))

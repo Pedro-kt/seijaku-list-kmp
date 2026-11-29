@@ -51,7 +51,10 @@ class AchievementsViewModel(
             _state.update { it.copy(isLoading = true, error = null) }
 
             try {
+                repository.seedAchievementsIfNeeded()
+
                 val userId = getUserId()
+                repository.initializeUserAchievements(userId)
 
                 combine(
                     repository.getAllCategories(),

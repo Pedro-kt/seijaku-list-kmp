@@ -4,6 +4,7 @@ import com.yumedev.seijakulistkmp.features.achievements.data.checker.Achievement
 import com.yumedev.seijakulistkmp.features.achievements.data.checker.MetricsCalculator
 import com.yumedev.seijakulistkmp.features.achievements.data.checker.RequirementEngine
 import com.yumedev.seijakulistkmp.features.achievements.data.repository.AchievementsRepositoryImpl
+import com.yumedev.seijakulistkmp.features.achievements.domain.notifier.AchievementNotifier
 import com.yumedev.seijakulistkmp.features.achievements.domain.repository.AchievementsRepository
 import com.yumedev.seijakulistkmp.features.achievements.domain.usecases.CheckAchievementsUseCase
 import com.yumedev.seijakulistkmp.features.achievements.domain.usecases.GetAchievementsUseCase
@@ -28,6 +29,7 @@ val achievementsModule = module {
     singleOf(::MetricsCalculator)
     singleOf(::RequirementEngine)
     singleOf(::AchievementChecker)
+    singleOf(::AchievementNotifier)
 
     singleOf(::AchievementsRepositoryImpl) bind AchievementsRepository::class
 

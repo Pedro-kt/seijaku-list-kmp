@@ -5,9 +5,10 @@ import kotlinx.datetime.Instant
 data class Achievement(
     val id: String,
     val categoryId: String,
-    val name: String,
-    val description: String,
+    val nameKey: String,
+    val descriptionKey: String,
     val iconName: String,
+    val shapeName: String,
     val tier: AchievementTier,
     val points: Int,
     val isSecret: Boolean,

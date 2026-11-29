@@ -1,5 +1,6 @@
 package com.yumedev.seijakulistkmp.features.profile.presentation.model
 
+import com.yumedev.seijakulistkmp.features.achievements.domain.models.UserLevel
 import com.yumedev.seijakulistkmp.features.detail.domain.model.FavoriteEpisode
 import com.yumedev.seijakulistkmp.features.profile.domain.model.UserProfile
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListEntry
@@ -26,4 +27,7 @@ data class ProfileUiState(
     val episodesAscending: Boolean = false,
     val expandedAnimeGroups: Set<Int> = emptySet(),
     val groupedFavoriteEpisodes: List<AnimeGroup> = emptyList(),
+    val userLevel: UserLevel? = null,
+    val unlockedAchievementsCount: Int = 0,
+    val totalAchievementsCount: Int = 0,
 )

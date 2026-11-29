@@ -164,3 +164,9 @@ val MIGRATION_9_10 = object : Migration(9, 10) {
         connection.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_user_achievements_user_id_achievement_id ON user_achievements(user_id, achievement_id)")
     }
 }
+
+val MIGRATION_10_11 = object : Migration(10, 11) {
+    override suspend fun migrate(connection: SQLiteConnection) {
+        connection.execSQL("ALTER TABLE achievements ADD COLUMN shape_name TEXT NOT NULL DEFAULT 'clover_4_leaf'")
+    }
+}
