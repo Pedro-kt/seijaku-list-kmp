@@ -11,8 +11,10 @@ import com.yumedev.seijakulistkmp.features.achievements.domain.usecases.GetUserA
 import com.yumedev.seijakulistkmp.features.achievements.domain.usecases.GetUserLevelUseCase
 import com.yumedev.seijakulistkmp.features.achievements.domain.usecases.RecalculateAchievementsUseCase
 import com.yumedev.seijakulistkmp.features.achievements.domain.usecases.UnlockAchievementUseCase
+import com.yumedev.seijakulistkmp.features.achievements.presentation.AchievementsViewModel
 import com.yumedev.seijakulistkmp.features.tracking.data.local.TrackingDatabase
 import org.koin.core.module.dsl.singleOf
+import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.bind
 import org.koin.dsl.module
 
@@ -35,4 +37,6 @@ val achievementsModule = module {
     singleOf(::UnlockAchievementUseCase)
     singleOf(::CheckAchievementsUseCase)
     singleOf(::RecalculateAchievementsUseCase)
+
+    viewModelOf(::AchievementsViewModel)
 }
