@@ -20,8 +20,12 @@ class MetricsCalculator(
         val animeEntries = allEntries.filter { it.mediaType == "ANIME" }
         val mangaEntries = allEntries.filter { it.mediaType == "MANGA" }
 
-        val completedAnime = animeEntries.count { it.status == "COMPLETED" }
-        val completedManga = mangaEntries.count { it.status == "COMPLETED" }
+        val completedAnime = animeEntries.count {
+            it.status == "COMPLETED" || it.finishDate != null
+        }
+        val completedManga = mangaEntries.count {
+            it.status == "COMPLETED" || it.finishDate != null
+        }
 
         val ratingsGiven = allEntries.count { it.score != null && it.score!! > 0 }
         val perfectScores = allEntries.count { it.score == 10f }
@@ -36,11 +40,13 @@ class MetricsCalculator(
         val usedStatuses = allEntries.map { it.status }.toSet()
 
         val completedLongSeries = animeEntries.count {
-            it.status == "COMPLETED" && (it.mediaTotalEpisodes ?: 0) >= 100
+            (it.status == "COMPLETED" || it.finishDate != null) &&
+            (it.mediaTotalEpisodes ?: 0) >= 100
         }
 
         val completedVeryLongSeries = animeEntries.count {
-            it.status == "COMPLETED" && (it.mediaTotalEpisodes ?: 0) >= 200
+            (it.status == "COMPLETED" || it.finishDate != null) &&
+            (it.mediaTotalEpisodes ?: 0) >= 200
         }
 
         return UserMetrics(

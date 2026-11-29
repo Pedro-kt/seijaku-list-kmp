@@ -6,8 +6,15 @@ import com.yumedev.seijakulistkmp.features.achievements.data.checker.Requirement
 import com.yumedev.seijakulistkmp.features.achievements.data.local.dao.AchievementDao
 import com.yumedev.seijakulistkmp.features.achievements.data.local.dao.UserAchievementDao
 import com.yumedev.seijakulistkmp.features.achievements.data.mappers.toDomain
+import com.yumedev.seijakulistkmp.features.achievements.data.remote.FirestoreAchievementsDataSource
+import com.yumedev.seijakulistkmp.features.achievements.data.remote.mapper.toDto
 import com.yumedev.seijakulistkmp.features.achievements.domain.notifier.AchievementNotifier
+import com.yumedev.seijakulistkmp.features.auth.domain.usecase.GetCurrentUserUseCase
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.launch
 
 class RecalculateAchievementsUseCase(
     private val achievementDao: AchievementDao,
@@ -15,7 +22,9 @@ class RecalculateAchievementsUseCase(
     private val metricsCalculator: MetricsCalculator,
     private val requirementEngine: RequirementEngine,
     private val unlockAchievementUseCase: UnlockAchievementUseCase,
-    private val achievementNotifier: AchievementNotifier
+    private val achievementNotifier: AchievementNotifier,
+    private val firestoreDataSource: FirestoreAchievementsDataSource,
+    private val getCurrentUser: GetCurrentUserUseCase
 ) {
     suspend operator fun invoke(userId: String, notifyUser: Boolean = false): Int {
         val metrics = metricsCalculator.calculateMetrics(userId)
@@ -48,6 +57,18 @@ class RecalculateAchievementsUseCase(
                         updatedAt = kotlinx.datetime.Clock.System.now().toEpochMilliseconds()
                     )
                     userAchievementDao.updateUserAchievement(updated)
+
+                    CoroutineScope(Dispatchers.Default).launch {
+                        try {
+                            val currentUser = getCurrentUser().first()
+                            if (currentUser != null) {
+                                val dto = updated.toDto()
+                                firestoreDataSource.saveAchievement(currentUser.uid, dto)
+                            }
+                        } catch (e: Exception) {
+                            println("Failed to sync achievement progress to Firestore: ${e.message}")
+                        }
+                    }
                 }
             }
         }

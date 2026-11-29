@@ -18,6 +18,7 @@ import com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListEntry
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListPriority
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListSortOption
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListStats
+import kotlinx.datetime.toLocalDateTime
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListStatus
 import com.yumedev.seijakulistkmp.features.tracking.domain.repository.MediaListRepository
 import com.yumedev.seijakulistkmp.features.tracking.domain.usecase.DeleteMediaListEntryFromFirestoreUseCase
@@ -89,13 +90,28 @@ class MediaListRepositoryImpl(
         val existing = mediaListDao.getEntryByMedia(mediaId, mediaType.name)
             ?: throw IllegalStateException("Entry not found for mediaId: $mediaId")
 
+        val newStatus = status?.name ?: existing.status
+        val isNowCompleted = newStatus == "COMPLETED"
+        val wasCompleted = existing.status == "COMPLETED"
+
+        val finalFinishDate = when {
+            finishDate != null -> finishDate
+            isNowCompleted && existing.finishDate == null -> {
+                val now = kotlinx.datetime.Clock.System.now()
+                val localDate = now.toLocalDateTime(kotlinx.datetime.TimeZone.currentSystemDefault()).date
+                "${localDate.year}-${localDate.monthNumber.toString().padStart(2, '0')}-${localDate.dayOfMonth.toString().padStart(2, '0')}"
+            }
+            wasCompleted && !isNowCompleted -> existing.finishDate
+            else -> existing.finishDate
+        }
+
         val updated = existing.copy(
-            status = status?.name ?: existing.status,
+            status = newStatus,
             progress = progress ?: existing.progress,
             progressVolumes = progressVolumes ?: existing.progressVolumes,
             score = score ?: existing.score,
             startDate = startDate ?: existing.startDate,
-            finishDate = finishDate ?: existing.finishDate,
+            finishDate = finalFinishDate,
             notes = notes ?: existing.notes,
             repeatCount = repeatCount ?: existing.repeatCount,
             priority = priority?.value ?: existing.priority,
