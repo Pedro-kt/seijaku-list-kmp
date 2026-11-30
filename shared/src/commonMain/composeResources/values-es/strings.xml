@@ -675,8 +675,8 @@
     <string name="achievement_completion_long_description">Completa un anime con más de 50 episodios</string>
     <string name="achievement_completion_very_long_name">Viaje Épico</string>
     <string name="achievement_completion_very_long_description">Completa un anime con más de 100 episodios</string>
-    <string name="achievement_completion_franchise_name">Fan de Franquicia</string>
-    <string name="achievement_completion_franchise_description">Completa 3 entradas de la misma franquicia</string>
+    <string name="achievement_completion_studio_marathoner_name">Maratonista de Estudio</string>
+    <string name="achievement_completion_studio_marathoner_description">Completa 3 obras del mismo estudio</string>
     <string name="achievement_completion_manga_first_name">Primera Manga</string>
     <string name="achievement_completion_manga_first_description">Completa tu primer manga</string>
     <string name="achievement_completion_manga_10_name">Estante de Manga</string>

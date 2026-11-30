@@ -477,11 +477,11 @@ object AchievementsSeed {
             order = 6
         ),
         AchievementEntity(
-            id = "completion_franchise",
+            id = "completion_studio_marathoner",
             categoryId = "completista",
-            nameKey = "achievement.completion_franchise.name",
-            descriptionKey = "achievement.completion_franchise.description",
-            iconName = "link",
+            nameKey = "achievement.completion_studio_marathoner.name",
+            descriptionKey = "achievement.completion_studio_marathoner.description",
+            iconName = "apartment",
             shapeName = "cookie_12_sided",
             tier = "SILVER",
             points = 30,
@@ -489,7 +489,7 @@ object AchievementsSeed {
             isTemporal = false,
             temporalStartDate = null,
             temporalEndDate = null,
-            requirementJson = """{"type":"counter","metric":"franchise_completion","target":3}""",
+            requirementJson = """{"type":"counter","metric":"studio_completion","target":3}""",
             order = 7
         ),
         AchievementEntity(

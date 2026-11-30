@@ -35,7 +35,7 @@ sealed class AchievementRequirement {
         COMPLETED_MANGA_COUNT,
         COMPLETED_LONG_SERIES,
         COMPLETED_VERY_LONG_SERIES,
-        FRANCHISE_COMPLETION,
+        STUDIO_COMPLETION,
         RATINGS_GIVEN,
         RATING_10_COUNT,
         PERFECT_SCORES,

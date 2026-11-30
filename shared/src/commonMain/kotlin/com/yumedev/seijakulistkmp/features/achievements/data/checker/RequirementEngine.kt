@@ -46,7 +46,7 @@ class RequirementEngine(
             AchievementRequirement.Metric.COMPLETED_MANGA_COUNT -> metrics.mangaCompleted
             AchievementRequirement.Metric.COMPLETED_LONG_SERIES -> metrics.completedLongSeries
             AchievementRequirement.Metric.COMPLETED_VERY_LONG_SERIES -> metrics.completedVeryLongSeries
-            AchievementRequirement.Metric.FRANCHISE_COMPLETION -> metrics.franchiseCompletions.values.maxOrNull() ?: 0
+            AchievementRequirement.Metric.STUDIO_COMPLETION -> metrics.studioCompletions.count { it.value >= 3 }
             AchievementRequirement.Metric.RATINGS_GIVEN -> metrics.ratingsGiven
             AchievementRequirement.Metric.RATING_10_COUNT -> metrics.perfectScores
             AchievementRequirement.Metric.PERFECT_SCORES -> metrics.perfectScores

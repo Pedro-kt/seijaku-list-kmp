@@ -169,9 +169,6 @@ class AchievementsRepositoryImpl(
     }
 
     override suspend fun seedAchievementsIfNeeded() {
-        val count = achievementDao.getAchievementsCount()
-        if (count > 0) return
-
         achievementCategoryDao.insertCategories(AchievementsSeed.categories)
         achievementDao.insertAchievements(AchievementsSeed.achievements)
     }

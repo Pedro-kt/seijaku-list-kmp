@@ -71,6 +71,16 @@ class MetricsCalculator(
             .flatMap { parseGenresJson(it) }
             .toSet()
 
+        val completedEntries = allEntries.filter {
+            it.status == "COMPLETED" || it.finishDate != null
+        }
+
+        val studioCompletions = completedEntries
+            .mapNotNull { it.mediaStudios }
+            .flatMap { parseGenresJson(it) }
+            .groupingBy { it }
+            .eachCount()
+
         return UserMetrics(
             userId = userId,
             episodesWatched = userProfile?.episodesWatched ?: 0,
@@ -95,7 +105,7 @@ class MetricsCalculator(
             usedStatuses = usedStatuses,
             completedLongSeries = completedLongSeries,
             completedVeryLongSeries = completedVeryLongSeries,
-            franchiseCompletions = emptyMap()
+            studioCompletions = studioCompletions
         )
     }
 

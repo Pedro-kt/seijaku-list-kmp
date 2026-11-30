@@ -685,8 +685,8 @@
     <string name="achievement_completion_long_description">Complete an anime with 50+ episodes</string>
     <string name="achievement_completion_very_long_name">Epic Journey</string>
     <string name="achievement_completion_very_long_description">Complete an anime with 100+ episodes</string>
-    <string name="achievement_completion_franchise_name">Franchise Fan</string>
-    <string name="achievement_completion_franchise_description">Complete 3 entries from the same franchise</string>
+    <string name="achievement_completion_studio_marathoner_name">Studio Marathoner</string>
+    <string name="achievement_completion_studio_marathoner_description">Complete 3 works from the same studio</string>
     <string name="achievement_completion_manga_first_name">Manga First</string>
     <string name="achievement_completion_manga_first_description">Complete your first manga</string>
     <string name="achievement_completion_manga_10_name">Manga Shelf</string>

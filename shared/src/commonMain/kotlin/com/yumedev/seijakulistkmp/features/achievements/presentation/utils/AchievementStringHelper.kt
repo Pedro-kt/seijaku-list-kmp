@@ -76,8 +76,8 @@ fun getStringResource(key: String): StringResource {
         "achievement.completion_long.description" -> Res.string.achievement_completion_long_description
         "achievement.completion_very_long.name" -> Res.string.achievement_completion_very_long_name
         "achievement.completion_very_long.description" -> Res.string.achievement_completion_very_long_description
-        "achievement.completion_franchise.name" -> Res.string.achievement_completion_franchise_name
-        "achievement.completion_franchise.description" -> Res.string.achievement_completion_franchise_description
+        "achievement.completion_studio_marathoner.name" -> Res.string.achievement_completion_studio_marathoner_name
+        "achievement.completion_studio_marathoner.description" -> Res.string.achievement_completion_studio_marathoner_description
         "achievement.completion_manga_first.name" -> Res.string.achievement_completion_manga_first_name
         "achievement.completion_manga_first.description" -> Res.string.achievement_completion_manga_first_description
         "achievement.completion_manga_10.name" -> Res.string.achievement_completion_manga_10_name
