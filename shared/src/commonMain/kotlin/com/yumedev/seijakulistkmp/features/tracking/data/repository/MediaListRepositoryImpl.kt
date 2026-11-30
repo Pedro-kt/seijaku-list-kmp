@@ -27,6 +27,8 @@ import com.yumedev.seijakulistkmp.features.tracking.domain.validator.MediaListVa
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 
 class MediaListRepositoryImpl(
     private val mediaListDao: MediaListDao,
@@ -64,7 +66,14 @@ class MediaListRepositoryImpl(
             mediaTotalVolumes = mediaInfo.totalVolumes,
             mediaStatus = mediaInfo.mediaStatus,
             mediaFormat = mediaInfo.format,
-            mediaStartYear = mediaInfo.startYear
+            mediaStartYear = mediaInfo.startYear,
+            mediaGenres = mediaInfo.genres?.let { genres ->
+                try {
+                    Json.encodeToString(genres)
+                } catch (e: Exception) {
+                    null
+                }
+            }
         )
 
         val id = mediaListDao.insertEntry(entity)
