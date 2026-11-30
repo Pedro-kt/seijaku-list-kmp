@@ -73,6 +73,13 @@ class MediaListRepositoryImpl(
                 } catch (e: Exception) {
                     null
                 }
+            },
+            mediaStudios = mediaInfo.studios?.let { studios ->
+                try {
+                    Json.encodeToString(studios)
+                } catch (e: Exception) {
+                    null
+                }
             }
         )
 

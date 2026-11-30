@@ -39,7 +39,8 @@ fun MediaListEntryEntity.toDomain(): MediaListEntry {
                 mediaStatus = mediaStatus,
                 format = mediaFormat,
                 startYear = mediaStartYear,
-                genres = mediaGenres?.let { parseGenresJson(it) }
+                genres = mediaGenres?.let { parseGenresJson(it) },
+                studios = mediaStudios?.let { parseGenresJson(it) }
             )
         } else null,
         mediaStatus = mediaStatus,
@@ -75,7 +76,8 @@ fun MediaListEntry.toEntity(): MediaListEntryEntity {
         favoritePosition = favoritePosition,
         mediaFormat = mediaInfo?.format,
         mediaStartYear = mediaInfo?.startYear,
-        mediaGenres = mediaInfo?.genres?.let { genresToJson(it) }
+        mediaGenres = mediaInfo?.genres?.let { genresToJson(it) },
+        mediaStudios = mediaInfo?.studios?.let { genresToJson(it) }
     )
 }
 

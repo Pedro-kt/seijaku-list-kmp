@@ -95,5 +95,8 @@ data class MediaListEntryEntity(
     val mediaStartYear: Int? = null,
 
     @ColumnInfo(name = "media_genres")
-    val mediaGenres: String? = null
+    val mediaGenres: String? = null,
+
+    @ColumnInfo(name = "media_studios")
+    val mediaStudios: String? = null
 )

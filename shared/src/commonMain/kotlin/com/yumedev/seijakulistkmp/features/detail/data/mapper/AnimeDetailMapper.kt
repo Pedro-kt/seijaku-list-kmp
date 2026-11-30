@@ -13,6 +13,10 @@ fun GetAnimeDetailQuery.Media.toMediaDetail(): MediaDetail {
         ?.mapNotNull { it?.node?.name }
         ?.firstOrNull()
 
+    val allStudios = studios?.edges
+        ?.mapNotNull { it?.node?.name }
+        ?: emptyList()
+
     val startDateStr = startDate?.let { date ->
         buildString {
             date.month?.let { month ->
@@ -126,6 +130,7 @@ fun GetAnimeDetailQuery.Media.toMediaDetail(): MediaDetail {
         author = null,
         artist = null,
         studio = mainStudio,
+        studios = allStudios,
         license = null,
         genres = genres?.filterNotNull() ?: emptyList(),
         mainCharacters = mainCharacters,

@@ -66,6 +66,11 @@ class MetricsCalculator(
             .flatMap { parseGenresJson(it) }
             .toSet()
 
+        val uniqueStudios = allEntries
+            .mapNotNull { it.mediaStudios }
+            .flatMap { parseGenresJson(it) }
+            .toSet()
+
         return UserMetrics(
             userId = userId,
             episodesWatched = userProfile?.episodesWatched ?: 0,
@@ -84,7 +89,7 @@ class MetricsCalculator(
             averageScore = averageScore,
             uniqueScores = uniqueScores,
             uniqueGenres = uniqueGenres,
-            uniqueStudios = emptySet(),
+            uniqueStudios = uniqueStudios,
             uniqueDecades = uniqueDecades,
             uniqueFormats = uniqueFormats,
             usedStatuses = usedStatuses,

@@ -183,3 +183,9 @@ val MIGRATION_12_13 = object : Migration(12, 13) {
         connection.execSQL("ALTER TABLE media_list_entries ADD COLUMN media_genres TEXT DEFAULT NULL")
     }
 }
+
+val MIGRATION_13_14 = object : Migration(13, 14) {
+    override suspend fun migrate(connection: SQLiteConnection) {
+        connection.execSQL("ALTER TABLE media_list_entries ADD COLUMN media_studios TEXT DEFAULT NULL")
+    }
+}
