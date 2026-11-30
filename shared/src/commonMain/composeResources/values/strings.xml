@@ -703,8 +703,8 @@
     <string name="achievement_critic_masterpiece_description">Give your first perfect 10/10 score</string>
     <string name="achievement_critic_demanding_name">Demanding Critic</string>
     <string name="achievement_critic_demanding_description">Give 5 perfect 10/10 scores</string>
-    <string name="achievement_critic_average_name">Balanced Critic</string>
-    <string name="achievement_critic_average_description">Maintain an average score between 6-8 with 20+ ratings</string>
+    <string name="achievement_critic_average_name">Varied Critic</string>
+    <string name="achievement_critic_average_description">Use at least 5 different scores</string>
     <string name="achievement_critic_favorites_name">Favorites Curator</string>
     <string name="achievement_critic_favorites_description">Mark 5 episodes as favorites</string>
     <string name="achievement_critic_favorites_dedicated_name">Ultimate Favorites</string>

@@ -41,6 +41,7 @@ sealed class AchievementRequirement {
         PERFECT_SCORES,
         FAVORITE_EPISODES_COUNT,
         AVERAGE_SCORE_RANGE,
+        UNIQUE_SCORES_USED,
         ALL_STATUSES_USED
     }
 

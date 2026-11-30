@@ -633,7 +633,7 @@ object AchievementsSeed {
             isTemporal = false,
             temporalStartDate = null,
             temporalEndDate = null,
-            requirementJson = """{"type":"multi_condition","operator":"AND","conditions":[{"type":"counter","metric":"ratings_given","target":20},{"type":"counter","metric":"average_score_range","target":1}]}""",
+            requirementJson = """{"type":"counter","metric":"unique_scores_used","target":5}""",
             order = 6
         ),
         AchievementEntity(

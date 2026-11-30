@@ -693,8 +693,8 @@
     <string name="achievement_critic_masterpiece_description">Da tu primera calificación perfecta de 10/10</string>
     <string name="achievement_critic_demanding_name">Crítico Exigente</string>
     <string name="achievement_critic_demanding_description">Da 5 calificaciones perfectas de 10/10</string>
-    <string name="achievement_critic_average_name">Crítico Equilibrado</string>
-    <string name="achievement_critic_average_description">Mantén un promedio entre 6-8 con más de 20 calificaciones</string>
+    <string name="achievement_critic_average_name">Crítico Variado</string>
+    <string name="achievement_critic_average_description">Usa al menos 5 puntuaciones diferentes</string>
     <string name="achievement_critic_favorites_name">Curador de Favoritos</string>
     <string name="achievement_critic_favorites_description">Marca 5 episodios como favoritos</string>
     <string name="achievement_critic_favorites_dedicated_name">Favoritos Definitivos</string>

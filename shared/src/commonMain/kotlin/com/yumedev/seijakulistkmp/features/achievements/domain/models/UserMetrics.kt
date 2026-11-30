@@ -16,6 +16,7 @@ data class UserMetrics(
     val perfectScores: Int = 0,
     val favoriteEpisodesCount: Int = 0,
     val averageScore: Float = 0f,
+    val uniqueScores: Set<Float> = emptySet(),
     val uniqueGenres: Set<String> = emptySet(),
     val uniqueStudios: Set<String> = emptySet(),
     val uniqueDecades: Set<Int> = emptySet(),

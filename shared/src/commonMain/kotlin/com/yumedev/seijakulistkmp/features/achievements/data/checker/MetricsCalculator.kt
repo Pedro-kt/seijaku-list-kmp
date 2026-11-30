@@ -37,6 +37,8 @@ class MetricsCalculator(
             0f
         }
 
+        val uniqueScores = scores.toSet()
+
         val usedStatuses = allEntries.map { it.status }.toSet()
 
         val completedLongSeries = animeEntries.count {
@@ -80,6 +82,7 @@ class MetricsCalculator(
             perfectScores = perfectScores,
             favoriteEpisodesCount = favoriteEpisodes.size,
             averageScore = averageScore,
+            uniqueScores = uniqueScores,
             uniqueGenres = uniqueGenres,
             uniqueStudios = emptySet(),
             uniqueDecades = uniqueDecades,

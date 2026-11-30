@@ -54,6 +54,7 @@ class RequirementEngine(
             AchievementRequirement.Metric.AVERAGE_SCORE_RANGE -> {
                 if (metrics.averageScore in 6f..8f && metrics.ratingsGiven >= 20) 1 else 0
             }
+            AchievementRequirement.Metric.UNIQUE_SCORES_USED -> metrics.uniqueScores.size
             AchievementRequirement.Metric.ALL_STATUSES_USED -> metrics.usedStatuses.size
         }
     }
