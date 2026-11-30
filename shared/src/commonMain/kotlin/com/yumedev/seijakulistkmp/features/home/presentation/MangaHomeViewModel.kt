@@ -206,6 +206,7 @@ class MangaHomeViewModel(
     fun saveToList(
         status: MediaListStatus,
         progress: Int,
+        progressVolumes: Int?,
         score: Float?,
         note: String,
         startDate: String?,
@@ -233,6 +234,7 @@ class MangaHomeViewModel(
                     mediaType = currentDetail.type.toCore(),
                     status = status,
                     progress = progress,
+                    progressVolumes = progressVolumes,
                     score = score,
                     notes = note,
                     startDate = startDate,
@@ -253,6 +255,7 @@ class MangaHomeViewModel(
                             mediaType = currentDetail.type.toCore(),
                             status = status,
                             progress = progress,
+                            progressVolumes = progressVolumes,
                             score = score,
                             notes = note,
                             startDate = startDate,

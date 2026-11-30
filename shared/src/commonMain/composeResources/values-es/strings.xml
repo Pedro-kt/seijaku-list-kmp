@@ -358,6 +358,7 @@
     <string name="list_status_rereading">Releyendo</string>
     <string name="list_episodes_watched">Episodios vistos</string>
     <string name="list_chapters_read">Capítulos vistos</string>
+    <string name="list_volumes_read">Volúmenes leídos</string>
     <string name="list_decrease">Disminuir</string>
     <string name="list_increase">Aumentar</string>
     <string name="list_your_score">Tu score</string>

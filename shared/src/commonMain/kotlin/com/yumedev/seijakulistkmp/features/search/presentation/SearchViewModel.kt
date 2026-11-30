@@ -723,6 +723,7 @@ class SearchViewModel(
     fun saveToList(
         status: MediaListStatus,
         progress: Int,
+        progressVolumes: Int?,
         score: Float?,
         note: String,
         startDate: String?,
@@ -756,6 +757,7 @@ class SearchViewModel(
                     mediaType = mediaType,
                     status = status,
                     progress = progress,
+                    progressVolumes = progressVolumes,
                     score = score,
                     notes = note.takeIf { it.isNotBlank() },
                     startDate = startDate,
@@ -774,6 +776,7 @@ class SearchViewModel(
                             mediaId = selectedItem.id,
                             mediaType = mediaType,
                             progress = progress,
+                            progressVolumes = progressVolumes,
                             score = score,
                             notes = note.takeIf { it.isNotBlank() },
                             startDate = startDate,

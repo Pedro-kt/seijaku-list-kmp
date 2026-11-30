@@ -240,7 +240,9 @@ fun UserMangaListScreenContent(
                 mediaStatus = null,
                 totalEpisodes = null,
                 totalChapters = entry.mediaInfo?.totalChapters,
+                totalVolumes = entry.mediaInfo?.totalVolumes,
                 currentProgress = entry.progress,
+                currentProgressVolumes = entry.progressVolumes,
                 currentScore = entry.score,
                 currentStatus = entry.status,
                 currentNote = entry.notes ?: "",
@@ -248,11 +250,12 @@ fun UserMangaListScreenContent(
                 currentRewatches = entry.repeatCount,
                 currentPriority = entry.priority,
                 onDismiss = { onEvent(UserMangaListEvent.HideEditBottomSheet) },
-                onSave = { status, progress, score, note, startDate, rewatches, priority ->
+                onSave = { status, progress, progressVolumes, score, note, startDate, rewatches, priority ->
                     onEvent(
                         UserMangaListEvent.SaveEditedEntry(
                             status = status,
                             progress = progress,
+                            progressVolumes = progressVolumes,
                             score = score,
                             note = note,
                             startDate = startDate,

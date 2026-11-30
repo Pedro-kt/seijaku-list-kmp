@@ -151,8 +151,8 @@ data class DetailScreen(
                         shareHelper.shareText(shareText, mediaDetailUi.title)
                     },
                     onAddToListClick = { viewModel.toggleFavorite() },
-                    onSaveToList = { status, progress, score, note, startDate, rewatches, priority ->
-                        viewModel.saveToList(status, progress, score, note, startDate, rewatches, priority)
+                    onSaveToList = { status, progress, progressVolumes, score, note, startDate, rewatches, priority ->
+                        viewModel.saveToList(status, progress, progressVolumes, score, note, startDate, rewatches, priority)
                     },
                     onIncrementProgress = { viewModel.incrementProgress() },
                     onDecrementProgress = { viewModel.decrementProgress() },
@@ -432,7 +432,7 @@ fun DetailScreenContent(
     onFavoriteClick: () -> Unit,
     onShareClick: () -> Unit,
     onAddToListClick: () -> Unit,
-    onSaveToList: (MediaListStatus, Int, Float?, String, String?, Int, MediaListPriority) -> Unit,
+    onSaveToList: (MediaListStatus, Int, Int?, Float?, String, String?, Int, MediaListPriority) -> Unit,
     onIncrementProgress: () -> Unit,
     onDecrementProgress: () -> Unit,
     onConfirmProgress: () -> Unit,
@@ -619,7 +619,9 @@ fun DetailScreenContent(
                 mediaStatus = listEntry?.mediaStatus ?: mediaDetail.status,
                 totalEpisodes = mediaDetail.totalEpisodes,
                 totalChapters = mediaDetail.totalChapters,
+                totalVolumes = mediaDetail.totalVolumes,
                 currentProgress = listEntry?.progress ?: 0,
+                currentProgressVolumes = listEntry?.progressVolumes,
                 currentScore = listEntry?.score,
                 currentStatus = listEntry?.status,
                 currentNote = listEntry?.notes ?: "",
@@ -627,8 +629,8 @@ fun DetailScreenContent(
                 currentRewatches = listEntry?.repeatCount ?: 0,
                 currentPriority = listEntry?.priority ?: MediaListPriority.MEDIUM,
                 onDismiss = { showAddToListBottomSheet = false },
-                onSave = { status, progress, score, note, startDate, rewatches, priority ->
-                    onSaveToList(status, progress, score, note, startDate, rewatches, priority)
+                onSave = { status, progress, progressVolumes, score, note, startDate, rewatches, priority ->
+                    onSaveToList(status, progress, progressVolumes, score, note, startDate, rewatches, priority)
                 }
             )
         }

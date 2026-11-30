@@ -82,6 +82,7 @@ class UserAnimeListViewModel(
             is UserAnimeListEvent.SaveEditedEntry -> saveEditedEntry(
                 event.status,
                 event.progress,
+                event.progressVolumes,
                 event.score,
                 event.note,
                 event.startDate,
@@ -355,6 +356,7 @@ class UserAnimeListViewModel(
     private fun saveEditedEntry(
         status: MediaListStatus,
         progress: Int,
+        progressVolumes: Int?,
         score: Float?,
         note: String,
         startDate: String?,
@@ -369,6 +371,7 @@ class UserAnimeListViewModel(
                 mediaType = MediaType.ANIME,
                 status = status,
                 progress = progress,
+                progressVolumes = progressVolumes,
                 score = score,
                 notes = note.ifBlank { null },
                 startDate = startDate,
@@ -581,6 +584,7 @@ sealed class UserAnimeListEvent {
     data class SaveEditedEntry(
         val status: MediaListStatus,
         val progress: Int,
+        val progressVolumes: Int?,
         val score: Float?,
         val note: String,
         val startDate: String?,

@@ -109,7 +109,19 @@ class ProfileRepositoryImpl(
             0.0
         }
         val chaptersRead = mangaEntries.sumOf { it.progress }
-        val volumesRead = mangaEntries.sumOf { it.progressVolumes ?: 0 }
+
+        val volumesRead = mangaEntries.sumOf { entry ->
+            entry.progressVolumes ?: run {
+                val totalChapters = entry.mediaTotalChapters ?: 0
+                val totalVolumes = entry.mediaTotalVolumes ?: 0
+
+                if (totalChapters > 0 && totalVolumes > 0 && entry.progress > 0) {
+                    ((entry.progress.toFloat() / totalChapters) * totalVolumes).toInt()
+                } else {
+                    0
+                }
+            }
+        }
 
         val now = Clock.System.now().toEpochMilliseconds()
 

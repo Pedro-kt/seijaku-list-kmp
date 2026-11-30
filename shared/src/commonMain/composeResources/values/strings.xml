@@ -361,6 +361,7 @@
     <string name="list_status_rereading">Rereading</string>
     <string name="list_episodes_watched">Episodes watched</string>
     <string name="list_chapters_read">Chapters read</string>
+    <string name="list_volumes_read">Volumes read</string>
     <string name="list_decrease">Decrease</string>
     <string name="list_increase">Increase</string>
     <string name="list_your_score">Your score</string>

@@ -483,7 +483,9 @@ private fun AnimeTabContent(
                 mediaStatus = mediaDetail.status,
                 totalEpisodes = mediaDetail.episodes,
                 totalChapters = null,
+                totalVolumes = null,
                 currentProgress = listEntry?.progress ?: 0,
+                currentProgressVolumes = null,
                 currentScore = listEntry?.score,
                 currentStatus = listEntry?.status,
                 currentNote = listEntry?.notes ?: "",
@@ -491,8 +493,8 @@ private fun AnimeTabContent(
                 currentRewatches = listEntry?.repeatCount ?: 0,
                 currentPriority = listEntry?.priority ?: com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListPriority.MEDIUM,
                 onDismiss = { viewModel.dismissBottomSheet() },
-                onSave = { status, progress, score, note, startDate, rewatches, priority ->
-                    viewModel.saveToList(status, progress, score, note, startDate, rewatches, priority)
+                onSave = { status, progress, progressVolumes, score, note, startDate, rewatches, priority ->
+                    viewModel.saveToList(status, progress, progressVolumes, score, note, startDate, rewatches, priority)
                 }
             )
         }
@@ -742,7 +744,9 @@ private fun MangaTabContent(
                 mediaStatus = mediaDetail.status,
                 totalEpisodes = null,
                 totalChapters = mediaDetail.chapters,
+                totalVolumes = mediaDetail.volumes,
                 currentProgress = listEntry?.progress ?: 0,
+                currentProgressVolumes = listEntry?.progressVolumes,
                 currentScore = listEntry?.score,
                 currentStatus = listEntry?.status,
                 currentNote = listEntry?.notes ?: "",
@@ -750,8 +754,8 @@ private fun MangaTabContent(
                 currentRewatches = listEntry?.repeatCount ?: 0,
                 currentPriority = listEntry?.priority ?: com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListPriority.MEDIUM,
                 onDismiss = { viewModel.dismissBottomSheet() },
-                onSave = { status, progress, score, note, startDate, rewatches, priority ->
-                    viewModel.saveToList(status, progress, score, note, startDate, rewatches, priority)
+                onSave = { status, progress, progressVolumes, score, note, startDate, rewatches, priority ->
+                    viewModel.saveToList(status, progress, progressVolumes, score, note, startDate, rewatches, priority)
                 }
             )
         }

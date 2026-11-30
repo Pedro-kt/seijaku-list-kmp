@@ -208,6 +208,7 @@ class AnimeHomeViewModel(
     fun saveToList(
         status: MediaListStatus,
         progress: Int,
+        progressVolumes: Int?,
         score: Float?,
         note: String,
         startDate: String?,
@@ -235,6 +236,7 @@ class AnimeHomeViewModel(
                     mediaType = currentDetail.type.toCore(),
                     status = status,
                     progress = progress,
+                    progressVolumes = progressVolumes,
                     score = score,
                     notes = note,
                     startDate = startDate,
@@ -255,6 +257,7 @@ class AnimeHomeViewModel(
                             mediaType = currentDetail.type.toCore(),
                             status = status,
                             progress = progress,
+                            progressVolumes = progressVolumes,
                             score = score,
                             notes = note,
                             startDate = startDate,
