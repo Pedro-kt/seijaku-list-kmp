@@ -8,5 +8,6 @@ data class CachedMediaInfo(
     val totalVolumes: Int?,
     val mediaStatus: String? = null,
     val format: String? = null,
-    val startYear: Int? = null
+    val startYear: Int? = null,
+    val genres: List<String>? = null
 )

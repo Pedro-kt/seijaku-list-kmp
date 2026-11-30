@@ -30,6 +30,9 @@ class CheckAchievementsUseCase(
     private val getCurrentUser: GetCurrentUserUseCase
 ) {
     suspend operator fun invoke(userId: String, trigger: AchievementTrigger): List<Achievement> {
+        // Asegurar que todos los logros están inicializados
+        ensureUserAchievementsInitialized(userId)
+
         val achievementsToUnlock = achievementChecker.check(userId, trigger)
 
         val unlockedAchievements = mutableListOf<Achievement>()
@@ -76,5 +79,40 @@ class CheckAchievementsUseCase(
         }
 
         return unlockedAchievements
+    }
+
+    private suspend fun ensureUserAchievementsInitialized(userId: String) {
+        val allAchievements = achievementDao.getAllAchievements().firstOrNull() ?: return
+        val existingUserAchievements = userAchievementDao.getAllByUser(userId)
+        val existingAchievementIds = existingUserAchievements.map { it.achievementId }.toSet()
+        val now = kotlinx.datetime.Clock.System.now().toEpochMilliseconds()
+
+        allAchievements.forEach { achievementEntity ->
+            if (achievementEntity.id !in existingAchievementIds) {
+                val achievement = achievementEntity.toDomain()
+                val targetValue = when (val req = achievement.requirement) {
+                    is com.yumedev.seijakulistkmp.features.achievements.domain.models.AchievementRequirement.Counter -> req.target
+                    is com.yumedev.seijakulistkmp.features.achievements.domain.models.AchievementRequirement.Diversity -> req.target
+                    is com.yumedev.seijakulistkmp.features.achievements.domain.models.AchievementRequirement.SpecialMedia -> req.mediaIds.size
+                    is com.yumedev.seijakulistkmp.features.achievements.domain.models.AchievementRequirement.MultiCondition -> 1
+                }
+
+                val userAchievement = com.yumedev.seijakulistkmp.features.achievements.data.local.entities.UserAchievementEntity(
+                    id = 0,
+                    userId = userId,
+                    achievementId = achievement.id,
+                    currentValue = 0,
+                    targetValue = targetValue,
+                    isUnlocked = false,
+                    unlockedAt = null,
+                    lastCheckedAt = now,
+                    createdAt = now,
+                    updatedAt = now,
+                    isSynced = false,
+                    needsSync = false
+                )
+                userAchievementDao.insertUserAchievement(userAchievement)
+            }
+        }
     }
 }

@@ -59,6 +59,11 @@ class MetricsCalculator(
             .map { (it.mediaStartYear!! / 10) * 10 }
             .toSet()
 
+        val uniqueGenres = allEntries
+            .mapNotNull { it.mediaGenres }
+            .flatMap { parseGenresJson(it) }
+            .toSet()
+
         return UserMetrics(
             userId = userId,
             episodesWatched = userProfile?.episodesWatched ?: 0,
@@ -75,7 +80,7 @@ class MetricsCalculator(
             perfectScores = perfectScores,
             favoriteEpisodesCount = favoriteEpisodes.size,
             averageScore = averageScore,
-            uniqueGenres = emptySet(),
+            uniqueGenres = uniqueGenres,
             uniqueStudios = emptySet(),
             uniqueDecades = uniqueDecades,
             uniqueFormats = uniqueFormats,
@@ -84,5 +89,13 @@ class MetricsCalculator(
             completedVeryLongSeries = completedVeryLongSeries,
             franchiseCompletions = emptyMap()
         )
+    }
+
+    private fun parseGenresJson(json: String): List<String> {
+        return try {
+            kotlinx.serialization.json.Json.decodeFromString<List<String>>(json)
+        } catch (e: Exception) {
+            emptyList()
+        }
     }
 }

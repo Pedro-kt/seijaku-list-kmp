@@ -27,5 +27,6 @@ data class MediaListEntryDto(
     val mediaTotalVolumes: Int? = null,
     val mediaStatus: String? = null,
     val mediaFormat: String? = null,
-    val mediaStartYear: Int? = null
+    val mediaStartYear: Int? = null,
+    val mediaGenres: List<String>? = null
 )

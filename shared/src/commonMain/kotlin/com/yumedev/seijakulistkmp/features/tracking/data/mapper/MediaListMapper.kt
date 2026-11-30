@@ -6,6 +6,9 @@ import com.yumedev.seijakulistkmp.features.tracking.domain.model.CachedMediaInfo
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListEntry
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListPriority
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListStatus
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.decodeFromString
 
 fun MediaListEntryEntity.toDomain(): MediaListEntry {
     return MediaListEntry(
@@ -35,7 +38,8 @@ fun MediaListEntryEntity.toDomain(): MediaListEntry {
                 totalVolumes = mediaTotalVolumes,
                 mediaStatus = mediaStatus,
                 format = mediaFormat,
-                startYear = mediaStartYear
+                startYear = mediaStartYear,
+                genres = mediaGenres?.let { parseGenresJson(it) }
             )
         } else null,
         mediaStatus = mediaStatus,
@@ -70,6 +74,23 @@ fun MediaListEntry.toEntity(): MediaListEntryEntity {
         mediaStatus = mediaStatus,
         favoritePosition = favoritePosition,
         mediaFormat = mediaInfo?.format,
-        mediaStartYear = mediaInfo?.startYear
+        mediaStartYear = mediaInfo?.startYear,
+        mediaGenres = mediaInfo?.genres?.let { genresToJson(it) }
     )
+}
+
+private fun parseGenresJson(json: String): List<String> {
+    return try {
+        Json.decodeFromString<List<String>>(json)
+    } catch (e: Exception) {
+        emptyList()
+    }
+}
+
+private fun genresToJson(genres: List<String>): String {
+    return try {
+        Json.encodeToString(genres)
+    } catch (e: Exception) {
+        "[]"
+    }
 }

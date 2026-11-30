@@ -264,7 +264,8 @@ class DetailViewModel(
                 totalVolumes = null,
                 mediaStatus = currentDetail.status,
                 format = currentDetail.format,
-                startYear = currentDetail.year
+                startYear = currentDetail.year,
+                genres = currentDetail.genres
             )
 
             val result = if (currentDetail.isInList) {

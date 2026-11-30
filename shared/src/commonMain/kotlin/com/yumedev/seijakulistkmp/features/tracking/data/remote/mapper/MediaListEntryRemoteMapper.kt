@@ -32,7 +32,8 @@ fun MediaListEntry.toDto(firestoreId: String): MediaListEntryDto {
         mediaTotalVolumes = mediaInfo?.totalVolumes,
         mediaStatus = mediaStatus,
         mediaFormat = mediaInfo?.format,
-        mediaStartYear = mediaInfo?.startYear
+        mediaStartYear = mediaInfo?.startYear,
+        mediaGenres = mediaInfo?.genres
     )
 }
 
@@ -65,7 +66,8 @@ fun MediaListEntryDto.toDomain(localId: Long): MediaListEntry {
                 totalVolumes = mediaTotalVolumes,
                 mediaStatus = mediaStatus,
                 format = mediaFormat,
-                startYear = mediaStartYear
+                startYear = mediaStartYear,
+                genres = mediaGenres
             )
         } else null,
         mediaStatus = mediaStatus
