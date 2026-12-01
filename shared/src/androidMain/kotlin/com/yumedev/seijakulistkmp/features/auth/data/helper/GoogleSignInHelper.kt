@@ -2,11 +2,13 @@ package com.yumedev.seijakulistkmp.features.auth.data.helper
 
 import android.content.Context
 import androidx.credentials.CredentialManager
+import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.credentials.exceptions.GetCredentialException
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
+import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingException
 import com.yumedev.seijakulistkmp.core.domain.model.Result
 import com.yumedev.seijakulistkmp.features.auth.domain.model.AuthError
 
@@ -35,8 +37,23 @@ class GoogleSignInHelper {
                 is GoogleIdTokenCredential -> {
                     Result.Success(credential.idToken)
                 }
+                is CustomCredential -> {
+                    if (credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
+                        try {
+                            Result.Success(GoogleIdTokenCredential.createFrom(credential.data).idToken)
+                        } catch (e: GoogleIdTokenParsingException) {
+                            Result.Failure(AuthError.GoogleSignInFailed("Invalid Google ID token"))
+                        }
+                    } else {
+                        Result.Failure(
+                            AuthError.GoogleSignInFailed("Unexpected credential type: ${credential.type}")
+                        )
+                    }
+                }
                 else -> {
-                    Result.Failure(AuthError.GoogleSignInFailed("Unexpected credential type"))
+                    Result.Failure(
+                        AuthError.GoogleSignInFailed("Unexpected credential type: ${credential.type}")
+                    )
                 }
             }
         } catch (e: GetCredentialCancellationException) {

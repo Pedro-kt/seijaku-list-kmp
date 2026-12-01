@@ -351,6 +351,13 @@ class AuthViewModel(
                 }
 
                 is Result.Failure -> {
+                    if (result.exception !is AuthError.GoogleSignInCancelled) {
+                        analyticsManager.logError(result.exception, mapOf(
+                            "flow" to "login",
+                            "method" to "google"
+                        ))
+                    }
+
                     _uiState.update {
                         it.copy(
                             isGoogleSignInLoading = false,
