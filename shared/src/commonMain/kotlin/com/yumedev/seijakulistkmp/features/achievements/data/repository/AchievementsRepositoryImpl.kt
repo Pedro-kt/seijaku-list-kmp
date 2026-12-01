@@ -169,8 +169,12 @@ class AchievementsRepositoryImpl(
     }
 
     override suspend fun seedAchievementsIfNeeded() {
-        achievementCategoryDao.insertCategories(AchievementsSeed.categories)
-        achievementDao.insertAchievements(AchievementsSeed.achievements)
+        try {
+            achievementCategoryDao.insertCategories(AchievementsSeed.categories)
+            achievementDao.insertAchievements(AchievementsSeed.achievements)
+        } catch (e: Exception) {
+            // Silently fail - achievements may already be seeded
+        }
     }
 
     private fun getTargetValue(achievement: Achievement): Int {

@@ -125,6 +125,7 @@ class AuthViewModel(
                     try {
                         syncProfileWithFirestore()
                     } catch (e: Exception) {
+                        e.printStackTrace()
                         syncErrors++
                         analyticsManager.logError(e, mapOf(
                             "flow" to "login_sync",
@@ -135,6 +136,7 @@ class AuthViewModel(
                     try {
                         syncMediaListWithFirestore()
                     } catch (e: Exception) {
+                        e.printStackTrace()
                         syncErrors++
                         analyticsManager.logError(e, mapOf(
                             "flow" to "login_sync",
@@ -155,6 +157,7 @@ class AuthViewModel(
                     try {
                         syncAchievementsWithFirestore()
                     } catch (e: Exception) {
+                        e.printStackTrace()
                         syncErrors++
                         analyticsManager.logError(e, mapOf(
                             "flow" to "login_sync",

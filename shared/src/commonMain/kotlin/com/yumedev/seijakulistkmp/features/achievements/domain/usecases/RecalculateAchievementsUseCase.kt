@@ -33,7 +33,6 @@ class RecalculateAchievementsUseCase(
 
         val allAchievements = achievementDao.getAllAchievements().firstOrNull() ?: emptyList()
         val userAchievements = userAchievementDao.getUserAchievements(userId).firstOrNull() ?: emptyList()
-
         val unlockedIds = userAchievements.filter { it.isUnlocked }.map { it.achievementId }.toSet()
 
         var unlockedCount = 0

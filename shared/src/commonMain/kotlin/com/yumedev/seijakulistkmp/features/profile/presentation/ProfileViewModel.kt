@@ -185,13 +185,14 @@ class ProfileViewModel(
         viewModelScope.launch {
             try {
                 val userId = getAchievementsUserId()
-                val allAchievements = achievementsRepository.getAllAchievements().firstOrNull() ?: emptyList()
 
                 combine(
                     getUserLevel(userId),
-                    getUserAchievementsWithProgress(userId)
+                    getUserAchievementsWithProgress(userId),
+                    achievementsRepository.getAllAchievements()
                 ) { userLevel: com.yumedev.seijakulistkmp.features.achievements.domain.models.UserLevel?,
-                    userAchievements: List<com.yumedev.seijakulistkmp.features.achievements.domain.models.UserAchievement> ->
+                    userAchievements: List<com.yumedev.seijakulistkmp.features.achievements.domain.models.UserAchievement>,
+                    allAchievements: List<com.yumedev.seijakulistkmp.features.achievements.domain.models.Achievement> ->
 
                     val unlockedCount = userAchievements.count { it.isUnlocked }
 
@@ -204,6 +205,7 @@ class ProfileViewModel(
                     }
                 }.collect { }
             } catch (e: Exception) {
+                e.printStackTrace()
             }
         }
     }

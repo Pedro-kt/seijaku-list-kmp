@@ -14,9 +14,11 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 class AchievementsViewModel(
     private val repository: AchievementsRepository,
@@ -51,34 +53,42 @@ class AchievementsViewModel(
             _state.update { it.copy(isLoading = true, error = null) }
 
             try {
-                repository.seedAchievementsIfNeeded()
+                // NOTE: seedAchievementsIfNeeded() is already called during Firestore sync on login
+                // Calling it here every time causes the achievements table to be reininserted,
+                // which breaks the user_achievements join
 
                 val userId = getUserId()
-                repository.initializeUserAchievements(userId)
+                // NOTE: initializeUserAchievements() is called only during Firestore sync, not every time the screen loads
+                // This prevents race conditions and overwriting achievements with incorrect state
 
-                combine(
-                    repository.getAllCategories(),
-                    getUserLevelUseCase(userId),
-                    getUserAchievementsWithProgressUseCase(userId)
-                ) { categories, userLevel, achievements ->
-                    val sorted = achievements.sortedWith(
-                        compareBy<com.yumedev.seijakulistkmp.features.achievements.domain.models.UserAchievement>(
-                            { !it.isUnlocked },
-                            { it.achievement.categoryId },
-                            { it.achievement.order }
-                        )
+                // Load achievements
+                val categories = repository.getAllCategories().first()
+
+                val userLevel = getUserLevelUseCase(userId).firstOrNull()
+
+                val achievements = withTimeoutOrNull(5000L) {
+                    getUserAchievementsWithProgressUseCase(userId).firstOrNull()
+                } ?: emptyList()
+
+                val unlockedCount = achievements.count { it.isUnlocked }
+
+                val sorted = achievements.sortedWith(
+                    compareBy<com.yumedev.seijakulistkmp.features.achievements.domain.models.UserAchievement>(
+                        { !it.isUnlocked },
+                        { it.achievement.categoryId },
+                        { it.achievement.order }
                     )
+                )
 
-                    _state.update { currentState ->
-                        currentState.copy(
-                            isLoading = false,
-                            userLevel = userLevel,
-                            categories = categories,
-                            achievements = sorted,
-                            filteredAchievements = sorted
-                        )
-                    }
-                }.collect {}
+                _state.update { currentState ->
+                    currentState.copy(
+                        isLoading = false,
+                        userLevel = userLevel,
+                        categories = categories,
+                        achievements = sorted,
+                        filteredAchievements = sorted
+                    )
+                }
             } catch (e: Exception) {
                 _state.update {
                     it.copy(

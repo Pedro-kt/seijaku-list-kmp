@@ -52,6 +52,9 @@ class SyncAchievementsWithFirestoreUseCase(
 
         achievementsRepository.seedAchievementsIfNeeded()
 
+        val allAchievementsInDb = achievementsRepository.getAllAchievements().firstOrNull() ?: emptyList()
+        val validAchievementIds = allAchievementsInDb.map { it.id }.toSet()
+
         val localAchievements = userAchievementDao.getAllByUser(uid)
 
         val firestoreResult = firestoreDataSource.getAllAchievements(uid)
@@ -60,6 +63,7 @@ class SyncAchievementsWithFirestoreUseCase(
         }
 
         val firestoreAchievements = (firestoreResult as Result.Success).data
+            .filter { it.achievementId in validAchievementIds }
 
         val localAchievementsMap = localAchievements.associateBy { it.achievementId }
         val firestoreAchievementsMap = firestoreAchievements.associateBy { it.achievementId }
@@ -68,22 +72,30 @@ class SyncAchievementsWithFirestoreUseCase(
         var uploaded = 0
         var merged = 0
 
-        firestoreAchievementsMap.forEach { (achievementId, cloudAchievement) ->
-            val localAchievement = localAchievementsMap[achievementId]
+        try {
+            firestoreAchievementsMap.forEach { (achievementId, cloudAchievement) ->
+                try {
+                    val localAchievement = localAchievementsMap[achievementId]
 
-            when {
-                localAchievement == null -> {
-                    val entityToInsert = cloudAchievement.toEntity(id = 0, userId = uid)
-                    userAchievementDao.insertUserAchievement(entityToInsert)
-                    downloaded++
-                }
+                    when {
+                        localAchievement == null -> {
+                            val entityToInsert = cloudAchievement.toEntity(id = 0, userId = uid)
+                            userAchievementDao.insertUserAchievement(entityToInsert)
+                            downloaded++
+                        }
 
-                shouldUseCloudVersion(cloudAchievement, localAchievement) -> {
-                    val entityToUpdate = cloudAchievement.toEntity(id = localAchievement.id, userId = uid)
-                    userAchievementDao.updateUserAchievement(entityToUpdate)
-                    merged++
+                        shouldUseCloudVersion(cloudAchievement, localAchievement) -> {
+                            val entityToUpdate = cloudAchievement.toEntity(id = localAchievement.id, userId = uid)
+                            userAchievementDao.updateUserAchievement(entityToUpdate)
+                            merged++
+                        }
+                    }
+                } catch (e: Exception) {
+                    e.printStackTrace()
                 }
             }
+        } catch (e: Exception) {
+            e.printStackTrace()
         }
 
         localAchievementsMap.forEach { (achievementId, localAchievement) ->
@@ -122,7 +134,19 @@ class SyncAchievementsWithFirestoreUseCase(
             }
         }
 
-        achievementsRepository.initializeUserAchievements(uid)
+        try {
+            achievementsRepository.initializeUserAchievements(uid)
+
+            // Verify what was stored
+            val verifyLocalAchievements = userAchievementDao.getAllByUser(uid)
+            val unlockedInDb = verifyLocalAchievements.count { it.isUnlocked }
+            val lockedInDb = verifyLocalAchievements.count { !it.isUnlocked }
+            verifyLocalAchievements.take(5).forEach {
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+            throw e
+        }
 
         recalculateAchievementsUseCase(userId = uid, notifyUser = false)
 

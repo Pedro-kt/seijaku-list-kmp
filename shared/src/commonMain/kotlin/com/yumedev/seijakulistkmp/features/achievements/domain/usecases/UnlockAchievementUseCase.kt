@@ -56,7 +56,7 @@ class UnlockAchievementUseCase(
                 userLevelDao.updateUserLevel(updatedLevel)
             }
 
-            CoroutineScope(Dispatchers.Default).launch {
+            kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Default).launch {
                 try {
                     val currentUser = getCurrentUser().first()
                     if (currentUser != null) {

@@ -14,7 +14,9 @@ class MetricsCalculator(
 
     suspend fun calculateMetrics(userId: String): UserMetrics {
         val userProfile = userProfileDao.getCurrentProfileSync()
+
         val allEntries = mediaListDao.getAllEntries()
+
         val favoriteEpisodes = favoriteEpisodeDao.getAllByUser(userId)
 
         val animeEntries = allEntries.filter { it.mediaType == "ANIME" }
