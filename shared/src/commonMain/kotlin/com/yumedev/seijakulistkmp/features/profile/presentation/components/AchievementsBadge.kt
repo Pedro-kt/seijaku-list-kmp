@@ -47,6 +47,14 @@ fun AchievementsBadge(
             )
 
             Text(
+                text = "Logros",
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onPrimaryContainer
+            )
+
+            /* v1.3.8 - Mostrar nivel y progreso de logros
+            Text(
                 text = "Nv $currentLevel",
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.Bold,
@@ -64,6 +72,7 @@ fun AchievementsBadge(
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onPrimaryContainer
             )
+            */
         }
     }
 }

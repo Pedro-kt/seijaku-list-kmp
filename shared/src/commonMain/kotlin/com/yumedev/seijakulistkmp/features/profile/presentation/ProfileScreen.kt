@@ -60,6 +60,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import cafe.adriel.voyager.core.screen.Screen
@@ -82,6 +83,7 @@ import com.yumedev.seijakulistkmp.features.settings.presentation.SettingsScreen
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListStats
 import com.yumedev.seijakulistkmp.features.tracking.domain.usecase.GetMediaListUseCase
 import dev.seyfarth.tablericons.TablerIcons
+import dev.seyfarth.tablericons.outlined.Trophy
 import dev.seyfarth.tablericons.outlined.Camera
 import dev.seyfarth.tablericons.outlined.Edit
 import dev.seyfarth.tablericons.outlined.Photo
@@ -153,6 +155,10 @@ class ProfileScreen : Screen {
         var selectedEpisode by remember { mutableStateOf<FavoriteEpisode?>(null) }
         val editSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
+        // v1.3.7 - Achievements coming soon modal
+        var showAchievementsComingSoon by remember { mutableStateOf(false) }
+        val achievementsComingSoonSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+
         LaunchedEffect(uiState.favoriteEpisodes) {
             selectedEpisode = selectedEpisode?.let { current ->
                 uiState.favoriteEpisodes.find { it.id == current.id }
@@ -162,7 +168,12 @@ class ProfileScreen : Screen {
         ProfileScreenContent(
             uiState = uiState,
             onSettingsClick = { navigator.push(SettingsScreen()) },
-            onAchievementsClick = { navigator.push(AchievementsScreen()) },
+            onAchievementsClick = {
+                // v1.3.7 - Show coming soon modal instead of navigating
+                showAchievementsComingSoon = true
+                // v1.3.8 - Uncomment to navigate to achievements screen
+                // navigator.push(AchievementsScreen())
+            },
             onEditProfile = viewModel::onEditProfile,
             onDismissEditDialog = viewModel::onDismissEditDialog,
             onSaveProfileInfo = viewModel::onSaveProfileInfo,
@@ -205,6 +216,58 @@ class ProfileScreen : Screen {
                     viewModel.onDeleteFavoriteEpisode(episode.id)
                 }
             )
+        }
+
+        // v1.3.7 - Achievements coming soon modal
+        if (showAchievementsComingSoon) {
+            ModalBottomSheet(
+                onDismissRequest = { showAchievementsComingSoon = false },
+                sheetState = achievementsComingSoonSheetState,
+                scrimColor = Color.Black.copy(alpha = 0.32f)
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Icon(
+                        imageVector = TablerIcons.Outlined.Trophy,
+                        contentDescription = "Logros",
+                        modifier = Modifier.size(48.dp),
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    Text(
+                        text = "Logros en camino",
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    Text(
+                        text = "Pronto podrás desbloquear y seguir tu progreso en logros",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+                        textAlign = TextAlign.Center
+                    )
+
+                    Spacer(modifier = Modifier.height(24.dp))
+
+                    Button(
+                        onClick = { showAchievementsComingSoon = false },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("Entendido")
+                    }
+
+                    Spacer(modifier = Modifier.height(16.dp))
+                }
+            }
         }
     }
 }
