@@ -429,7 +429,7 @@ private fun MangaListContent(
         MediaListCardType.Compact -> {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(top = responsive.largePadding, bottom = 100.dp),
+                contentPadding = PaddingValues(top = responsive.largePadding, bottom = 20.dp),
                 verticalArrangement = Arrangement.spacedBy(0.dp)
             ) {
                 items(entries, key = { it.id }) { entry ->
@@ -462,7 +462,7 @@ private fun MangaListContent(
             LazyVerticalGrid(
                 columns = GridCells.Fixed(3),
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(start = responsive.horizontalPadding, end = responsive.horizontalPadding, top = responsive.largePadding, bottom = 100.dp),
+                contentPadding = PaddingValues(start = responsive.horizontalPadding, end = responsive.horizontalPadding, top = responsive.largePadding, bottom = 20.dp),
                 horizontalArrangement = Arrangement.spacedBy(responsive.mediumPadding),
                 verticalArrangement = Arrangement.spacedBy(responsive.mediumPadding)
             ) {

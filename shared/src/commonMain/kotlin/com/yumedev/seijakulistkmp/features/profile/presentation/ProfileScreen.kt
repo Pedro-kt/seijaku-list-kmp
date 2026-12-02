@@ -475,7 +475,7 @@ fun ProfileContent(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(scrollState)
-                .padding(bottom = 100.dp),
+                .padding(bottom = 20.dp),
         ) {
             ProfileBannerBackground(
                 banner = profile.banner,
