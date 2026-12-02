@@ -7,7 +7,9 @@ import com.yumedev.seijakulistkmp.core.analytics.AnalyticsManager
 import com.yumedev.seijakulistkmp.core.analytics.AnalyticsParams
 import com.yumedev.seijakulistkmp.core.analytics.AnalyticsUserProperties
 import com.yumedev.seijakulistkmp.core.domain.model.MediaType
+import com.yumedev.seijakulistkmp.core.domain.model.Result
 import com.yumedev.seijakulistkmp.core.notification.AiringNotificationScheduler
+import com.yumedev.seijakulistkmp.features.auth.domain.model.LogoutResult
 import com.yumedev.seijakulistkmp.features.auth.domain.usecase.GetCurrentUserUseCase
 import com.yumedev.seijakulistkmp.features.auth.domain.usecase.LogoutUseCase
 import com.yumedev.seijakulistkmp.features.detail.domain.usecase.SyncFavoriteEpisodesWithFirestoreUseCase
@@ -26,18 +28,28 @@ import com.yumedev.seijakulistkmp.features.settings.domain.usecase.SetLanguageMo
 import com.yumedev.seijakulistkmp.features.settings.domain.usecase.SetSfwModeUseCase
 import com.yumedev.seijakulistkmp.features.settings.domain.usecase.SetThemeModeUseCase
 import com.yumedev.seijakulistkmp.features.settings.domain.usecase.SetThemeVariantUseCase
+import com.yumedev.seijakulistkmp.features.settings.presentation.model.LogoutUiState
+import com.yumedev.seijakulistkmp.features.settings.presentation.model.SettingsEvent
 import com.yumedev.seijakulistkmp.features.settings.presentation.model.SettingsUiState
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.ConflictResolution
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.ImportConflict
+import com.yumedev.seijakulistkmp.features.tracking.domain.model.ImportFailure
+import com.yumedev.seijakulistkmp.features.tracking.domain.model.ImportProgress
 import com.yumedev.seijakulistkmp.features.tracking.domain.usecase.ExportToMALUseCase
 import com.yumedev.seijakulistkmp.features.tracking.domain.usecase.ImportFromMALUseCase
 import com.yumedev.seijakulistkmp.features.tracking.domain.usecase.ResolveAllImportConflictsUseCase
 import com.yumedev.seijakulistkmp.features.tracking.domain.usecase.ResolveImportConflictUseCase
 import com.yumedev.seijakulistkmp.features.tracking.domain.usecase.SyncMediaListWithFirestoreUseCase
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -68,6 +80,13 @@ class SettingsViewModel(
 
     private val _state = MutableStateFlow(SettingsUiState())
     val state: StateFlow<SettingsUiState> = _state.asStateFlow()
+
+    private val _events = Channel<SettingsEvent>(Channel.BUFFERED)
+    val events: Flow<SettingsEvent> = _events.receiveAsFlow()
+
+    private var importJob: Job? = null
+    private var lastImportXml: String? = null
+    private var lastImportType: MediaType? = null
 
     init {
         observeThemeMode()
@@ -124,7 +143,7 @@ class SettingsViewModel(
             getCurrentProfileUseCase().collect { profile ->
                 _state.update { currentState ->
                     currentState.copy(
-                        username = profile?.name ?: currentState.username
+                        username = profile?.name.orEmpty()
                     )
                 }
             }
@@ -253,85 +272,178 @@ class SettingsViewModel(
         _state.update { it.copy(pendingExternalUrl = null) }
     }
 
-    fun onLogoutClick(onSuccess: () -> Unit = {}) {
+    fun onLogoutRequested() {
+        if (_state.value.logoutState != LogoutUiState.Idle) return
+        _state.update { it.copy(logoutState = LogoutUiState.Confirming) }
+    }
+
+    fun onLogoutConfirmed() {
+        performLogout(force = false)
+    }
+
+    fun onLogoutRetry() {
+        performLogout(force = false)
+    }
+
+    fun onLogoutForced() {
+        performLogout(force = true)
+    }
+
+    fun onLogoutDismissed() {
+        if (_state.value.logoutState == LogoutUiState.InProgress) return
+        _state.update { it.copy(logoutState = LogoutUiState.Idle) }
+    }
+
+    private fun performLogout(force: Boolean) {
+        if (_state.value.logoutState == LogoutUiState.InProgress) return
+        _state.update { it.copy(logoutState = LogoutUiState.InProgress) }
+
         viewModelScope.launch {
-            analyticsManager.logEvent(AnalyticsEvents.LOGOUT)
-            analyticsManager.setUserId(null)
-            logoutUseCase()
-            onSuccess()
+            when (val result = logoutUseCase(force)) {
+                is Result.Success -> when (val logoutResult = result.data) {
+                    LogoutResult.Success -> {
+                        analyticsManager.logEvent(AnalyticsEvents.LOGOUT)
+                        analyticsManager.setUserId(null)
+                        _state.update { it.copy(logoutState = LogoutUiState.Idle) }
+                        _events.send(SettingsEvent.LogoutCompleted)
+                    }
+                    is LogoutResult.PendingChanges -> {
+                        _state.update {
+                            it.copy(logoutState = LogoutUiState.PendingChanges(logoutResult.count))
+                        }
+                    }
+                }
+                is Result.Failure -> {
+                    _state.update { it.copy(logoutState = LogoutUiState.Idle) }
+                    _events.send(SettingsEvent.LogoutFailed)
+                }
+            }
         }
     }
 
-    fun onExportAnimeClick(onExport: (String, String) -> Unit, onError: (String) -> Unit) {
+    fun onExportAnimeClick() {
+        startExport(MediaType.ANIME, "animelist.xml")
+    }
+
+    fun onExportMangaClick() {
+        startExport(MediaType.MANGA, "mangalist.xml")
+    }
+
+    private fun startExport(mediaType: MediaType, fileName: String) {
+        if (isDataOperationRunning()) return
+        _state.update { it.copy(isExporting = true) }
+
         viewModelScope.launch {
-            exportToMALUseCase(MediaType.ANIME)
-                .onSuccess { xmlContent ->
-                    onExport(xmlContent, "animelist.xml")
+            when (val result = exportToMALUseCase(mediaType)) {
+                is Result.Success -> {
+                    _state.update { it.copy(isExporting = false) }
+                    _events.send(
+                        SettingsEvent.ExportReady(
+                            xml = result.data.xml,
+                            fileName = fileName,
+                            mediaType = mediaType,
+                            unmatchedMalCount = result.data.unmatchedMalCount
+                        )
+                    )
                 }
-                .onFailure { exception ->
-                    onError(exception.message ?: "Error exporting anime list")
+                is Result.Failure -> {
+                    _state.update { it.copy(isExporting = false) }
+                    _events.send(SettingsEvent.ExportFailed(result.exception.message.orEmpty()))
                 }
+            }
         }
     }
 
-    fun onExportMangaClick(onExport: (String, String) -> Unit, onError: (String) -> Unit) {
-        viewModelScope.launch {
-            exportToMALUseCase(MediaType.MANGA)
-                .onSuccess { xmlContent ->
-                    onExport(xmlContent, "mangalist.xml")
-                }
-                .onFailure { exception ->
-                    onError(exception.message ?: "Error exporting manga list")
-                }
-        }
+    fun onImportAnimeClick(xmlContent: String) {
+        startImport(xmlContent, MediaType.ANIME)
     }
 
-    fun onImportAnimeClick(xmlContent: String, onSuccess: () -> Unit, onError: (String) -> Unit) {
-        viewModelScope.launch {
-            _state.update { it.copy(isImporting = true) }
+    fun onImportMangaClick(xmlContent: String) {
+        startImport(xmlContent, MediaType.MANGA)
+    }
 
-            importFromMALUseCase(xmlContent, MediaType.ANIME)
-                .onSuccess { importResult ->
+    fun retryImport() {
+        val xml = lastImportXml ?: return
+        val type = lastImportType ?: return
+        _state.update { it.copy(importFailure = null) }
+        startImport(xml, type)
+    }
+
+    fun dismissImportFailure() {
+        clearLastImport()
+        _state.update { it.copy(importFailure = null) }
+    }
+
+    fun cancelImport() {
+        if (_state.value.importProgress !is ImportProgress.Resolving) return
+        importJob?.cancel()
+        importJob = null
+        clearLastImport()
+        _state.update { it.copy(importProgress = null) }
+    }
+
+    private fun startImport(xmlContent: String, mediaType: MediaType) {
+        if (isDataOperationRunning()) return
+        lastImportXml = xmlContent
+        lastImportType = mediaType
+        _state.update {
+            it.copy(
+                importProgress = ImportProgress.Resolving(done = 0, total = 0),
+                importFailure = null
+            )
+        }
+
+        importJob = viewModelScope.launch {
+            val result = importFromMALUseCase(xmlContent, mediaType) { progress ->
+                if (currentCoroutineContext().isActive) {
+                    _state.update { it.copy(importProgress = progress) }
+                }
+            }
+            importJob = null
+            when (result) {
+                is Result.Success -> {
+                    clearLastImport()
                     _state.update {
                         it.copy(
-                            isImporting = false,
-                            importResult = importResult,
+                            importProgress = null,
+                            importResult = result.data,
                             showImportResultDialog = true,
-                            currentConflicts = importResult.conflicts
+                            currentConflicts = result.data.conflicts
                         )
                     }
-                    onSuccess()
+                    _events.send(SettingsEvent.ImportCompleted)
                 }
-                .onFailure { exception ->
-                    exception.printStackTrace()
-                    _state.update { it.copy(isImporting = false) }
-                    onError(exception.message ?: "Error importing anime list")
-                }
+                is Result.Failure -> handleImportFailure(result.exception)
+            }
         }
     }
 
-    fun onImportMangaClick(xmlContent: String, onSuccess: () -> Unit, onError: (String) -> Unit) {
-        viewModelScope.launch {
-            _state.update { it.copy(isImporting = true) }
-
-            importFromMALUseCase(xmlContent, MediaType.MANGA)
-                .onSuccess { importResult ->
-                    _state.update {
-                        it.copy(
-                            isImporting = false,
-                            importResult = importResult,
-                            showImportResultDialog = true,
-                            currentConflicts = importResult.conflicts
-                        )
-                    }
-                    onSuccess()
+    private suspend fun handleImportFailure(exception: Throwable) {
+        when (exception) {
+            is ImportFailure.NoConnection, is ImportFailure.AniListUnavailable -> {
+                _state.update {
+                    it.copy(
+                        importProgress = null,
+                        importFailure = exception as ImportFailure
+                    )
                 }
-                .onFailure { exception ->
-                    exception.printStackTrace()
-                    _state.update { it.copy(isImporting = false) }
-                    onError(exception.message ?: "Error importing manga list")
-                }
+            }
+            else -> {
+                clearLastImport()
+                _state.update { it.copy(importProgress = null) }
+                _events.send(SettingsEvent.ImportFailed(exception.message.orEmpty()))
+            }
         }
+    }
+
+    private fun clearLastImport() {
+        lastImportXml = null
+        lastImportType = null
+    }
+
+    private fun isDataOperationRunning(): Boolean {
+        val current = _state.value
+        return current.importProgress != null || current.isExporting || importJob?.isActive == true
     }
 
     fun dismissImportResultDialog() {

@@ -8,4 +8,6 @@ class JvmAiringNotificationScheduler : AiringNotificationScheduler {
     override fun cancelAll() {
         // No-op for desktop
     }
+
+    override suspend fun cancelScheduledEpisodeAlarms() = Unit
 }

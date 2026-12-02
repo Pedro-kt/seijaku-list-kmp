@@ -44,8 +44,14 @@ interface FavoriteEpisodeDao {
     @Query("DELETE FROM favorite_episodes WHERE user_id = :userId")
     suspend fun deleteAllByUser(userId: String)
 
-    @Query("UPDATE favorite_episodes SET rating = :rating, comment = :comment WHERE id = :id")
+    @Query("UPDATE favorite_episodes SET rating = :rating, comment = :comment, synced_at = NULL WHERE id = :id")
     suspend fun updateRatingAndComment(id: Long, rating: Int?, comment: String?)
+
+    @Query("SELECT * FROM favorite_episodes WHERE user_id = :userId AND synced_at IS NULL")
+    suspend fun getUnsyncedByUser(userId: String): List<FavoriteEpisodeEntity>
+
+    @Query("UPDATE favorite_episodes SET synced_at = :syncedAt WHERE id = :id")
+    suspend fun markSynced(id: Long, syncedAt: Long)
 
     @Query("DELETE FROM favorite_episodes WHERE id = :id")
     suspend fun deleteById(id: Long)

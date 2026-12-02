@@ -8,6 +8,7 @@ import com.yumedev.seijakulistkmp.features.achievements.data.remote.mapper.toDto
 import com.yumedev.seijakulistkmp.features.achievements.data.remote.mapper.toEntity
 import com.yumedev.seijakulistkmp.features.achievements.domain.repository.AchievementsRepository
 import com.yumedev.seijakulistkmp.features.auth.domain.usecase.GetCurrentUserUseCase
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 
@@ -46,6 +47,8 @@ class SyncAchievementsWithFirestoreUseCase(
                     }
                 }
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             println("Error migrating achievements: ${e.message}")
         }
@@ -92,10 +95,14 @@ class SyncAchievementsWithFirestoreUseCase(
                             merged++
                         }
                     }
+                } catch (e: CancellationException) {
+                    throw e
                 } catch (e: Exception) {
                     e.printStackTrace()
                 }
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             e.printStackTrace()
         }
@@ -147,6 +154,8 @@ class SyncAchievementsWithFirestoreUseCase(
             val lockedInDb = verifyLocalAchievements.count { !it.isUnlocked }
             verifyLocalAchievements.take(5).forEach {
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             e.printStackTrace()
             throw e
@@ -181,6 +190,8 @@ class SyncAchievementsWithFirestoreUseCase(
                     }
                 }
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             println("Error syncing user level: ${e.message}")
         }

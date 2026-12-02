@@ -36,7 +36,8 @@ data class MediaDetail(
     val externalLinks: List<ExternalLink>,
     val nextAiringEpisode: NextAiringEpisode?,
     val isFavorite: Boolean = false,
-    val isInList: Boolean = false
+    val isInList: Boolean = false,
+    val idMal: Int? = null
 )
 
 enum class MediaType {

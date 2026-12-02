@@ -5,6 +5,7 @@ import com.yumedev.seijakulistkmp.features.achievements.data.remote.dto.UserAchi
 import com.yumedev.seijakulistkmp.features.achievements.data.remote.dto.UserLevelDto
 import dev.gitlive.firebase.Firebase
 import dev.gitlive.firebase.firestore.firestore
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
@@ -27,6 +28,8 @@ class FirestoreAchievementsDataSource {
 
             docRef.set(achievementToSave)
             Result.Success(Unit)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.Failure(Exception("Failed to save achievement to Firestore: ${e.message}"))
         }
@@ -36,6 +39,8 @@ class FirestoreAchievementsDataSource {
         return try {
             getAchievementsCollection(uid).document(achievementId).delete()
             Result.Success(Unit)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.Failure(Exception("Failed to delete achievement from Firestore: ${e.message}"))
         }
@@ -50,6 +55,8 @@ class FirestoreAchievementsDataSource {
                 null
             }
             Result.Success(achievement)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.Failure(Exception("Failed to get achievement from Firestore: ${e.message}"))
         }
@@ -67,6 +74,8 @@ class FirestoreAchievementsDataSource {
                 }
             }
             Result.Success(achievements)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.Failure(Exception("Failed to get all achievements from Firestore: ${e.message}"))
         }
@@ -96,6 +105,8 @@ class FirestoreAchievementsDataSource {
             val docRef = usersCollection.document(uid).collection("user_level").document("current")
             docRef.set(userLevel)
             Result.Success(Unit)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.Failure(Exception("Failed to save user level to Firestore: ${e.message}"))
         }
@@ -110,6 +121,8 @@ class FirestoreAchievementsDataSource {
                 null
             }
             Result.Success(userLevel)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.Failure(Exception("Failed to get user level from Firestore: ${e.message}"))
         }

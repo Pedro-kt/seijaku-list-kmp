@@ -4,6 +4,7 @@ import com.yumedev.seijakulistkmp.core.domain.model.Result
 import com.yumedev.seijakulistkmp.features.tracking.data.remote.dto.MediaListEntryDto
 import dev.gitlive.firebase.Firebase
 import dev.gitlive.firebase.firestore.firestore
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
@@ -26,6 +27,8 @@ class FirestoreMediaListDataSource {
 
             docRef.set(entry.copy(id = docRef.id))
             Result.Success(docRef.id)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.Failure(Exception("Failed to save media list entry to Firestore: ${e.message}"))
         }
@@ -35,6 +38,8 @@ class FirestoreMediaListDataSource {
         return try {
             getMediaListCollection(uid).document(entryId).update(updates)
             Result.Success(Unit)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.Failure(Exception("Failed to update media list entry in Firestore: ${e.message}"))
         }
@@ -44,6 +49,8 @@ class FirestoreMediaListDataSource {
         return try {
             getMediaListCollection(uid).document(entryId).delete()
             Result.Success(Unit)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.Failure(Exception("Failed to delete media list entry from Firestore: ${e.message}"))
         }
@@ -58,6 +65,8 @@ class FirestoreMediaListDataSource {
                 null
             }
             Result.Success(entry)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.Failure(Exception("Failed to get media list entry from Firestore: ${e.message}"))
         }
@@ -75,6 +84,8 @@ class FirestoreMediaListDataSource {
                 }
             }
             Result.Success(entries)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.Failure(Exception("Failed to get all media list entries from Firestore: ${e.message}"))
         }
@@ -106,6 +117,8 @@ class FirestoreMediaListDataSource {
                 doc.reference.delete()
             }
             Result.Success(Unit)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.Failure(Exception("Failed to delete all media list entries: ${e.message}"))
         }

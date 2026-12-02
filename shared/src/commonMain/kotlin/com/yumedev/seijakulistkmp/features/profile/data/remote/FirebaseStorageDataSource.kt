@@ -4,6 +4,7 @@ import com.yumedev.seijakulistkmp.core.domain.model.Result
 import dev.gitlive.firebase.Firebase
 import dev.gitlive.firebase.storage.Data
 import dev.gitlive.firebase.storage.storage
+import kotlin.coroutines.cancellation.CancellationException
 
 class FirebaseStorageDataSource {
     private val storage = Firebase.storage
@@ -18,6 +19,8 @@ class FirebaseStorageDataSource {
 
             val downloadUrl = avatarRef.getDownloadUrl()
             Result.Success(downloadUrl)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.Failure(Exception("Failed to upload avatar: ${e.message}"))
         }
@@ -32,6 +35,8 @@ class FirebaseStorageDataSource {
 
             val downloadUrl = bannerRef.getDownloadUrl()
             Result.Success(downloadUrl)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.Failure(Exception("Failed to upload banner: ${e.message}"))
         }
@@ -42,6 +47,8 @@ class FirebaseStorageDataSource {
             val imageRef = storage.reference(imageUrl)
             imageRef.delete()
             Result.Success(Unit)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.Failure(Exception("Failed to delete image: ${e.message}"))
         }
@@ -57,6 +64,8 @@ class FirebaseStorageDataSource {
             }
 
             Result.Success(Unit)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.Failure(Exception("Failed to delete user images: ${e.message}"))
         }

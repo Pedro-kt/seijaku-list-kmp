@@ -35,7 +35,8 @@ class AddToListUseCase(
         startDate: String? = null,
         notes: String? = null,
         repeatCount: Int? = null,
-        priority: MediaListPriority? = null
+        priority: MediaListPriority? = null,
+        idMal: Int? = null
     ): Result<MediaListEntry> {
         val result = repository.addToList(
             mediaId = mediaId,
@@ -48,7 +49,8 @@ class AddToListUseCase(
             startDate = startDate,
             notes = notes,
             repeatCount = repeatCount,
-            priority = priority
+            priority = priority,
+            idMal = idMal
         )
 
         if (result is Result.Success) {

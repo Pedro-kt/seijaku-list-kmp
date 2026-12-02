@@ -141,7 +141,8 @@ fun GetAnimeDetailQuery.Media.toMediaDetail(): MediaDetail {
         externalLinks = externalLinksList,
         nextAiringEpisode = nextAiring,
         isFavorite = false,
-        isInList = false
+        isInList = false,
+        idMal = idMal
     )
 }
 

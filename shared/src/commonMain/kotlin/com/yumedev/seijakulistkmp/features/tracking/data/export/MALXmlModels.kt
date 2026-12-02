@@ -1,6 +1,5 @@
 package com.yumedev.seijakulistkmp.features.tracking.data.export
 
-import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import nl.adaptivity.xmlutil.serialization.XmlElement
 import nl.adaptivity.xmlutil.serialization.XmlSerialName
@@ -9,7 +8,7 @@ import nl.adaptivity.xmlutil.serialization.XmlSerialName
 @XmlSerialName("myanimelist", "", "")
 data class MALXmlRoot(
     @XmlElement(true)
-    val myinfo: MyInfo,
+    val myinfo: MyInfo = MyInfo(),
 
     @XmlSerialName("anime", "", "")
     @XmlElement(true)
@@ -23,45 +22,21 @@ data class MALXmlRoot(
 @Serializable
 @XmlSerialName("myinfo", "", "")
 data class MyInfo(
+    @XmlSerialName("user_id", "", "")
+    @XmlElement(true)
+    val userId: String? = null,
+
+    @XmlSerialName("user_name", "", "")
+    @XmlElement(true)
+    val userName: String? = null,
+
     @XmlSerialName("user_export_type", "", "")
     @XmlElement(true)
-    val userExportType: Int,
+    val userExportType: String? = null,
 
-    @XmlSerialName("user_total_anime", "", "")
+    @XmlSerialName("seijaku_export_version", "", "")
     @XmlElement(true)
-    val userTotalAnime: Int = 0,
-
-    @XmlSerialName("user_total_watching", "", "")
-    @XmlElement(true)
-    val userTotalWatching: Int = 0,
-
-    @XmlSerialName("user_total_completed", "", "")
-    @XmlElement(true)
-    val userTotalCompleted: Int = 0,
-
-    @XmlSerialName("user_total_onhold", "", "")
-    @XmlElement(true)
-    val userTotalOnhold: Int = 0,
-
-    @XmlSerialName("user_total_dropped", "", "")
-    @XmlElement(true)
-    val userTotalDropped: Int = 0,
-
-    @XmlSerialName("user_total_plantowatch", "", "")
-    @XmlElement(true)
-    val userTotalPlantowatch: Int = 0,
-
-    @XmlSerialName("user_total_manga", "", "")
-    @XmlElement(true)
-    val userTotalManga: Int = 0,
-
-    @XmlSerialName("user_total_reading", "", "")
-    @XmlElement(true)
-    val userTotalReading: Int = 0,
-
-    @XmlSerialName("user_total_plantoread", "", "")
-    @XmlElement(true)
-    val userTotalPlantoread: Int = 0
+    val seijakuExportVersion: String? = null
 )
 
 @Serializable
@@ -69,35 +44,23 @@ data class MyInfo(
 data class AnimeEntry(
     @XmlSerialName("series_animedb_id", "", "")
     @XmlElement(true)
-    val seriesAnimedbId: Int,
+    val seriesAnimedbId: String = "",
 
     @XmlSerialName("series_title", "", "")
     @XmlElement(true)
-    val seriesTitle: String,
-
-    @XmlSerialName("series_synonyms", "", "")
-    @XmlElement(true)
-    val seriesSynonyms: String = "",
+    val seriesTitle: String = "",
 
     @XmlSerialName("series_type", "", "")
     @XmlElement(true)
-    val seriesType: Int = 0,
+    val seriesType: String? = null,
 
     @XmlSerialName("series_episodes", "", "")
     @XmlElement(true)
-    val seriesEpisodes: Int = 0,
+    val seriesEpisodes: String = "",
 
     @XmlSerialName("series_status", "", "")
     @XmlElement(true)
-    val seriesStatus: Int = 1,
-
-    @XmlSerialName("series_start", "", "")
-    @XmlElement(true)
-    val seriesStart: String = "0000-00-00",
-
-    @XmlSerialName("series_end", "", "")
-    @XmlElement(true)
-    val seriesEnd: String = "0000-00-00",
+    val seriesStatus: String? = null,
 
     @XmlSerialName("series_image", "", "")
     @XmlElement(true)
@@ -105,83 +68,119 @@ data class AnimeEntry(
 
     @XmlSerialName("my_id", "", "")
     @XmlElement(true)
-    val myId: Int = 0,
+    val myId: String? = null,
 
     @XmlSerialName("my_watched_episodes", "", "")
     @XmlElement(true)
-    val myWatchedEpisodes: Int = 0,
+    val myWatchedEpisodes: String = "",
 
     @XmlSerialName("my_start_date", "", "")
     @XmlElement(true)
-    val myStartDate: String = "0000-00-00",
+    val myStartDate: String = "",
 
     @XmlSerialName("my_finish_date", "", "")
     @XmlElement(true)
-    val myFinishDate: String = "0000-00-00",
+    val myFinishDate: String = "",
 
     @XmlSerialName("my_score", "", "")
     @XmlElement(true)
-    val myScore: Int = 0,
+    val myScore: String = "",
 
     @XmlSerialName("my_status", "", "")
     @XmlElement(true)
-    val myStatus: String,
+    val myStatus: String = "",
 
-    @XmlSerialName("my_rewatching", "", "")
+    @XmlSerialName("my_comments", "", "")
     @XmlElement(true)
-    val myRewatching: Int = 0,
+    val myComments: String = "",
 
-    @XmlSerialName("my_rewatching_ep", "", "")
+    @XmlSerialName("my_times_watched", "", "")
     @XmlElement(true)
-    val myRewatchingEp: Int = 0,
-
-    @XmlSerialName("my_last_updated", "", "")
-    @XmlElement(true)
-    val myLastUpdated: Long,
+    val myTimesWatched: String = "",
 
     @XmlSerialName("my_tags", "", "")
     @XmlElement(true)
-    val myTags: String = ""
+    val myTags: String = "",
+
+    @XmlSerialName("my_rewatching", "", "")
+    @XmlElement(true)
+    val myRewatching: String = "",
+
+    @XmlSerialName("my_last_updated", "", "")
+    @XmlElement(true)
+    val myLastUpdated: String? = null,
+
+    @XmlSerialName("seijaku_anilist_id", "", "")
+    @XmlElement(true)
+    val seijakuAnilistId: String? = null,
+
+    @XmlSerialName("seijaku_score", "", "")
+    @XmlElement(true)
+    val seijakuScore: String? = null,
+
+    @XmlSerialName("seijaku_media_status", "", "")
+    @XmlElement(true)
+    val seijakuMediaStatus: String? = null,
+
+    @XmlSerialName("seijaku_media_format", "", "")
+    @XmlElement(true)
+    val seijakuMediaFormat: String? = null,
+
+    @XmlSerialName("seijaku_media_year", "", "")
+    @XmlElement(true)
+    val seijakuMediaYear: String? = null,
+
+    @XmlSerialName("seijaku_genres", "", "")
+    @XmlElement(true)
+    val seijakuGenres: String? = null,
+
+    @XmlSerialName("seijaku_studios", "", "")
+    @XmlElement(true)
+    val seijakuStudios: String? = null
 )
 
 @Serializable
 @XmlSerialName("manga", "", "")
 data class MangaEntry(
+    @XmlSerialName("manga_mangadb_id", "", "")
+    @XmlElement(true)
+    val mangaMangadbId: String? = null,
+
     @XmlSerialName("series_mangadb_id", "", "")
     @XmlElement(true)
-    val seriesMangadbId: Int,
+    val seriesMangadbId: String? = null,
+
+    @XmlSerialName("manga_title", "", "")
+    @XmlElement(true)
+    val mangaTitle: String? = null,
 
     @XmlSerialName("series_title", "", "")
     @XmlElement(true)
-    val seriesTitle: String,
-
-    @XmlSerialName("series_synonyms", "", "")
-    @XmlElement(true)
-    val seriesSynonyms: String = "",
+    val seriesTitle: String? = null,
 
     @XmlSerialName("series_type", "", "")
     @XmlElement(true)
-    val seriesType: Int = 0,
+    val seriesType: String? = null,
+
+    @XmlSerialName("manga_chapters", "", "")
+    @XmlElement(true)
+    val mangaChapters: String? = null,
 
     @XmlSerialName("series_chapters", "", "")
     @XmlElement(true)
-    val seriesChapters: Int = 0,
+    val seriesChapters: String? = null,
+
+    @XmlSerialName("manga_volumes", "", "")
+    @XmlElement(true)
+    val mangaVolumes: String? = null,
 
     @XmlSerialName("series_volumes", "", "")
     @XmlElement(true)
-    val seriesVolumes: Int = 0,
+    val seriesVolumes: String? = null,
 
     @XmlSerialName("series_status", "", "")
     @XmlElement(true)
-    val seriesStatus: Int = 1,
-
-    @XmlSerialName("series_start", "", "")
-    @XmlElement(true)
-    val seriesStart: String = "0000-00-00",
-
-    @XmlSerialName("series_end", "", "")
-    @XmlElement(true)
-    val seriesEnd: String = "0000-00-00",
+    val seriesStatus: String? = null,
 
     @XmlSerialName("series_image", "", "")
     @XmlElement(true)
@@ -189,45 +188,77 @@ data class MangaEntry(
 
     @XmlSerialName("my_id", "", "")
     @XmlElement(true)
-    val myId: Int = 0,
+    val myId: String? = null,
 
     @XmlSerialName("my_read_chapters", "", "")
     @XmlElement(true)
-    val myReadChapters: Int = 0,
+    val myReadChapters: String = "",
 
     @XmlSerialName("my_read_volumes", "", "")
     @XmlElement(true)
-    val myReadVolumes: Int = 0,
+    val myReadVolumes: String = "",
 
     @XmlSerialName("my_start_date", "", "")
     @XmlElement(true)
-    val myStartDate: String = "0000-00-00",
+    val myStartDate: String = "",
 
     @XmlSerialName("my_finish_date", "", "")
     @XmlElement(true)
-    val myFinishDate: String = "0000-00-00",
+    val myFinishDate: String = "",
 
     @XmlSerialName("my_score", "", "")
     @XmlElement(true)
-    val myScore: Int = 0,
+    val myScore: String = "",
 
     @XmlSerialName("my_status", "", "")
     @XmlElement(true)
-    val myStatus: String,
+    val myStatus: String = "",
 
-    @XmlSerialName("my_rereading", "", "")
+    @XmlSerialName("my_comments", "", "")
     @XmlElement(true)
-    val myRereading: Int = 0,
+    val myComments: String = "",
 
-    @XmlSerialName("my_rereading_chap", "", "")
+    @XmlSerialName("my_times_read", "", "")
     @XmlElement(true)
-    val myRereadingChap: Int = 0,
-
-    @XmlSerialName("my_last_updated", "", "")
-    @XmlElement(true)
-    val myLastUpdated: Long,
+    val myTimesRead: String = "",
 
     @XmlSerialName("my_tags", "", "")
     @XmlElement(true)
-    val myTags: String = ""
+    val myTags: String = "",
+
+    @XmlSerialName("my_rereading", "", "")
+    @XmlElement(true)
+    val myRereading: String = "",
+
+    @XmlSerialName("my_last_updated", "", "")
+    @XmlElement(true)
+    val myLastUpdated: String? = null,
+
+    @XmlSerialName("seijaku_anilist_id", "", "")
+    @XmlElement(true)
+    val seijakuAnilistId: String? = null,
+
+    @XmlSerialName("seijaku_score", "", "")
+    @XmlElement(true)
+    val seijakuScore: String? = null,
+
+    @XmlSerialName("seijaku_media_status", "", "")
+    @XmlElement(true)
+    val seijakuMediaStatus: String? = null,
+
+    @XmlSerialName("seijaku_media_format", "", "")
+    @XmlElement(true)
+    val seijakuMediaFormat: String? = null,
+
+    @XmlSerialName("seijaku_media_year", "", "")
+    @XmlElement(true)
+    val seijakuMediaYear: String? = null,
+
+    @XmlSerialName("seijaku_genres", "", "")
+    @XmlElement(true)
+    val seijakuGenres: String? = null,
+
+    @XmlSerialName("seijaku_studios", "", "")
+    @XmlElement(true)
+    val seijakuStudios: String? = null
 )

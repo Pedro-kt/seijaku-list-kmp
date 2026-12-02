@@ -26,7 +26,8 @@ suspend fun GetRandomAnimeQuery.Medium.toSearchResultItem(
         chapters = null,
         volumes = null,
         genres = genres?.filterNotNull() ?: emptyList(),
-        mediaType = MediaType.ANIME
+        mediaType = MediaType.ANIME,
+        idMal = idMal
     )
 }
 

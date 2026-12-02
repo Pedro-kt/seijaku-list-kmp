@@ -44,7 +44,8 @@ fun MediaListEntryEntity.toDomain(): MediaListEntry {
             )
         } else null,
         mediaStatus = mediaStatus,
-        favoritePosition = favoritePosition
+        favoritePosition = favoritePosition,
+        idMal = idMal
     )
 }
 
@@ -77,7 +78,8 @@ fun MediaListEntry.toEntity(): MediaListEntryEntity {
         mediaFormat = mediaInfo?.format,
         mediaStartYear = mediaInfo?.startYear,
         mediaGenres = mediaInfo?.genres?.let { genresToJson(it) },
-        mediaStudios = mediaInfo?.studios?.let { genresToJson(it) }
+        mediaStudios = mediaInfo?.studios?.let { genresToJson(it) },
+        idMal = idMal
     )
 }
 

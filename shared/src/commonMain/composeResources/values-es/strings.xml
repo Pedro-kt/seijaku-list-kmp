@@ -154,10 +154,16 @@
     <string name="settings">Configuración</string>
     <string name="login">Iniciar sesión</string>
     <string name="logout">Cerrar sesión</string>
-    <string name="logout_confirmation_title">Cerrar sesión</string>
-    <string name="logout_confirmation_message">¿Estás seguro de que quieres cerrar sesión?</string>
+    <string name="logout_confirmation_title">¿Cerrar sesión?</string>
+    <string name="logout_confirmation_message">Vamos a quitar de este dispositivo tu lista de anime y manga, tu perfil y tus episodios favoritos. No te preocupes: todo sigue guardado en tu cuenta y vuelve cuando inicies sesión otra vez.\n\nSi quieres tener una copia en el teléfono, puedes exportar tu lista desde Configuración → Datos antes de salir.</string>
     <string name="logout_confirm">Cerrar sesión</string>
     <string name="logout_cancel">Cancelar</string>
+    <string name="logout_in_progress">Cerrando sesión…</string>
+    <string name="logout_pending_title">Todavía no guardamos todo en tu cuenta</string>
+    <string name="logout_pending_message">Hay cambios recientes en tu lista que aún no se subieron a la nube, probablemente porque no hay conexión. Si cierras sesión ahora, esos cambios se perderán.\n\nConéctate a internet y toca "Reintentar". Si no puedes conectarte, exporta tu lista desde Configuración → Datos para guardar una copia antes de salir.</string>
+    <string name="logout_retry">Reintentar</string>
+    <string name="logout_force">Cerrar sesión de todos modos</string>
+    <string name="logout_error">No pudimos cerrar la sesión. Inténtalo de nuevo en un momento.</string>
     <string name="profile_no_name">Sin nombre</string>
     <string name="profile_local_user">Usuario local</string>
 
@@ -221,6 +227,14 @@
     <string name="import_result_resolve_conflicts">Resolver Conflictos</string>
     <string name="import_result_ok">OK</string>
     <string name="import_result_close">Cerrar</string>
+    <string name="import_progress_title">Importando tu lista</string>
+    <string name="import_progress_resolving">Buscando tus obras… %1$d de %2$d</string>
+    <string name="import_progress_saving">Guardando tu lista…</string>
+    <string name="import_error_no_connection">Necesitas conexión a internet para importar desde MyAnimeList. Tu lista no cambió.</string>
+    <string name="import_error_anilist">No pudimos consultar AniList. No se importó nada; puedes intentarlo de nuevo.</string>
+    <string name="import_result_not_found">No encontradas en AniList</string>
+    <string name="export_in_progress">Preparando tu archivo…</string>
+    <string name="export_unmatched_mal">MyAnimeList no reconocerá %1$d de tus obras. Siguen en el archivo para restaurarlas en Seijaku.</string>
 
     <!-- Conflict Resolution Dialog -->
     <string name="conflict_resolution_title">Resolver Conflictos de Importación</string>

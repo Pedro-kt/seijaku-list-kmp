@@ -12,6 +12,7 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import com.yumedev.seijakulistkmp.features.schedule.domain.model.AiringScheduleItem
 import com.yumedev.seijakulistkmp.features.schedule.domain.usecase.GetUserUpcomingEpisodesUseCase
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -127,6 +128,18 @@ class AndroidAiringNotificationScheduler(
             } catch (e: Exception) {
                 e.printStackTrace()
             }
+        }
+    }
+
+    override suspend fun cancelScheduledEpisodeAlarms() {
+        try {
+            getUserUpcomingEpisodesUseCase().first().forEach { episode ->
+                cancelAlarm(episode.mediaId)
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            e.printStackTrace()
         }
     }
 

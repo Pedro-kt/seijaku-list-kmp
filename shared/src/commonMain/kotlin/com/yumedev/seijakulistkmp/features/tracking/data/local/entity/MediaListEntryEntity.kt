@@ -12,7 +12,8 @@ import androidx.room3.PrimaryKey
         Index(value = ["status"]),
         Index(value = ["media_type"]),
         Index(value = ["updated_at"]),
-        Index(value = ["favorite_position"])
+        Index(value = ["favorite_position"]),
+        Index(value = ["id_mal"])
     ]
 )
 data class MediaListEntryEntity(
@@ -98,5 +99,11 @@ data class MediaListEntryEntity(
     val mediaGenres: String? = null,
 
     @ColumnInfo(name = "media_studios")
-    val mediaStudios: String? = null
+    val mediaStudios: String? = null,
+
+    @ColumnInfo(name = "id_mal")
+    val idMal: Int? = null,
+
+    @ColumnInfo(name = "id_mal_checked_at")
+    val idMalCheckedAt: Long? = null
 )

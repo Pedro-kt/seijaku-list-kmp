@@ -9,6 +9,7 @@ import com.yumedev.seijakulistkmp.features.detail.domain.model.FavoriteEpisode
 import com.yumedev.seijakulistkmp.features.detail.domain.repository.FavoriteEpisodeRepository
 import com.yumedev.seijakulistkmp.features.detail.domain.usecase.DeleteFavoriteEpisodeFromFirestoreUseCase
 import com.yumedev.seijakulistkmp.features.detail.domain.usecase.SaveFavoriteEpisodeToFirestoreUseCase
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -57,14 +58,7 @@ class FavoriteEpisodeRepositoryImpl(
                 val insertedId = favoriteEpisodeDao.insert(favoriteEpisode)
 
                 repositoryScope.launch {
-                    try {
-                        val episodeToSync = favoriteEpisodeDao.getById(insertedId)
-                        if (episodeToSync != null) {
-                            saveToFirestore(episodeToSync.toDomain())
-                        }
-                    } catch (e: Exception) {
-                        //TODO
-                    }
+                    uploadAndMarkSynced(insertedId)
                 }
             }
 
@@ -157,14 +151,7 @@ class FavoriteEpisodeRepositoryImpl(
             favoriteEpisodeDao.updateRatingAndComment(id, rating, comment)
 
             repositoryScope.launch {
-                try {
-                    val updatedEpisode = favoriteEpisodeDao.getById(id)
-                    if (updatedEpisode != null) {
-                        saveToFirestore(updatedEpisode.toDomain())
-                    }
-                } catch (e: Exception) {
-                    //TODO
-                }
+                uploadAndMarkSynced(id)
             }
 
             Result.success(Unit)
@@ -192,6 +179,23 @@ class FavoriteEpisodeRepositoryImpl(
             Result.success(Unit)
         } catch (e: Exception) {
             Result.failure(e)
+        }
+    }
+
+    private suspend fun uploadAndMarkSynced(id: Long) {
+        try {
+            val episode = favoriteEpisodeDao.getById(id) ?: return
+            val result = saveToFirestore(episode.toDomain())
+            if (result is Result.Success) {
+                val current = favoriteEpisodeDao.getById(id)
+                if (current != null && current.rating == episode.rating && current.comment == episode.comment) {
+                    favoriteEpisodeDao.markSynced(id, Clock.System.now().toEpochMilliseconds())
+                }
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            return
         }
     }
 }

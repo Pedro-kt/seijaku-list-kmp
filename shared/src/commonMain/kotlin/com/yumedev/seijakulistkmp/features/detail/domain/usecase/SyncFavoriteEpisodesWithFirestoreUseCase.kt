@@ -8,6 +8,7 @@ import com.yumedev.seijakulistkmp.features.detail.data.mapper.toEntity
 import com.yumedev.seijakulistkmp.features.detail.data.remote.FirestoreFavoriteEpisodeDataSource
 import com.yumedev.seijakulistkmp.features.detail.data.remote.mapper.toDomain as dtoToDomain
 import com.yumedev.seijakulistkmp.features.detail.data.remote.mapper.toDto
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.flow.first
 
 class SyncFavoriteEpisodesWithFirestoreUseCase(
@@ -50,6 +51,8 @@ class SyncFavoriteEpisodesWithFirestoreUseCase(
                     }
                 }
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
         }
 

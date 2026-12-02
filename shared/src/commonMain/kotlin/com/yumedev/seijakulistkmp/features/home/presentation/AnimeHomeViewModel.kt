@@ -237,7 +237,7 @@ class AnimeHomeViewModel(
                     status = status,
                     progress = progress,
                     progressVolumes = progressVolumes,
-                    score = score,
+                    score = score ?: 0f,
                     notes = note,
                     startDate = startDate,
                     repeatCount = rewatches,
@@ -256,7 +256,8 @@ class AnimeHomeViewModel(
                     notes = note.takeIf { it.isNotBlank() },
                     startDate = startDate,
                     repeatCount = rewatches,
-                    priority = priority
+                    priority = priority,
+                    idMal = currentDetail.idMal
                 )
             }
 

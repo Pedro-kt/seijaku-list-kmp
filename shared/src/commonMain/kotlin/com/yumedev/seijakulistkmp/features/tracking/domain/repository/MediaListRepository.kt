@@ -5,7 +5,6 @@ import com.yumedev.seijakulistkmp.core.domain.model.Result
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.CachedMediaInfo
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.ConflictResolution
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.ImportConflict
-import com.yumedev.seijakulistkmp.features.tracking.domain.model.ImportResult
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListEntry
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListPriority
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListSortOption
@@ -25,7 +24,8 @@ interface MediaListRepository {
         startDate: String? = null,
         notes: String? = null,
         repeatCount: Int? = null,
-        priority: MediaListPriority? = null
+        priority: MediaListPriority? = null,
+        idMal: Int? = null
     ): Result<MediaListEntry>
 
     suspend fun updateEntry(
@@ -70,9 +70,6 @@ interface MediaListRepository {
     fun searchList(query: String): Flow<List<MediaListEntry>>
 
     fun observeStats(mediaType: MediaType): Flow<MediaListStats>
-
-    suspend fun importFromMAL(xmlContent: String, mediaType: MediaType): Result<ImportResult>
-    suspend fun exportToMAL(mediaType: MediaType): Result<String>
 
     suspend fun resolveConflict(
         conflict: ImportConflict,

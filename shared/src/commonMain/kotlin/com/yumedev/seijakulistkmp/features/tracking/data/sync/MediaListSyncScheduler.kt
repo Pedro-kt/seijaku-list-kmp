@@ -1,6 +1,7 @@
 package com.yumedev.seijakulistkmp.features.tracking.data.sync
 
 import com.russhwolf.settings.Settings
+import com.yumedev.seijakulistkmp.core.domain.model.MediaType
 import com.yumedev.seijakulistkmp.core.domain.model.Result
 import com.yumedev.seijakulistkmp.features.auth.domain.repository.AuthRepository
 import com.yumedev.seijakulistkmp.features.tracking.data.local.dao.MediaListDao
@@ -56,6 +57,19 @@ class MediaListSyncScheduler(
         }
     }
 
+    fun requestRemoteDelete(mediaId: Int, mediaType: MediaType) {
+        scope.launch {
+            try {
+                val user = authRepository.getCurrentUserSync() ?: return@launch
+                firestoreDataSource.deleteEntry(user.uid, "${mediaId}_${mediaType.name}")
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                return@launch
+            }
+        }
+    }
+
     fun flushInBackground() {
         scope.launch { flush() }
     }
@@ -71,6 +85,16 @@ class MediaListSyncScheduler(
             }
         }
         uploaded
+    }
+
+    suspend fun pendingCount(): Int = mediaListDao.countUnsyncedEntries()
+
+    suspend fun <T> withSyncLocked(block: suspend () -> T): T {
+        timerMutex.withLock {
+            timerJob?.cancel()
+            timerJob = null
+        }
+        return flushMutex.withLock { block() }
     }
 
     private suspend fun uploadEntry(uid: String, entity: MediaListEntryEntity): Boolean {

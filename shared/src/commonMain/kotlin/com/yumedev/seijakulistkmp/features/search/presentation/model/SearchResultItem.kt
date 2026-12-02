@@ -13,7 +13,8 @@ data class SearchResultItem(
     val chapters: Int? = null, // For manga
     val volumes: Int? = null, // For manga
     val genres: List<String> = emptyList(),
-    val mediaType: MediaType // ANIME or MANGA
+    val mediaType: MediaType, // ANIME or MANGA
+    val idMal: Int? = null
 )
 
 enum class MediaType {

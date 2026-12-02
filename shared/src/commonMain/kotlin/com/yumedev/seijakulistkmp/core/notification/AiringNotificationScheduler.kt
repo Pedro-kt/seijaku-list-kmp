@@ -4,4 +4,6 @@ interface AiringNotificationScheduler {
     fun startPeriodicSync()
 
     fun cancelAll()
+
+    suspend fun cancelScheduledEpisodeAlarms()
 }
