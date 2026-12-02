@@ -108,6 +108,7 @@
     <string name="seasonal">Temporada</string>
     <string name="upcoming_releases">Próximos estrenos</string>
     <string name="top_rated">Mejor valorados</string>
+    <string name="continue_watching">Continuar viendo</string>
 
     <!-- Media Status -->
     <string name="status_airing">En emisión</string>
@@ -133,6 +134,10 @@
 
     <!-- Media Info -->
     <string name="episodes_suffix">ep</string>
+    <string name="episode_short_number">Ep. %1$d</string>
+    <string name="chapter_short_number">Cap. %1$d</string>
+    <string name="mark_episode_watched">Marcar el episodio %1$d de %2$s como visto</string>
+    <string name="mark_chapter_read">Marcar el capítulo %1$d de %2$s como leído</string>
 
     <!-- Manga List -->
     <string name="trending_manga">Manga en tendencia</string>
@@ -141,6 +146,7 @@
     <string name="top_rated_manga">Manga mejor valorado</string>
     <string name="recently_added">Añadidos recientemente</string>
     <string name="manhwa">Manhwa</string>
+    <string name="continue_reading">Continuar leyendo</string>
 
     <!-- Profile -->
     <string name="profile_title">Perfil</string>
@@ -174,6 +180,7 @@
     <string name="settings_theme_variant_yozora">Yozora</string>
     <string name="settings_theme_variant_momiji">Momiji</string>
     <string name="settings_theme_variant_matcha">Matcha</string>
+    <string name="settings_theme_variant_aizome">Aizome</string>
     <string name="settings_language">Idioma</string>
     <string name="settings_language_system">Sistema</string>
     <string name="settings_language_english">English</string>

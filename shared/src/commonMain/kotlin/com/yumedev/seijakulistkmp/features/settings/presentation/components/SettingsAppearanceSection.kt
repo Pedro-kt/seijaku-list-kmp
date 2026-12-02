@@ -119,6 +119,13 @@ fun SettingsAppearanceSection(
                         onClick = { onThemeVariantSelected(ThemeVariant.MATCHA) }
                     )
                 }
+                item {
+                    ThemeChip(
+                        label = stringResource(Res.string.settings_theme_variant_aizome),
+                        selected = selectedThemeVariant == ThemeVariant.AIZOME,
+                        onClick = { onThemeVariantSelected(ThemeVariant.AIZOME) }
+                    )
+                }
             }
         }
 
