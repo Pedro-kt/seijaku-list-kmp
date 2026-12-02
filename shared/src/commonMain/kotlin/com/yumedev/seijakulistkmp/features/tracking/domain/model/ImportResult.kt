@@ -36,7 +36,8 @@ data class ImportError(
     val mediaType: MediaType?,
     val reason: ErrorReason,
     val message: String,
-    val xmlEntryIndex: Int?
+    val xmlEntryIndex: Int?,
+    val title: String? = null
 )
 
 enum class ErrorReason {
@@ -44,7 +45,24 @@ enum class ErrorReason {
     VALIDATION_FAILED,
     MISSING_REQUIRED_FIELD,
     PARSE_ERROR,
+    NOT_FOUND_ON_ANILIST,
     UNKNOWN
+}
+
+sealed interface ImportProgress {
+    data class Resolving(val done: Int, val total: Int) : ImportProgress
+    data object Saving : ImportProgress
+}
+
+data class ExportResult(
+    val xml: String,
+    val unmatchedMalCount: Int
+)
+
+sealed class ImportFailure(message: String, cause: Throwable? = null) : Exception(message, cause) {
+    class NoConnection(cause: Throwable? = null) : ImportFailure("No connection", cause)
+    class AniListUnavailable(cause: Throwable? = null) : ImportFailure("AniList unavailable", cause)
+    class InvalidFile(message: String, cause: Throwable? = null) : ImportFailure(message, cause)
 }
 
 sealed class ConflictResolution {

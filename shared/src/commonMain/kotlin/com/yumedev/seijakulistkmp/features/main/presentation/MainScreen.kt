@@ -2,15 +2,25 @@ package com.yumedev.seijakulistkmp.features.main.presentation
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.snapshots.SnapshotStateList
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
@@ -25,20 +35,8 @@ import com.yumedev.seijakulistkmp.features.schedule.presentation.AiringScheduleS
 import com.yumedev.seijakulistkmp.features.settings.presentation.SettingsScreen
 import com.yumedev.seijakulistkmp.features.search.presentation.SearchScreenContent
 import com.yumedev.seijakulistkmp.features.welcome.presentation.WelcomeScreen
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import com.yumedev.seijakulistkmp.features.home.presentation.sectionlist.SectionListScreen
-import dev.seyfarth.tablericons.TablerIcons
-import dev.seyfarth.tablericons.filled.Book
-import dev.seyfarth.tablericons.filled.DeviceTv
-import dev.seyfarth.tablericons.filled.Home
-import dev.seyfarth.tablericons.filled.User
-import dev.seyfarth.tablericons.outlined.Book
-import dev.seyfarth.tablericons.outlined.DeviceTv
-import dev.seyfarth.tablericons.outlined.Home
-import dev.seyfarth.tablericons.outlined.Search
-import dev.seyfarth.tablericons.outlined.User
-import org.jetbrains.compose.resources.stringResource
 
 
 class MainScreen : Screen {
@@ -48,13 +46,39 @@ class MainScreen : Screen {
     }
 }
 
+private val BottomNavItemSaver = Saver<BottomNavItem, Int>(
+    save = { it.index },
+    restore = { BottomNavItem.fromIndex(it) }
+)
+
+private val NavigationStackSaver = listSaver<SnapshotStateList<BottomNavItem>, Int>(
+    save = { stack -> stack.map { it.index } },
+    restore = { indexes -> indexes.map { BottomNavItem.fromIndex(it) }.toMutableStateList() }
+)
+
 @Composable
 fun MainScreenContent() {
     val navigator = LocalNavigator.currentOrThrow
-    var selectedItem by remember { mutableStateOf<BottomNavItem>(BottomNavItem.Home) }
+    var selectedItem by rememberSaveable(stateSaver = BottomNavItemSaver) {
+        mutableStateOf<BottomNavItem>(BottomNavItem.Home)
+    }
     var isSearchExpanded by remember { mutableStateOf(false) }
     var shouldExpandSearch by remember { mutableStateOf(false) }
-    val navigationStack = remember { mutableStateListOf<BottomNavItem>(BottomNavItem.Home) }
+    val navigationStack = rememberSaveable(saver = NavigationStackSaver) {
+        mutableStateListOf<BottomNavItem>(BottomNavItem.Home)
+    }
+    var hasBarEntered by rememberSaveable { mutableStateOf(false) }
+
+    val navigateToItem: (BottomNavItem) -> Unit = { newItem ->
+        if (navigationStack.lastOrNull() != newItem) {
+            navigationStack.add(newItem)
+        }
+        selectedItem = newItem
+    }
+
+    LaunchedEffect(Unit) {
+        hasBarEntered = true
+    }
 
     BackHandler(enabled = navigationStack.size > 1) {
         navigationStack.removeAt(navigationStack.lastIndex)
@@ -71,24 +95,38 @@ fun MainScreenContent() {
     Scaffold(
         contentWindowInsets = WindowInsets(0.dp),
         bottomBar = {
-            if (!isSearchExpanded) {
-                NavigationBar {
-                    TabNavigationItems(
-                        selectedItem = selectedItem,
-                        onItemSelected = { newItem ->
-                            if (navigationStack.lastOrNull() != newItem) {
-                                navigationStack.add(newItem)
-                            }
-                            selectedItem = newItem
-                        }
-                    )
-                }
+            AnimatedVisibility(
+                visible = hasBarEntered && !isSearchExpanded,
+                enter = expandVertically(
+                    animationSpec = spring(
+                        dampingRatio = Spring.DampingRatioNoBouncy,
+                        stiffness = Spring.StiffnessMediumLow
+                    ),
+                    expandFrom = Alignment.Top
+                ) + fadeIn(animationSpec = tween(durationMillis = 300)),
+                exit = shrinkVertically(
+                    animationSpec = spring(
+                        dampingRatio = Spring.DampingRatioNoBouncy,
+                        stiffness = Spring.StiffnessMediumLow
+                    ),
+                    shrinkTowards = Alignment.Top
+                ) + fadeOut(animationSpec = tween(durationMillis = 200))
+            ) {
+                SlidingNavigationBar(
+                    selectedItem = selectedItem,
+                    onItemSelected = navigateToItem
+                )
             }
         }
     ) { paddingValues ->
+        val bottomBarPadding = PaddingValues(bottom = paddingValues.calculateBottomPadding())
+
         AnimatedContent(
             targetState = selectedItem,
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(bottomBarPadding)
+                .consumeWindowInsets(bottomBarPadding),
             transitionSpec = {
                 val isForward = targetState.index > initialState.index
                 val slideDirection = if (isForward) 1 else -1
@@ -113,7 +151,7 @@ fun MainScreenContent() {
                 BottomNavItem.Home -> HomeScreenContent(
                     onNavigateToSearch = {
                         shouldExpandSearch = true
-                        selectedItem = BottomNavItem.Search
+                        navigateToItem(BottomNavItem.Search)
                     },
                     onNavigateToAnimeDetail = { animeId ->
                         navigator.push(DetailScreen(animeId, MediaType.ANIME))
@@ -148,65 +186,5 @@ fun MainScreenContent() {
                 BottomNavItem.Profile -> ProfileScreen().Content()
             }
         }
-    }
-}
-
-@Composable
-private fun RowScope.TabNavigationItems(
-    selectedItem: BottomNavItem,
-    onItemSelected: (BottomNavItem) -> Unit
-) {
-    data class NavItemIcons(
-        val item: BottomNavItem,
-        val outlinedIcon: ImageVector,
-        val filledIcon: ImageVector
-    )
-
-    val items = listOf(
-        NavItemIcons(
-            item = BottomNavItem.Anime,
-            outlinedIcon = TablerIcons.Outlined.DeviceTv,
-            filledIcon = TablerIcons.Filled.DeviceTv
-        ),
-        NavItemIcons(
-            item = BottomNavItem.Manga,
-            outlinedIcon = TablerIcons.Outlined.Book,
-            filledIcon = TablerIcons.Filled.Book
-        ),
-        NavItemIcons(
-            item = BottomNavItem.Home,
-            outlinedIcon = TablerIcons.Outlined.Home,
-            filledIcon = TablerIcons.Filled.Home
-        ),
-        NavItemIcons(
-            item = BottomNavItem.Search,
-            outlinedIcon = TablerIcons.Outlined.Search,
-            filledIcon = TablerIcons.Outlined.Search,
-        ),
-        NavItemIcons(
-            item = BottomNavItem.Profile,
-            outlinedIcon = TablerIcons.Outlined.User,
-            filledIcon = TablerIcons.Filled.User
-        )
-    )
-
-    items.forEach { navItem ->
-        val isSelected = selectedItem == navItem.item
-        val title = stringResource(navItem.item.titleRes)
-
-        NavigationBarItem(
-            selected = isSelected,
-            onClick = { onItemSelected(navItem.item) },
-            icon = {
-                Icon(
-                    imageVector = if (isSelected) navItem.filledIcon else navItem.outlinedIcon,
-                    contentDescription = title
-                )
-            },
-            label = {
-                Text(text = title)
-            },
-            alwaysShowLabel = true
-        )
     }
 }

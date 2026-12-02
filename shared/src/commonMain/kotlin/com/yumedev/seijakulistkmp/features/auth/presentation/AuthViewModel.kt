@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.yumedev.seijakulistkmp.core.analytics.AnalyticsEvents
 import com.yumedev.seijakulistkmp.core.analytics.AnalyticsManager
 import com.yumedev.seijakulistkmp.core.domain.model.Result
+import com.yumedev.seijakulistkmp.features.achievements.domain.usecases.SyncAchievementsWithFirestoreUseCase
 import com.yumedev.seijakulistkmp.features.auth.domain.model.AuthError
 import com.yumedev.seijakulistkmp.features.auth.domain.usecase.*
 import com.yumedev.seijakulistkmp.features.detail.domain.usecase.SyncFavoriteEpisodesWithFirestoreUseCase
@@ -13,6 +14,7 @@ import com.yumedev.seijakulistkmp.features.tracking.domain.usecase.SyncMediaList
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import kotlin.coroutines.cancellation.CancellationException
 
 class AuthViewModel(
     private val loginWithEmail: LoginWithEmailUseCase,
@@ -25,6 +27,7 @@ class AuthViewModel(
     private val syncProfileWithFirestore: SyncProfileWithFirestoreUseCase,
     private val syncMediaListWithFirestore: SyncMediaListWithFirestoreUseCase,
     private val syncFavoriteEpisodesWithFirestore: SyncFavoriteEpisodesWithFirestoreUseCase,
+    private val syncAchievementsWithFirestore: SyncAchievementsWithFirestoreUseCase,
     private val analyticsManager: AnalyticsManager,
 ) : ViewModel() {
 
@@ -118,37 +121,7 @@ class AuthViewModel(
 
             when (val result = loginWithEmail(state.email, state.password)) {
                 is Result.Success -> {
-                    var syncErrors = 0
-
-                    try {
-                        syncProfileWithFirestore()
-                    } catch (e: Exception) {
-                        syncErrors++
-                        analyticsManager.logError(e, mapOf(
-                            "flow" to "login_sync",
-                            "sync_type" to "profile"
-                        ))
-                    }
-
-                    try {
-                        syncMediaListWithFirestore()
-                    } catch (e: Exception) {
-                        syncErrors++
-                        analyticsManager.logError(e, mapOf(
-                            "flow" to "login_sync",
-                            "sync_type" to "media_list"
-                        ))
-                    }
-
-                    try {
-                        syncFavoriteEpisodesWithFirestore()
-                    } catch (e: Exception) {
-                        syncErrors++
-                        analyticsManager.logError(e, mapOf(
-                            "flow" to "login_sync",
-                            "sync_type" to "favorite_episodes"
-                        ))
-                    }
+                    val syncErrors = runPostLoginSync("login_sync", printStackTrace = true)
 
                     analyticsManager.logEvent(AnalyticsEvents.LOGIN, mapOf("method" to "email"))
                     result.data?.let { analyticsManager.setUserId(it.uid) }
@@ -201,37 +174,7 @@ class AuthViewModel(
 
             when (val result = registerWithEmail(state.email, state.password, state.confirmPassword)) {
                 is Result.Success -> {
-                    var syncErrors = 0
-
-                    try {
-                        syncProfileWithFirestore()
-                    } catch (e: Exception) {
-                        syncErrors++
-                        analyticsManager.logError(e, mapOf(
-                            "flow" to "register_sync",
-                            "sync_type" to "profile"
-                        ))
-                    }
-
-                    try {
-                        syncMediaListWithFirestore()
-                    } catch (e: Exception) {
-                        syncErrors++
-                        analyticsManager.logError(e, mapOf(
-                            "flow" to "register_sync",
-                            "sync_type" to "media_list"
-                        ))
-                    }
-
-                    try {
-                        syncFavoriteEpisodesWithFirestore()
-                    } catch (e: Exception) {
-                        syncErrors++
-                        analyticsManager.logError(e, mapOf(
-                            "flow" to "register_sync",
-                            "sync_type" to "favorite_episodes"
-                        ))
-                    }
+                    val syncErrors = runPostLoginSync("register_sync")
 
                     analyticsManager.logEvent(AnalyticsEvents.SIGN_UP, mapOf("method" to "email"))
                     result.data?.let { analyticsManager.setUserId(it.uid) }
@@ -273,37 +216,7 @@ class AuthViewModel(
                     analyticsManager.logEvent(AnalyticsEvents.LOGIN, mapOf("method" to "google"))
                     result.data?.let { analyticsManager.setUserId(it.uid) }
 
-                    var syncErrors = 0
-
-                    try {
-                        syncProfileWithFirestore()
-                    } catch (e: Exception) {
-                        syncErrors++
-                        analyticsManager.logError(e, mapOf(
-                            "flow" to "google_signin_sync",
-                            "sync_type" to "profile"
-                        ))
-                    }
-
-                    try {
-                        syncMediaListWithFirestore()
-                    } catch (e: Exception) {
-                        syncErrors++
-                        analyticsManager.logError(e, mapOf(
-                            "flow" to "google_signin_sync",
-                            "sync_type" to "media_list"
-                        ))
-                    }
-
-                    try {
-                        syncFavoriteEpisodesWithFirestore()
-                    } catch (e: Exception) {
-                        syncErrors++
-                        analyticsManager.logError(e, mapOf(
-                            "flow" to "google_signin_sync",
-                            "sync_type" to "favorite_episodes"
-                        ))
-                    }
+                    val syncErrors = runPostLoginSync("google_signin_sync")
 
                     _uiState.update { it.copy(isGoogleSignInLoading = false) }
                     _events.send(AuthEvent.GoogleSignInSuccess)
@@ -316,6 +229,13 @@ class AuthViewModel(
                 }
 
                 is Result.Failure -> {
+                    if (result.exception !is AuthError.GoogleSignInCancelled) {
+                        analyticsManager.logError(result.exception, mapOf(
+                            "flow" to "login",
+                            "method" to "google"
+                        ))
+                    }
+
                     _uiState.update {
                         it.copy(
                             isGoogleSignInLoading = false,
@@ -376,6 +296,37 @@ class AuthViewModel(
         _uiState.update {
             AuthState()
         }
+    }
+
+    private suspend fun runPostLoginSync(flow: String, printStackTrace: Boolean = false): Int {
+        return listOf(
+            runSync(flow, "profile", printStackTrace) { syncProfileWithFirestore() },
+            runSync(flow, "media_list", printStackTrace) { syncMediaListWithFirestore() },
+            runSync(flow, "favorite_episodes", printStackTrace) { syncFavoriteEpisodesWithFirestore() },
+            runSync(flow, "achievements", printStackTrace) { syncAchievementsWithFirestore() },
+        ).count { !it }
+    }
+
+    private suspend fun runSync(
+        flow: String,
+        syncType: String,
+        printStackTrace: Boolean,
+        sync: suspend () -> Result<*>,
+    ): Boolean {
+        val error = try {
+            (sync() as? Result.Failure)?.exception
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            e
+        } ?: return true
+
+        if (printStackTrace) error.printStackTrace()
+        analyticsManager.logError(error, mapOf(
+            "flow" to flow,
+            "sync_type" to syncType
+        ))
+        return false
     }
 
     private fun validateName(name: String): String? {

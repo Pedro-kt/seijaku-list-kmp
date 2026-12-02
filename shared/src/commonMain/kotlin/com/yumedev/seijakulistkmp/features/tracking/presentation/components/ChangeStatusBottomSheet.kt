@@ -22,8 +22,12 @@ fun ChangeStatusBottomSheet(
     onStatusSelected: (MediaListStatus) -> Unit
 ) {
     val responsive = ResponsiveTheme.values
+    val sheetState = rememberModalBottomSheetState(
+        skipPartiallyExpanded = true
+    )
     ModalBottomSheet(
-        onDismissRequest = onDismiss
+        onDismissRequest = onDismiss,
+        sheetState = sheetState
     ) {
         Column(
             modifier = Modifier

@@ -60,6 +60,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import cafe.adriel.voyager.core.screen.Screen
@@ -70,16 +71,19 @@ import com.yumedev.seijakulistkmp.core.utils.rememberFilePicker
 import com.yumedev.seijakulistkmp.core.utils.rememberToastManager
 import com.yumedev.seijakulistkmp.features.profile.domain.model.UserProfile
 import com.yumedev.seijakulistkmp.features.detail.domain.model.FavoriteEpisode
+import com.yumedev.seijakulistkmp.features.profile.presentation.components.AchievementsBadge
 import com.yumedev.seijakulistkmp.features.profile.presentation.components.EditFavoriteEpisodeBottomSheet
 import com.yumedev.seijakulistkmp.features.profile.presentation.components.FavoriteEpisodesSection
 import com.yumedev.seijakulistkmp.features.profile.presentation.components.FavoriteMediaSelectorBottomSheet
 import com.yumedev.seijakulistkmp.features.profile.presentation.components.ProfileTopFavoritesSection
+import com.yumedev.seijakulistkmp.features.achievements.presentation.AchievementsScreen
 import com.yumedev.seijakulistkmp.features.profile.presentation.model.ProfileError
 import com.yumedev.seijakulistkmp.features.profile.presentation.model.ProfileUiState
 import com.yumedev.seijakulistkmp.features.settings.presentation.SettingsScreen
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListStats
 import com.yumedev.seijakulistkmp.features.tracking.domain.usecase.GetMediaListUseCase
 import dev.seyfarth.tablericons.TablerIcons
+import dev.seyfarth.tablericons.outlined.Trophy
 import dev.seyfarth.tablericons.outlined.Camera
 import dev.seyfarth.tablericons.outlined.Edit
 import dev.seyfarth.tablericons.outlined.Photo
@@ -93,6 +97,10 @@ import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.annotation.KoinExperimentalAPI
 import seijakulistkmp.shared.generated.resources.Res
+import seijakulistkmp.shared.generated.resources.achievements_coming_soon_description
+import seijakulistkmp.shared.generated.resources.achievements_coming_soon_dismiss
+import seijakulistkmp.shared.generated.resources.achievements_coming_soon_title
+import seijakulistkmp.shared.generated.resources.achievements_title
 import seijakulistkmp.shared.generated.resources.list_status_completed
 import seijakulistkmp.shared.generated.resources.list_status_dropped
 import seijakulistkmp.shared.generated.resources.list_status_paused
@@ -151,6 +159,10 @@ class ProfileScreen : Screen {
         var selectedEpisode by remember { mutableStateOf<FavoriteEpisode?>(null) }
         val editSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
+        // v1.3.7 - Achievements coming soon modal
+        var showAchievementsComingSoon by remember { mutableStateOf(false) }
+        val achievementsComingSoonSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+
         LaunchedEffect(uiState.favoriteEpisodes) {
             selectedEpisode = selectedEpisode?.let { current ->
                 uiState.favoriteEpisodes.find { it.id == current.id }
@@ -160,6 +172,12 @@ class ProfileScreen : Screen {
         ProfileScreenContent(
             uiState = uiState,
             onSettingsClick = { navigator.push(SettingsScreen()) },
+            onAchievementsClick = {
+                // v1.3.7 - Show coming soon modal instead of navigating
+                showAchievementsComingSoon = true
+                // v1.3.8 - Uncomment to navigate to achievements screen
+                // navigator.push(AchievementsScreen())
+            },
             onEditProfile = viewModel::onEditProfile,
             onDismissEditDialog = viewModel::onDismissEditDialog,
             onSaveProfileInfo = viewModel::onSaveProfileInfo,
@@ -203,6 +221,58 @@ class ProfileScreen : Screen {
                 }
             )
         }
+
+        // v1.3.7 - Achievements coming soon modal
+        if (showAchievementsComingSoon) {
+            ModalBottomSheet(
+                onDismissRequest = { showAchievementsComingSoon = false },
+                sheetState = achievementsComingSoonSheetState,
+                scrimColor = Color.Black.copy(alpha = 0.32f)
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Icon(
+                        imageVector = TablerIcons.Outlined.Trophy,
+                        contentDescription = stringResource(Res.string.achievements_title),
+                        modifier = Modifier.size(48.dp),
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    Text(
+                        text = stringResource(Res.string.achievements_coming_soon_title),
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    Text(
+                        text = stringResource(Res.string.achievements_coming_soon_description),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+                        textAlign = TextAlign.Center
+                    )
+
+                    Spacer(modifier = Modifier.height(24.dp))
+
+                    Button(
+                        onClick = { showAchievementsComingSoon = false },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(stringResource(Res.string.achievements_coming_soon_dismiss))
+                    }
+
+                    Spacer(modifier = Modifier.height(16.dp))
+                }
+            }
+        }
     }
 }
 
@@ -211,6 +281,7 @@ class ProfileScreen : Screen {
 fun ProfileScreenContent(
     uiState: ProfileUiState,
     onSettingsClick: () -> Unit,
+    onAchievementsClick: () -> Unit,
     onEditProfile: () -> Unit,
     onDismissEditDialog: () -> Unit,
     onSaveProfileInfo: (String, String?) -> Unit,
@@ -272,11 +343,19 @@ fun ProfileScreenContent(
                     expandedAnimeGroups = uiState.expandedAnimeGroups,
                     selectedTab = uiState.selectedTab,
                     isAuthenticated = uiState.isAuthenticated,
+                    userLevel = uiState.userLevel,
+                    unlockedAchievementsCount = uiState.unlockedAchievementsCount,
+                    totalAchievementsCount = uiState.totalAchievementsCount,
                     onTabChanged = onTabChanged,
                     onEditProfile = onEditProfile,
                     onSettingsClick = onSettingsClick,
+                    onAchievementsClick = onAchievementsClick,
                     onAddFavorite = onOpenFavoriteSelector,
-                    onFavoriteClick = { entry -> },
+                    onFavoriteClick = { entry ->
+                        entry.favoritePosition?.let { position ->
+                            onOpenFavoriteSelector(position)
+                        }
+                    },
                     onReorderFavorites = onReorderFavorites,
                     onEpisodeFavoriteClick = onEpisodeFavoriteClick,
                     onToggleEpisodesSearch = onToggleEpisodesSearch,
@@ -322,9 +401,15 @@ fun ProfileScreenContent(
                     val allEntries by getMediaList(mediaType).collectAsState(initial = emptyList())
 
                     val excludedMediaIds = if (uiState.selectedTab == 0) {
-                        uiState.favoriteAnime.map { it.mediaId }.toSet()
+                        uiState.favoriteAnime
+                            .filter { it.favoritePosition != uiState.selectedFavoritePosition }
+                            .map { it.mediaId }
+                            .toSet()
                     } else {
-                        uiState.favoriteManga.map { it.mediaId }.toSet()
+                        uiState.favoriteManga
+                            .filter { it.favoritePosition != uiState.selectedFavoritePosition }
+                            .map { it.mediaId }
+                            .toSet()
                     }
 
                     FavoriteMediaSelectorBottomSheet(
@@ -359,9 +444,13 @@ fun ProfileContent(
     expandedAnimeGroups: Set<Int>,
     selectedTab: Int,
     isAuthenticated: Boolean,
+    userLevel: com.yumedev.seijakulistkmp.features.achievements.domain.models.UserLevel?,
+    unlockedAchievementsCount: Int,
+    totalAchievementsCount: Int,
     onTabChanged: (Int) -> Unit,
     onEditProfile: () -> Unit,
     onSettingsClick: () -> Unit,
+    onAchievementsClick: () -> Unit,
     onAvatarClick: () -> Unit,
     onRemoveAvatar: () -> Unit,
     onAddFavorite: (Int) -> Unit,
@@ -386,7 +475,7 @@ fun ProfileContent(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(scrollState)
-                .padding(bottom = 100.dp),
+                .padding(bottom = 20.dp),
         ) {
             ProfileBannerBackground(
                 banner = profile.banner,
@@ -396,8 +485,12 @@ fun ProfileContent(
         ProfileHeroSection(
             profile = profile,
             isAuthenticated = isAuthenticated,
+            userLevel = userLevel,
+            unlockedAchievementsCount = unlockedAchievementsCount,
+            totalAchievementsCount = totalAchievementsCount,
             onAvatarClick = onAvatarClick,
             onRemoveAvatar = onRemoveAvatar,
+            onAchievementsClick = onAchievementsClick,
             modifier = Modifier.fillMaxWidth(),
         )
 
@@ -643,8 +736,12 @@ private fun ProfileTopAppBar(
 fun ProfileHeroSection(
     profile: UserProfile,
     isAuthenticated: Boolean,
+    userLevel: com.yumedev.seijakulistkmp.features.achievements.domain.models.UserLevel?,
+    unlockedAchievementsCount: Int,
+    totalAchievementsCount: Int,
     onAvatarClick: () -> Unit,
     onRemoveAvatar: () -> Unit,
+    onAchievementsClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val responsive = ResponsiveTheme.values
@@ -761,23 +858,42 @@ fun ProfileHeroSection(
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
             )
 
-            val localDate = remember(profile.createdAt) {
-                profile.createdAt.toLocalDateTime(TimeZone.currentSystemDefault())
-            }
             val monthNames = listOf(
                 "Jan", "Feb", "Mar", "Apr", "May", "Jun",
                 "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
             )
 
-            Text(
-                text = stringResource(
-                    Res.string.profile_member_since,
-                    monthNames[localDate.monthNumber - 1],
-                    localDate.year
-                ),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
-            )
+            val memberSinceMonth = profile.firstAccessMonth ?: run {
+                val date = profile.createdAt.toLocalDateTime(TimeZone.currentSystemDefault())
+                date.monthNumber
+            }
+            val memberSinceYear = profile.firstAccessYear ?: run {
+                val date = profile.createdAt.toLocalDateTime(TimeZone.currentSystemDefault())
+                date.year
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = stringResource(
+                        Res.string.profile_member_since,
+                        monthNames[memberSinceMonth - 1],
+                        memberSinceYear
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
+                )
+
+                AchievementsBadge(
+                    currentLevel = userLevel?.currentLevel ?: 1,
+                    unlockedCount = unlockedAchievementsCount,
+                    totalCount = if (totalAchievementsCount > 0) totalAchievementsCount else 41,
+                    onClick = onAchievementsClick
+                )
+            }
 
             if (!profile.about.isNullOrBlank()) {
                 Spacer(modifier = Modifier.height(responsive.smallSpacing))

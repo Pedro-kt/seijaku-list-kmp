@@ -23,5 +23,6 @@ data class MediaListEntry(
     val isSynced: Boolean = false,
     val needsSync: Boolean = false,
     val mediaStatus: String? = null,
-    val favoritePosition: Int? = null
+    val favoritePosition: Int? = null,
+    val idMal: Int? = null
 )

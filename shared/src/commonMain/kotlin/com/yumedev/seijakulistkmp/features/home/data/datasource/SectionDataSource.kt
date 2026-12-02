@@ -8,6 +8,7 @@ import com.yumedev.seijakulistkmp.data.remote.graphql.type.MediaSort
 import com.yumedev.seijakulistkmp.data.remote.graphql.type.MediaStatus
 import com.yumedev.seijakulistkmp.features.detail.domain.model.MediaType
 import com.yumedev.seijakulistkmp.features.home.domain.model.SectionType
+import kotlin.coroutines.cancellation.CancellationException
 
 interface SectionDataSource {
     suspend fun getSectionMedia(
@@ -56,6 +57,8 @@ class SectionDataSourceImpl(
                     Result.success(it)
                 } ?: Result.failure(Exception("No data received"))
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.failure(e)
         }

@@ -25,6 +25,7 @@ data class MediaDetail(
     val author: String?,
     val artist: String?,
     val studio: String?,
+    val studios: List<String> = emptyList(),
     val license: String?,
     val genres: List<String>,
     val mainCharacters: List<Character>,
@@ -35,7 +36,8 @@ data class MediaDetail(
     val externalLinks: List<ExternalLink>,
     val nextAiringEpisode: NextAiringEpisode?,
     val isFavorite: Boolean = false,
-    val isInList: Boolean = false
+    val isInList: Boolean = false,
+    val idMal: Int? = null
 )
 
 enum class MediaType {

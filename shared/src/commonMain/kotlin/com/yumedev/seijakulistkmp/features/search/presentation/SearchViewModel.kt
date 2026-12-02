@@ -723,6 +723,7 @@ class SearchViewModel(
     fun saveToList(
         status: MediaListStatus,
         progress: Int,
+        progressVolumes: Int?,
         score: Float?,
         note: String,
         startDate: String?,
@@ -745,7 +746,9 @@ class SearchViewModel(
                 totalEpisodes = selectedItem.episodes,
                 totalChapters = selectedItem.chapters,
                 totalVolumes = null,
-                mediaStatus = selectedItem.status
+                mediaStatus = selectedItem.status,
+                format = selectedItem.type,
+                startYear = selectedItem.year
             )
 
             val result = if (isInList) {
@@ -754,8 +757,9 @@ class SearchViewModel(
                     mediaType = mediaType,
                     status = status,
                     progress = progress,
-                    score = score,
-                    notes = note.takeIf { it.isNotBlank() },
+                    progressVolumes = progressVolumes,
+                    score = score ?: 0f,
+                    notes = note,
                     startDate = startDate,
                     repeatCount = rewatches,
                     priority = priority
@@ -765,21 +769,16 @@ class SearchViewModel(
                     mediaId = selectedItem.id,
                     mediaType = mediaType,
                     status = status,
-                    mediaInfo = mediaInfo
-                ).also {
-                    if (it is Result.Success) {
-                        updateListEntryUseCase(
-                            mediaId = selectedItem.id,
-                            mediaType = mediaType,
-                            progress = progress,
-                            score = score,
-                            notes = note.takeIf { it.isNotBlank() },
-                            startDate = startDate,
-                            repeatCount = rewatches,
-                            priority = priority
-                        )
-                    }
-                }
+                    mediaInfo = mediaInfo,
+                    progress = progress,
+                    progressVolumes = progressVolumes,
+                    score = score,
+                    notes = note.takeIf { it.isNotBlank() },
+                    startDate = startDate,
+                    repeatCount = rewatches,
+                    priority = priority,
+                    idMal = selectedItem.idMal
+                )
             }
 
             when (result) {

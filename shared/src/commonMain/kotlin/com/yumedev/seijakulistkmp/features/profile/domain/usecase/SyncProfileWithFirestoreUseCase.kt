@@ -115,7 +115,17 @@ class SyncProfileWithFirestoreUseCase(
                 )
 
                 when (newLocal) {
-                    is Result.Success -> Result.Success(newLocal.data)
+                    is Result.Success -> {
+                        val profileWithCorrectDates = newLocal.data.copy(
+                            firstAccessMonth = firestoreProfile.firstAccessMonth,
+                            firstAccessYear = firestoreProfile.firstAccessYear
+                        )
+                        val updateResult = profileRepository.updateProfile(profileWithCorrectDates)
+                        when (updateResult) {
+                            is Result.Success -> Result.Success(profileWithCorrectDates)
+                            is Result.Failure -> Result.Failure(updateResult.exception)
+                        }
+                    }
                     is Result.Failure -> Result.Failure(newLocal.exception)
                 }
             }

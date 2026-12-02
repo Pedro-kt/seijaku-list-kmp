@@ -112,6 +112,9 @@ interface MediaListDao {
     @Query("SELECT * FROM media_list_entries WHERE needs_sync = 1")
     suspend fun getUnsyncedEntries(): List<MediaListEntryEntity>
 
+    @Query("SELECT COUNT(*) FROM media_list_entries WHERE needs_sync = 1")
+    suspend fun countUnsyncedEntries(): Int
+
     @Query("UPDATE media_list_entries SET is_synced = 1, needs_sync = 0 WHERE id = :entryId")
     suspend fun markAsSynced(entryId: Long)
 
@@ -166,4 +169,38 @@ interface MediaListDao {
         WHERE media_id IN (:mediaIds) AND media_type = :mediaType
     """)
     suspend fun getMediaEntriesByIds(mediaIds: List<Int>, mediaType: String): List<MediaListEntryEntity>
+
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun insertImportedEntries(entries: List<MediaListEntryEntity>)
+
+    @Query("""
+        SELECT * FROM media_list_entries
+        WHERE media_type = :mediaType
+        AND id_mal IS NULL
+        AND (id_mal_checked_at IS NULL OR id_mal_checked_at < :recheckBefore)
+        LIMIT :limit
+    """)
+    suspend fun getEntriesPendingMalLookup(
+        mediaType: String,
+        recheckBefore: Long,
+        limit: Int
+    ): List<MediaListEntryEntity>
+
+    @Query("""
+        UPDATE media_list_entries
+        SET id_mal = :idMal,
+            id_mal_checked_at = :checkedAt,
+            needs_sync = CASE WHEN :markNeedsSync THEN 1 ELSE needs_sync END
+        WHERE media_id = :mediaId AND media_type = :mediaType
+    """)
+    suspend fun updateMalLookup(
+        mediaId: Int,
+        mediaType: String,
+        idMal: Int?,
+        checkedAt: Long,
+        markNeedsSync: Boolean
+    )
+
+    @Query("SELECT * FROM media_list_entries WHERE media_type = :mediaType AND id_mal IS NULL")
+    suspend fun getEntriesWithoutMalId(mediaType: String): List<MediaListEntryEntity>
 }

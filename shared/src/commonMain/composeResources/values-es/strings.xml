@@ -108,6 +108,7 @@
     <string name="seasonal">Temporada</string>
     <string name="upcoming_releases">Próximos estrenos</string>
     <string name="top_rated">Mejor valorados</string>
+    <string name="continue_watching">Continuar viendo</string>
 
     <!-- Media Status -->
     <string name="status_airing">En emisión</string>
@@ -133,6 +134,10 @@
 
     <!-- Media Info -->
     <string name="episodes_suffix">ep</string>
+    <string name="episode_short_number">Ep. %1$d</string>
+    <string name="chapter_short_number">Cap. %1$d</string>
+    <string name="mark_episode_watched">Marcar el episodio %1$d de %2$s como visto</string>
+    <string name="mark_chapter_read">Marcar el capítulo %1$d de %2$s como leído</string>
 
     <!-- Manga List -->
     <string name="trending_manga">Manga en tendencia</string>
@@ -141,6 +146,7 @@
     <string name="top_rated_manga">Manga mejor valorado</string>
     <string name="recently_added">Añadidos recientemente</string>
     <string name="manhwa">Manhwa</string>
+    <string name="continue_reading">Continuar leyendo</string>
 
     <!-- Profile -->
     <string name="profile_title">Perfil</string>
@@ -148,10 +154,16 @@
     <string name="settings">Configuración</string>
     <string name="login">Iniciar sesión</string>
     <string name="logout">Cerrar sesión</string>
-    <string name="logout_confirmation_title">Cerrar sesión</string>
-    <string name="logout_confirmation_message">¿Estás seguro de que quieres cerrar sesión?</string>
+    <string name="logout_confirmation_title">¿Cerrar sesión?</string>
+    <string name="logout_confirmation_message">Vamos a quitar de este dispositivo tu lista de anime y manga, tu perfil y tus episodios favoritos. No te preocupes: todo sigue guardado en tu cuenta y vuelve cuando inicies sesión otra vez.\n\nSi quieres tener una copia en el teléfono, puedes exportar tu lista desde Configuración → Datos antes de salir.</string>
     <string name="logout_confirm">Cerrar sesión</string>
     <string name="logout_cancel">Cancelar</string>
+    <string name="logout_in_progress">Cerrando sesión…</string>
+    <string name="logout_pending_title">Todavía no guardamos todo en tu cuenta</string>
+    <string name="logout_pending_message">Hay cambios recientes en tu lista que aún no se subieron a la nube, probablemente porque no hay conexión. Si cierras sesión ahora, esos cambios se perderán.\n\nConéctate a internet y toca "Reintentar". Si no puedes conectarte, exporta tu lista desde Configuración → Datos para guardar una copia antes de salir.</string>
+    <string name="logout_retry">Reintentar</string>
+    <string name="logout_force">Cerrar sesión de todos modos</string>
+    <string name="logout_error">No pudimos cerrar la sesión. Inténtalo de nuevo en un momento.</string>
     <string name="profile_no_name">Sin nombre</string>
     <string name="profile_local_user">Usuario local</string>
 
@@ -174,6 +186,7 @@
     <string name="settings_theme_variant_yozora">Yozora</string>
     <string name="settings_theme_variant_momiji">Momiji</string>
     <string name="settings_theme_variant_matcha">Matcha</string>
+    <string name="settings_theme_variant_aizome">Aizome</string>
     <string name="settings_language">Idioma</string>
     <string name="settings_language_system">Sistema</string>
     <string name="settings_language_english">English</string>
@@ -214,6 +227,14 @@
     <string name="import_result_resolve_conflicts">Resolver Conflictos</string>
     <string name="import_result_ok">OK</string>
     <string name="import_result_close">Cerrar</string>
+    <string name="import_progress_title">Importando tu lista</string>
+    <string name="import_progress_resolving">Buscando tus obras… %1$d de %2$d</string>
+    <string name="import_progress_saving">Guardando tu lista…</string>
+    <string name="import_error_no_connection">Necesitas conexión a internet para importar desde MyAnimeList. Tu lista no cambió.</string>
+    <string name="import_error_anilist">No pudimos consultar AniList. No se importó nada; puedes intentarlo de nuevo.</string>
+    <string name="import_result_not_found">No encontradas en AniList</string>
+    <string name="export_in_progress">Preparando tu archivo…</string>
+    <string name="export_unmatched_mal">MyAnimeList no reconocerá %1$d de tus obras. Siguen en el archivo para restaurarlas en Seijaku.</string>
 
     <!-- Conflict Resolution Dialog -->
     <string name="conflict_resolution_title">Resolver Conflictos de Importación</string>
@@ -358,7 +379,10 @@
     <string name="list_status_rereading">Releyendo</string>
     <string name="list_episodes_watched">Episodios vistos</string>
     <string name="list_chapters_read">Capítulos vistos</string>
+    <string name="list_volumes_read">Volúmenes leídos</string>
     <string name="list_decrease">Disminuir</string>
+    <string name="list_action_start">Empezar</string>
+    <string name="list_action_complete">Marcar como completado</string>
     <string name="list_increase">Aumentar</string>
     <string name="list_your_score">Tu score</string>
     <string name="list_not_scored">Sin puntuar</string>
@@ -592,4 +616,119 @@
     <string name="month_october">Octubre</string>
     <string name="month_november">Noviembre</string>
     <string name="month_december">Diciembre</string>
+
+    <string name="achievements_title">Logros</string>
+    <string name="achievements_back">Atrás</string>
+    <string name="achievements_level">Nivel %1$d</string>
+    <string name="achievements_total_points">%1$d puntos totales</string>
+    <string name="achievements_count">%1$d/%2$d</string>
+    <string name="achievements_label">logros</string>
+    <string name="achievements_progress_to_next">Progreso al Nivel %1$d</string>
+    <string name="achievements_points_remaining">%1$d pts restantes</string>
+    <string name="achievements_unlocked">Desbloqueado</string>
+    <string name="achievements_locked">Bloqueado</string>
+    <string name="achievements_category_all">Todos</string>
+    <string name="achievements_category_explorador">Explorador</string>
+    <string name="achievements_category_maratonista">Maratonista</string>
+    <string name="achievements_category_completista">Completista</string>
+    <string name="achievements_category_critico">Crítico</string>
+    <string name="achievements_category_especiales">Especiales</string>
+    <string name="achievements_empty_category">No hay logros en esta categoría</string>
+    <string name="achievements_error_unknown">Error desconocido</string>
+    <string name="achievements_coming_soon_title">Logros en camino</string>
+    <string name="achievements_coming_soon_description">Pronto podrás desbloquear y seguir tu progreso en logros</string>
+    <string name="achievements_coming_soon_dismiss">Entendido</string>
+
+    <string name="category_explorer_name">Explorador</string>
+    <string name="category_marathon_name">Maratonista</string>
+    <string name="category_completion_name">Completista</string>
+    <string name="category_critic_name">Crítico</string>
+    <string name="category_special_name">Especial</string>
+
+    <string name="achievement_explorer_first_name">Primeros Pasos</string>
+    <string name="achievement_explorer_first_description">Agrega tu primer anime o manga a tu lista</string>
+    <string name="achievement_explorer_casual_name">Explorador Casual</string>
+    <string name="achievement_explorer_casual_description">Agrega 10 entradas a tu lista</string>
+    <string name="achievement_explorer_dedicated_name">Explorador Dedicado</string>
+    <string name="achievement_explorer_dedicated_description">Agrega 50 entradas a tu lista</string>
+    <string name="achievement_explorer_expert_name">Explorador Experto</string>
+    <string name="achievement_explorer_expert_description">Agrega 100 entradas a tu lista</string>
+    <string name="achievement_explorer_library_name">Biblioteca Personal</string>
+    <string name="achievement_explorer_library_description">Agrega 500 entradas a tu lista</string>
+    <string name="achievement_explorer_genres_starter_name">Explorador de Géneros</string>
+    <string name="achievement_explorer_genres_starter_description">Mira anime de 5 géneros diferentes</string>
+    <string name="achievement_explorer_genres_name">Maestro de Géneros</string>
+    <string name="achievement_explorer_genres_description">Mira anime de 10 géneros diferentes</string>
+    <string name="achievement_explorer_studios_name">Entusiasta de Estudios</string>
+    <string name="achievement_explorer_studios_description">Mira anime de 5 estudios diferentes</string>
+    <string name="achievement_explorer_decades_name">Viajero del Tiempo</string>
+    <string name="achievement_explorer_decades_description">Mira anime de 5 décadas diferentes</string>
+    <string name="achievement_explorer_formats_name">Variedad de Formatos</string>
+    <string name="achievement_explorer_formats_description">Mira 3 tipos diferentes de formatos de anime</string>
+
+    <string name="achievement_marathon_first_ep_name">Primer Episodio</string>
+    <string name="achievement_marathon_first_ep_description">Mira tu primer episodio</string>
+    <string name="achievement_marathon_starter_name">Maratonista Principiante</string>
+    <string name="achievement_marathon_starter_description">Mira 100 episodios</string>
+    <string name="achievement_marathon_enthusiast_name">Maratonista Entusiasta</string>
+    <string name="achievement_marathon_enthusiast_description">Mira 500 episodios</string>
+    <string name="achievement_marathon_dedicated_name">Maratonista Dedicado</string>
+    <string name="achievement_marathon_dedicated_description">Mira 1,000 episodios</string>
+    <string name="achievement_marathon_veteran_name">Maratonista Veterano</string>
+    <string name="achievement_marathon_veteran_description">Mira 5,000 episodios</string>
+    <string name="achievement_marathon_legend_name">Leyenda Maratonista</string>
+    <string name="achievement_marathon_legend_description">Mira 10,000 episodios</string>
+    <string name="achievement_marathon_manga_starter_name">Pasador de Páginas</string>
+    <string name="achievement_marathon_manga_starter_description">Lee 100 capítulos</string>
+    <string name="achievement_marathon_manga_volumes_name">Coleccionista de Tomos</string>
+    <string name="achievement_marathon_manga_volumes_description">Lee 50 tomos</string>
+    <string name="achievement_marathon_manga_dedicated_name">Lector Ávido</string>
+    <string name="achievement_marathon_manga_dedicated_description">Lee 1,000 capítulos</string>
+    <string name="achievement_marathon_minutes_1k_name">Tiempo Bien Invertido</string>
+    <string name="achievement_marathon_minutes_1k_description">Mira 1,000 minutos de anime</string>
+
+    <string name="achievement_completion_first_name">Primer Final</string>
+    <string name="achievement_completion_first_description">Completa tu primer anime o manga</string>
+    <string name="achievement_completion_finisher_name">Finalizador</string>
+    <string name="achievement_completion_finisher_description">Completa 10 anime o manga</string>
+    <string name="achievement_completion_disciplined_name">Disciplinado</string>
+    <string name="achievement_completion_disciplined_description">Completa 50 anime o manga</string>
+    <string name="achievement_completion_unstoppable_name">Imparable</string>
+    <string name="achievement_completion_unstoppable_description">Completa 100 anime o manga</string>
+    <string name="achievement_completion_master_name">Maestro Completista</string>
+    <string name="achievement_completion_master_description">Completa 500 anime o manga</string>
+    <string name="achievement_completion_long_name">Viaje Largo</string>
+    <string name="achievement_completion_long_description">Completa un anime con más de 50 episodios</string>
+    <string name="achievement_completion_very_long_name">Viaje Épico</string>
+    <string name="achievement_completion_very_long_description">Completa un anime con más de 100 episodios</string>
+    <string name="achievement_completion_studio_marathoner_name">Maratonista de Estudio</string>
+    <string name="achievement_completion_studio_marathoner_description">Completa 3 obras del mismo estudio</string>
+    <string name="achievement_completion_manga_first_name">Primera Manga</string>
+    <string name="achievement_completion_manga_first_description">Completa tu primer manga</string>
+    <string name="achievement_completion_manga_10_name">Estante de Manga</string>
+    <string name="achievement_completion_manga_10_description">Completa 10 manga</string>
+
+    <string name="achievement_critic_first_name">Primera Opinión</string>
+    <string name="achievement_critic_first_description">Califica tu primer anime o manga</string>
+    <string name="achievement_critic_casual_name">Crítico Casual</string>
+    <string name="achievement_critic_casual_description">Califica 10 anime o manga</string>
+    <string name="achievement_critic_experienced_name">Crítico Experimentado</string>
+    <string name="achievement_critic_experienced_description">Califica 50 anime o manga</string>
+    <string name="achievement_critic_professional_name">Crítico Profesional</string>
+    <string name="achievement_critic_professional_description">Califica 100 anime o manga</string>
+    <string name="achievement_critic_masterpiece_name">Obra Maestra Encontrada</string>
+    <string name="achievement_critic_masterpiece_description">Da tu primera calificación perfecta de 10/10</string>
+    <string name="achievement_critic_demanding_name">Crítico Exigente</string>
+    <string name="achievement_critic_demanding_description">Da 5 calificaciones perfectas de 10/10</string>
+    <string name="achievement_critic_average_name">Crítico Variado</string>
+    <string name="achievement_critic_average_description">Usa al menos 5 puntuaciones diferentes</string>
+    <string name="achievement_critic_favorites_name">Curador de Favoritos</string>
+    <string name="achievement_critic_favorites_description">Marca 5 episodios como favoritos</string>
+    <string name="achievement_critic_favorites_dedicated_name">Favoritos Definitivos</string>
+    <string name="achievement_critic_favorites_dedicated_description">Marca 25 episodios como favoritos</string>
+    <string name="achievement_critic_variety_name">Maestro de Estados</string>
+    <string name="achievement_critic_variety_description">Usa los 5 estados de seguimiento</string>
+
+    <string name="achievement_special_after_school_name">Hora del Té Después de Clases</string>
+    <string name="achievement_special_after_school_description">Los recuerdos del club de música ligera nunca se desvanecen</string>
 </resources>

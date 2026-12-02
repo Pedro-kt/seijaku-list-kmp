@@ -248,7 +248,9 @@ fun SearchResultsContent(
             mediaStatus = selectedItem.status,
             totalEpisodes = selectedItem.episodes,
             totalChapters = selectedItem.chapters,
+            totalVolumes = null,
             currentProgress = 0,
+            currentProgressVolumes = null,
             currentScore = null,
             currentNote = "",
             currentStatus = null,
@@ -256,8 +258,8 @@ fun SearchResultsContent(
             currentRewatches = 0,
             currentPriority = MediaListPriority.MEDIUM,
             onDismiss = { viewModel.hideAddToListBottomSheet() },
-            onSave = { status, progress, score, note, startDate, rewatches, priority ->
-                viewModel.saveToList(status, progress, score, note, startDate, rewatches, priority)
+            onSave = { status, progress, progressVolumes, score, note, startDate, rewatches, priority ->
+                viewModel.saveToList(status, progress, progressVolumes, score, note, startDate, rewatches, priority)
             }
         )
     }

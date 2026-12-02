@@ -29,7 +29,7 @@ class LoginWithEmailUseCaseTest {
                     photoUrl = null,
                     isEmailVerified = true,
                     isAnonymous = false,
-                    provider = AuthProvider.EMAIL_PASSWORD
+                    providers = listOf(AuthProvider.EMAIL_PASSWORD)
                 )
             )
         }

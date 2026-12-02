@@ -42,6 +42,16 @@ object ExpressiveMotion {
         stiffness = Spring.StiffnessMedium
     )
 
+    val indicatorLeadingSpring: AnimationSpec<Float> = spring(
+        dampingRatio = 0.7f,
+        stiffness = 700f
+    )
+
+    val indicatorTrailingSpring: AnimationSpec<Float> = spring(
+        dampingRatio = 0.8f,
+        stiffness = 300f
+    )
+
     val fastEase: AnimationSpec<Float> = tween(
         durationMillis = MotionTokens.DURATION_SHORT,
         easing = EaseOut

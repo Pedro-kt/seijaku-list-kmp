@@ -45,6 +45,14 @@ sealed class BottomNavItem(
     )
 
     companion object {
-        val items: List<BottomNavItem> = listOf(Anime, Manga, Home, Search, Profile)
+        val items: List<BottomNavItem> by lazy { listOf(Anime, Manga, Home, Search, Profile) }
+
+        fun fromIndex(index: Int): BottomNavItem = when (index) {
+            0 -> Anime
+            1 -> Manga
+            3 -> Search
+            4 -> Profile
+            else -> Home
+        }
     }
 }

@@ -2,6 +2,7 @@ package com.yumedev.seijakulistkmp.features.profile.data.remote
 
 import com.yumedev.seijakulistkmp.core.domain.model.Result
 import com.yumedev.seijakulistkmp.features.profile.data.remote.dto.UserProfileDto
+import kotlin.coroutines.cancellation.CancellationException
 import dev.gitlive.firebase.Firebase
 import dev.gitlive.firebase.firestore.firestore
 import kotlinx.coroutines.flow.Flow
@@ -22,6 +23,8 @@ class FirestoreProfileDataSource {
                 null
             }
             Result.Success(profile)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.Failure(Exception("Failed to get profile from Firestore: ${e.message}"))
         }
@@ -47,6 +50,8 @@ class FirestoreProfileDataSource {
         return try {
             usersCollection.document(profile.uid).set(profile)
             Result.Success(Unit)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.Failure(Exception("Failed to save profile to Firestore: ${e.message}"))
         }
@@ -56,6 +61,8 @@ class FirestoreProfileDataSource {
         return try {
             usersCollection.document(uid).update(updates)
             Result.Success(Unit)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.Failure(Exception("Failed to update profile in Firestore: ${e.message}"))
         }
@@ -65,6 +72,8 @@ class FirestoreProfileDataSource {
         return try {
             usersCollection.document(uid).delete()
             Result.Success(Unit)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.Failure(Exception("Failed to delete profile from Firestore: ${e.message}"))
         }
@@ -74,6 +83,8 @@ class FirestoreProfileDataSource {
         return try {
             val document = usersCollection.document(uid).get()
             Result.Success(document.exists)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.Failure(Exception("Failed to check profile existence: ${e.message}"))
         }

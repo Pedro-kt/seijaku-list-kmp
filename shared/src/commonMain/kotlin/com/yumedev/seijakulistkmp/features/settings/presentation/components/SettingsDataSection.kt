@@ -6,6 +6,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -26,7 +27,9 @@ fun SettingsDataSection(
     onExportMangaClick: () -> Unit,
     // onClearCacheClick: () -> Unit,
     onAboutClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    isExporting: Boolean = false,
+    dataActionsEnabled: Boolean = true
 ) {
     val responsive = ResponsiveTheme.values
 
@@ -59,7 +62,8 @@ fun SettingsDataSection(
             icon = TablerIcons.Outlined.FileUpload,
             title = stringResource(Res.string.settings_import_anime),
             description = stringResource(Res.string.settings_import_anime_desc),
-            onClick = onImportAnimeClick
+            onClick = onImportAnimeClick,
+            enabled = dataActionsEnabled
         )
 
         HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f))
@@ -68,7 +72,8 @@ fun SettingsDataSection(
             icon = TablerIcons.Outlined.FileUpload,
             title = stringResource(Res.string.settings_import_manga),
             description = stringResource(Res.string.settings_import_manga_desc),
-            onClick = onImportMangaClick
+            onClick = onImportMangaClick,
+            enabled = dataActionsEnabled
         )
 
         HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f))
@@ -77,7 +82,8 @@ fun SettingsDataSection(
             icon = TablerIcons.Outlined.FileDownload,
             title = stringResource(Res.string.settings_export_anime),
             description = stringResource(Res.string.settings_export_anime_desc),
-            onClick = onExportAnimeClick
+            onClick = onExportAnimeClick,
+            enabled = dataActionsEnabled
         )
 
         HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f))
@@ -86,8 +92,17 @@ fun SettingsDataSection(
             icon = TablerIcons.Outlined.FileDownload,
             title = stringResource(Res.string.settings_export_manga),
             description = stringResource(Res.string.settings_export_manga_desc),
-            onClick = onExportMangaClick
+            onClick = onExportMangaClick,
+            enabled = dataActionsEnabled
         )
+
+        if (isExporting) {
+            Text(
+                text = stringResource(Res.string.export_in_progress),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.primary
+            )
+        }
 
         // HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f))
 
@@ -115,14 +130,16 @@ private fun SettingsNavigationItem(
     title: String,
     description: String?,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true
 ) {
     val responsive = ResponsiveTheme.values
 
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .alpha(if (enabled) 1f else 0.38f)
+            .clickable(enabled = enabled, onClick = onClick)
             .padding(vertical = responsive.verticalPadding),
         horizontalArrangement = Arrangement.spacedBy(responsive.largePadding),
         verticalAlignment = Alignment.CenterVertically

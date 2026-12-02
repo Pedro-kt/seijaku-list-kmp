@@ -92,22 +92,38 @@ class ProfileRepositoryImpl(
         val mangaEntries = allEntries.filter { it.mediaType == "MANGA" }
 
         val animeCount = animeEntries.size
-        val animeMeanScore = if (animeEntries.isNotEmpty()) {
-            animeEntries.mapNotNull { it.score?.toDouble() }.average()
+        val animeScores = animeEntries.mapNotNull { it.score?.toDouble() }
+        val animeMeanScore = if (animeScores.isNotEmpty()) {
+            animeScores.average()
         } else {
             0.0
         }
         val episodesWatched = animeEntries.sumOf { it.progress }
-        val minutesWatched = 0 // TODO: Calculate based on episode duration when available
+        val minutesWatched = animeEntries.sumOf { it.progress * 24 }
 
         val mangaCount = mangaEntries.size
-        val mangaMeanScore = if (mangaEntries.isNotEmpty()) {
-            mangaEntries.mapNotNull { it.score?.toDouble() }.average()
+        val mangaScores = mangaEntries.mapNotNull { it.score?.toDouble() }
+        val mangaMeanScore = if (mangaScores.isNotEmpty()) {
+            mangaScores.average()
         } else {
             0.0
         }
         val chaptersRead = mangaEntries.sumOf { it.progress }
-        val volumesRead = mangaEntries.sumOf { it.progressVolumes ?: 0 }
+
+        val volumesRead = mangaEntries.sumOf { entry ->
+            entry.progressVolumes ?: run {
+                val totalChapters = entry.mediaTotalChapters ?: 0
+                val totalVolumes = entry.mediaTotalVolumes ?: 0
+
+                if (totalChapters > 0 && totalVolumes > 0 && entry.progress > 0) {
+                    ((entry.progress.toFloat() / totalChapters) * totalVolumes).toInt()
+                } else {
+                    0
+                }
+            }
+        }
+
+        val now = Clock.System.now().toEpochMilliseconds()
 
         userProfileDao.updateStatistics(
             profileId = profile.id,
@@ -119,7 +135,7 @@ class ProfileRepositoryImpl(
             mangaMeanScore = mangaMeanScore,
             chaptersRead = chaptersRead,
             volumesRead = volumesRead,
-            updatedAt = Clock.System.now().toEpochMilliseconds(),
+            updatedAt = now,
         )
     }
 

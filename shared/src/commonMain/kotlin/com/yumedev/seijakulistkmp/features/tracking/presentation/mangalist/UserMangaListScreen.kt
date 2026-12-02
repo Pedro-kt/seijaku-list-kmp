@@ -240,7 +240,9 @@ fun UserMangaListScreenContent(
                 mediaStatus = null,
                 totalEpisodes = null,
                 totalChapters = entry.mediaInfo?.totalChapters,
+                totalVolumes = entry.mediaInfo?.totalVolumes,
                 currentProgress = entry.progress,
+                currentProgressVolumes = entry.progressVolumes,
                 currentScore = entry.score,
                 currentStatus = entry.status,
                 currentNote = entry.notes ?: "",
@@ -248,11 +250,12 @@ fun UserMangaListScreenContent(
                 currentRewatches = entry.repeatCount,
                 currentPriority = entry.priority,
                 onDismiss = { onEvent(UserMangaListEvent.HideEditBottomSheet) },
-                onSave = { status, progress, score, note, startDate, rewatches, priority ->
+                onSave = { status, progress, progressVolumes, score, note, startDate, rewatches, priority ->
                     onEvent(
                         UserMangaListEvent.SaveEditedEntry(
                             status = status,
                             progress = progress,
+                            progressVolumes = progressVolumes,
                             score = score,
                             note = note,
                             startDate = startDate,
@@ -426,7 +429,7 @@ private fun MangaListContent(
         MediaListCardType.Compact -> {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(top = responsive.largePadding, bottom = 100.dp),
+                contentPadding = PaddingValues(top = responsive.largePadding, bottom = 20.dp),
                 verticalArrangement = Arrangement.spacedBy(0.dp)
             ) {
                 items(entries, key = { it.id }) { entry ->
@@ -459,7 +462,7 @@ private fun MangaListContent(
             LazyVerticalGrid(
                 columns = GridCells.Fixed(3),
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(start = responsive.horizontalPadding, end = responsive.horizontalPadding, top = responsive.largePadding, bottom = 100.dp),
+                contentPadding = PaddingValues(start = responsive.horizontalPadding, end = responsive.horizontalPadding, top = responsive.largePadding, bottom = 20.dp),
                 horizontalArrangement = Arrangement.spacedBy(responsive.mediumPadding),
                 verticalArrangement = Arrangement.spacedBy(responsive.mediumPadding)
             ) {

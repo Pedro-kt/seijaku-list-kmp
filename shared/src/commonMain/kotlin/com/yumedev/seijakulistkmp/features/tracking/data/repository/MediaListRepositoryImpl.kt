@@ -3,56 +3,60 @@ package com.yumedev.seijakulistkmp.features.tracking.data.repository
 import com.yumedev.seijakulistkmp.core.domain.model.MediaType
 import com.yumedev.seijakulistkmp.core.domain.model.Result
 import com.yumedev.seijakulistkmp.core.domain.model.resultOf
-import com.yumedev.seijakulistkmp.features.tracking.data.export.MALXmlMapper
 import com.yumedev.seijakulistkmp.features.tracking.data.local.dao.MediaListDao
+import com.yumedev.seijakulistkmp.features.tracking.data.local.entity.MediaListEntryEntity
 import com.yumedev.seijakulistkmp.features.tracking.data.mapper.toDomain
 import com.yumedev.seijakulistkmp.features.tracking.data.mapper.toEntity
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.CachedMediaInfo
-import com.yumedev.seijakulistkmp.features.tracking.domain.model.ConflictReason
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.ConflictResolution
-import com.yumedev.seijakulistkmp.features.tracking.domain.model.ErrorReason
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.ImportConflict
-import com.yumedev.seijakulistkmp.features.tracking.domain.model.ImportError
-import com.yumedev.seijakulistkmp.features.tracking.domain.model.ImportResult
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListEntry
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListPriority
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListSortOption
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListStats
+import kotlinx.datetime.toLocalDateTime
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListStatus
 import com.yumedev.seijakulistkmp.features.tracking.domain.repository.MediaListRepository
-import com.yumedev.seijakulistkmp.features.tracking.domain.usecase.DeleteMediaListEntryFromFirestoreUseCase
-import com.yumedev.seijakulistkmp.features.tracking.domain.usecase.SaveMediaListEntryToFirestoreUseCase
-import com.yumedev.seijakulistkmp.features.tracking.domain.validator.MediaListValidator
+import com.yumedev.seijakulistkmp.features.tracking.data.sync.MediaListSyncScheduler
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 
 class MediaListRepositoryImpl(
     private val mediaListDao: MediaListDao,
-    private val malXmlMapper: MALXmlMapper,
-    private val saveToFirestoreUseCase: SaveMediaListEntryToFirestoreUseCase,
-    private val deleteFromFirestoreUseCase: DeleteMediaListEntryFromFirestoreUseCase
+    private val syncScheduler: MediaListSyncScheduler
 ) : MediaListRepository {
 
     override suspend fun addToList(
         mediaId: Int,
         mediaType: MediaType,
         status: MediaListStatus,
-        mediaInfo: CachedMediaInfo
+        mediaInfo: CachedMediaInfo,
+        progress: Int?,
+        progressVolumes: Int?,
+        score: Float?,
+        startDate: String?,
+        notes: String?,
+        repeatCount: Int?,
+        priority: MediaListPriority?,
+        idMal: Int?
     ): Result<MediaListEntry> = resultOf {
+        syncScheduler.prepare()
         val now = System.currentTimeMillis()
+        val existingIdMal = if (idMal == null) mediaListDao.getEntryByMedia(mediaId, mediaType.name)?.idMal else null
         val entity = com.yumedev.seijakulistkmp.features.tracking.data.local.entity.MediaListEntryEntity(
             mediaId = mediaId,
             mediaType = mediaType.name,
             status = status.name,
-            progress = 0,
-            progressVolumes = if (mediaType == MediaType.MANGA) 0 else null,
-            repeatCount = 0,
-            score = null,
-            startDate = null,
-            finishDate = null,
-            notes = null,
-            priority = MediaListPriority.MEDIUM.value,
+            progress = progress ?: 0,
+            progressVolumes = progressVolumes ?: if (mediaType == MediaType.MANGA) 0 else null,
+            repeatCount = repeatCount ?: 0,
+            score = score,
+            startDate = startDate ?: if (status == MediaListStatus.CURRENT) todayIsoDate() else null,
+            finishDate = if (status == MediaListStatus.COMPLETED) todayIsoDate() else null,
+            notes = notes,
+            priority = (priority ?: MediaListPriority.MEDIUM).value,
             createdAt = now,
             updatedAt = now,
             needsSync = true,
@@ -61,15 +65,38 @@ class MediaListRepositoryImpl(
             mediaTotalEpisodes = mediaInfo.totalEpisodes,
             mediaTotalChapters = mediaInfo.totalChapters,
             mediaTotalVolumes = mediaInfo.totalVolumes,
-            mediaStatus = mediaInfo.mediaStatus
+            mediaStatus = mediaInfo.mediaStatus,
+            mediaFormat = mediaInfo.format,
+            mediaStartYear = mediaInfo.startYear,
+            mediaGenres = mediaInfo.genres?.let { genres ->
+                try {
+                    Json.encodeToString(genres)
+                } catch (e: Exception) {
+                    null
+                }
+            },
+            mediaStudios = mediaInfo.studios?.let { studios ->
+                try {
+                    Json.encodeToString(studios)
+                } catch (e: Exception) {
+                    null
+                }
+            },
+            idMal = idMal ?: existingIdMal
         )
 
         val id = mediaListDao.insertEntry(entity)
         val domainEntry = entity.copy(id = id).toDomain()
 
-        saveToFirestoreUseCase(domainEntry)
+        syncScheduler.requestSync()
 
         domainEntry
+    }
+
+    private fun todayIsoDate(): String {
+        val now = kotlinx.datetime.Clock.System.now()
+        val localDate = now.toLocalDateTime(kotlinx.datetime.TimeZone.currentSystemDefault()).date
+        return "${localDate.year}-${localDate.monthNumber.toString().padStart(2, '0')}-${localDate.dayOfMonth.toString().padStart(2, '0')}"
     }
 
     override suspend fun updateEntry(
@@ -86,17 +113,34 @@ class MediaListRepositoryImpl(
         priority: MediaListPriority?,
         mediaStatus: String?
     ): Result<MediaListEntry> = resultOf {
+        syncScheduler.prepare()
         val existing = mediaListDao.getEntryByMedia(mediaId, mediaType.name)
             ?: throw IllegalStateException("Entry not found for mediaId: $mediaId")
 
+        val newStatus = status?.name ?: existing.status
+        val isNowCompleted = newStatus == "COMPLETED"
+        val wasCompleted = existing.status == "COMPLETED"
+
+        val finalFinishDate = when {
+            finishDate != null -> finishDate
+            isNowCompleted && existing.finishDate == null -> todayIsoDate()
+            wasCompleted && !isNowCompleted -> existing.finishDate
+            else -> existing.finishDate
+        }
+
+        val isStartingNow = newStatus == "CURRENT" && existing.status != "CURRENT"
+        val finalStartDate = startDate
+            ?: existing.startDate
+            ?: if (isStartingNow) todayIsoDate() else null
+
         val updated = existing.copy(
-            status = status?.name ?: existing.status,
+            status = newStatus,
             progress = progress ?: existing.progress,
             progressVolumes = progressVolumes ?: existing.progressVolumes,
-            score = score ?: existing.score,
-            startDate = startDate ?: existing.startDate,
-            finishDate = finishDate ?: existing.finishDate,
-            notes = notes ?: existing.notes,
+            score = (score ?: existing.score)?.takeIf { it > 0f },
+            startDate = finalStartDate,
+            finishDate = finalFinishDate,
+            notes = (notes ?: existing.notes)?.takeIf { it.isNotBlank() },
             repeatCount = repeatCount ?: existing.repeatCount,
             priority = priority?.value ?: existing.priority,
             mediaStatus = mediaStatus ?: existing.mediaStatus,
@@ -104,17 +148,39 @@ class MediaListRepositoryImpl(
             needsSync = true
         )
 
+        val hasChanges = updated.copy(updatedAt = existing.updatedAt, needsSync = existing.needsSync) != existing
+        if (!hasChanges) {
+            return@resultOf existing.toDomain()
+        }
+
         mediaListDao.updateEntry(updated)
         val domainEntry = updated.toDomain()
 
-        saveToFirestoreUseCase(domainEntry)
+        syncScheduler.requestSync()
 
         domainEntry
     }
 
+    override suspend fun updateCachedMediaStatus(
+        mediaId: Int,
+        mediaType: MediaType,
+        mediaStatus: String
+    ): Result<MediaListEntry> = resultOf {
+        val existing = mediaListDao.getEntryByMedia(mediaId, mediaType.name)
+            ?: throw IllegalStateException("Entry not found for mediaId: $mediaId")
+
+        if (existing.mediaStatus == mediaStatus) {
+            return@resultOf existing.toDomain()
+        }
+
+        val updated = existing.copy(mediaStatus = mediaStatus)
+        mediaListDao.updateEntry(updated)
+        updated.toDomain()
+    }
+
     override suspend fun removeFromList(mediaId: Int, mediaType: MediaType): Result<Unit> = resultOf {
         mediaListDao.deleteByMedia(mediaId, mediaType.name)
-        deleteFromFirestoreUseCase(mediaId, mediaType)
+        syncScheduler.requestRemoteDelete(mediaId, mediaType)
     }
 
     override suspend fun getEntry(mediaId: Int, mediaType: MediaType): Result<MediaListEntry?> = resultOf {
@@ -179,111 +245,6 @@ class MediaListRepositoryImpl(
         }
     }
 
-    override suspend fun importFromMAL(xmlContent: String, mediaType: MediaType): Result<ImportResult> = resultOf {
-
-        val parsedEntries = try {
-            malXmlMapper.parseMALXml(xmlContent, mediaType)
-        } catch (e: Exception) {
-            e.printStackTrace()
-            throw e
-        }
-
-        val successful = mutableListOf<MediaListEntry>()
-        val conflicts = mutableListOf<ImportConflict>()
-        val errors = mutableListOf<ImportError>()
-
-        parsedEntries.forEachIndexed { index, entity ->
-            try {
-                val existingEntry = mediaListDao.getEntryByMedia(entity.mediaId, entity.mediaType)
-
-                if (existingEntry != null) {
-                    val localEntry = existingEntry.toDomain()
-                    val importedEntry = entity.toDomain()
-
-                    val conflictReason = determineConflictReason(localEntry, importedEntry)
-
-                    conflicts.add(
-                        ImportConflict(
-                            mediaId = entity.mediaId,
-                            mediaType = MediaType.valueOf(entity.mediaType),
-                            localEntry = localEntry,
-                            importedEntry = importedEntry,
-                            conflictReason = conflictReason
-                        )
-                    )
-                } else {
-                    val domainEntry = entity.toDomain()
-                    val mediaTypeEnum = MediaType.valueOf(entity.mediaType)
-                    val total = if (mediaTypeEnum == MediaType.ANIME) {
-                        domainEntry.mediaInfo?.totalEpisodes
-                    } else {
-                        domainEntry.mediaInfo?.totalChapters
-                    }
-
-                    val validationResult = MediaListValidator.validateStatusProgressConsistency(
-                        newStatus = MediaListStatus.valueOf(entity.status),
-                        newProgress = domainEntry.progress,
-                        total = total,
-                        mediaStatus = entity.mediaStatus
-                    )
-
-                    when (validationResult) {
-                        is MediaListValidator.ValidationResult.Valid -> {
-                            mediaListDao.insertEntry(entity)
-                            successful.add(domainEntry)
-                        }
-                        is MediaListValidator.ValidationResult.Invalid -> {
-                            errors.add(
-                                ImportError(
-                                    mediaId = entity.mediaId,
-                                    mediaType = mediaTypeEnum,
-                                    reason = ErrorReason.VALIDATION_FAILED,
-                                    message = "Validation failed: ${validationResult.error}",
-                                    xmlEntryIndex = index
-                                )
-                            )
-                        }
-                    }
-                }
-            } catch (e: Exception) {
-                errors.add(
-                    ImportError(
-                        mediaId = entity.mediaId,
-                        mediaType = MediaType.valueOf(entity.mediaType),
-                        reason = ErrorReason.UNKNOWN,
-                        message = e.message ?: "Unknown error occurred",
-                        xmlEntryIndex = index
-                    )
-                )
-            }
-        }
-
-        ImportResult(
-            successful = successful,
-            conflicts = conflicts,
-            errors = errors,
-            totalProcessed = parsedEntries.size
-        )
-    }
-
-    private fun determineConflictReason(
-        localEntry: MediaListEntry,
-        importedEntry: MediaListEntry
-    ): ConflictReason {
-        return when {
-            localEntry.updatedAt > importedEntry.updatedAt -> ConflictReason.NEWER_LOCAL_UPDATE
-            importedEntry.updatedAt > localEntry.updatedAt -> ConflictReason.NEWER_IMPORT_UPDATE
-            localEntry.status != importedEntry.status -> ConflictReason.DIFFERENT_STATUS
-            localEntry.progress != importedEntry.progress -> ConflictReason.DIFFERENT_PROGRESS
-            else -> ConflictReason.ALREADY_EXISTS
-        }
-    }
-
-    override suspend fun exportToMAL(mediaType: MediaType): Result<String> = resultOf {
-        val entries = mediaListDao.observeEntriesByType(mediaType.name).first()
-        malXmlMapper.generateMALXml(entries, mediaType)
-    }
-
     override suspend fun syncWithAniList(): Result<Unit> {
         // TODO: Future implementation
         return Result.failure(NotImplementedError("AniList sync not yet implemented"))
@@ -301,45 +262,61 @@ class MediaListRepositoryImpl(
         conflict: ImportConflict,
         resolution: ConflictResolution
     ): Result<MediaListEntry> = resultOf {
-        val entryToSave = when (resolution) {
-            is ConflictResolution.KeepLocal -> {
-                conflict.localEntry.copy(
-                    updatedAt = System.currentTimeMillis(),
-                    needsSync = true
-                )
-            }
-            is ConflictResolution.UseImported -> {
-                conflict.localEntry.copy(
-                    status = conflict.importedEntry.status,
-                    progress = conflict.importedEntry.progress,
-                    progressVolumes = conflict.importedEntry.progressVolumes,
-                    score = conflict.importedEntry.score,
-                    startDate = conflict.importedEntry.startDate,
-                    finishDate = conflict.importedEntry.finishDate,
-                    notes = conflict.importedEntry.notes,
-                    repeatCount = conflict.importedEntry.repeatCount,
-                    priority = conflict.importedEntry.priority,
-                    updatedAt = System.currentTimeMillis(),
-                    needsSync = true
-                )
-            }
-            is ConflictResolution.MergeFields -> {
-                conflict.localEntry.copy(
-                    status = if (resolution.useLocalStatus) conflict.localEntry.status else conflict.importedEntry.status,
-                    progress = if (resolution.useLocalProgress) conflict.localEntry.progress else conflict.importedEntry.progress,
-                    score = if (resolution.useLocalScore) conflict.localEntry.score else conflict.importedEntry.score,
-                    notes = if (resolution.useLocalNotes) conflict.localEntry.notes else conflict.importedEntry.notes,
-                    startDate = if (resolution.useLocalDates) conflict.localEntry.startDate else conflict.importedEntry.startDate,
-                    finishDate = if (resolution.useLocalDates) conflict.localEntry.finishDate else conflict.importedEntry.finishDate,
-                    updatedAt = System.currentTimeMillis(),
-                    needsSync = true
-                )
-            }
+        syncScheduler.prepare()
+        val local = conflict.localEntry
+        val imported = conflict.importedEntry
+        val existing = mediaListDao.getEntryByMedia(conflict.mediaId, conflict.mediaType.name)
+            ?: local.toEntity()
+        val now = System.currentTimeMillis()
+
+        val resolved = when (resolution) {
+            is ConflictResolution.KeepLocal -> existing
+            is ConflictResolution.UseImported -> existing.copy(
+                status = imported.status.name,
+                progress = imported.progress,
+                progressVolumes = imported.progressVolumes,
+                score = imported.score,
+                startDate = imported.startDate,
+                finishDate = imported.finishDate,
+                notes = imported.notes,
+                repeatCount = imported.repeatCount
+            ).withMediaInfo(imported)
+            is ConflictResolution.MergeFields -> existing.copy(
+                status = (if (resolution.useLocalStatus) local.status else imported.status).name,
+                progress = if (resolution.useLocalProgress) local.progress else imported.progress,
+                score = if (resolution.useLocalScore) local.score else imported.score,
+                notes = if (resolution.useLocalNotes) local.notes else imported.notes,
+                startDate = if (resolution.useLocalDates) local.startDate else imported.startDate,
+                finishDate = if (resolution.useLocalDates) local.finishDate else imported.finishDate
+            )
         }
 
-        val entity = entryToSave.toEntity()
+        val entity = resolved.copy(
+            idMal = existing.idMal ?: imported.idMal,
+            updatedAt = now,
+            needsSync = true
+        )
         mediaListDao.updateEntry(entity)
-        entryToSave
+
+        syncScheduler.requestSync()
+
+        entity.toDomain()
+    }
+
+    private fun MediaListEntryEntity.withMediaInfo(source: MediaListEntry): MediaListEntryEntity {
+        val info = source.mediaInfo ?: return this
+        return copy(
+            mediaTitle = info.title.takeIf { it.isNotBlank() } ?: mediaTitle,
+            mediaCoverImage = info.coverImage ?: mediaCoverImage,
+            mediaTotalEpisodes = info.totalEpisodes ?: mediaTotalEpisodes,
+            mediaTotalChapters = info.totalChapters ?: mediaTotalChapters,
+            mediaTotalVolumes = info.totalVolumes ?: mediaTotalVolumes,
+            mediaStatus = source.mediaStatus ?: info.mediaStatus ?: mediaStatus,
+            mediaFormat = info.format ?: mediaFormat,
+            mediaStartYear = info.startYear ?: mediaStartYear,
+            mediaGenres = info.genres?.let { Json.encodeToString(it) } ?: mediaGenres,
+            mediaStudios = info.studios?.let { Json.encodeToString(it) } ?: mediaStudios
+        )
     }
 
     override suspend fun resolveAllConflicts(
@@ -367,6 +344,7 @@ class MediaListRepositoryImpl(
     ): Result<MediaListEntry> = resultOf {
         require(position in 1..5) { "Favorite position must be between 1 and 5" }
 
+        syncScheduler.prepare()
         val now = System.currentTimeMillis()
         mediaListDao.updateFavoritePosition(
             mediaId = mediaId,
@@ -378,25 +356,27 @@ class MediaListRepositoryImpl(
         val domainEntry = mediaListDao.getEntryByMedia(mediaId, mediaType.name)?.toDomain()
             ?: throw IllegalStateException("Entry not found after update")
 
-        saveToFirestoreUseCase(domainEntry)
+        syncScheduler.requestSync()
 
         domainEntry
     }
 
     override suspend fun removeFavorite(mediaId: Int, mediaType: MediaType): Result<Unit> = resultOf {
+        syncScheduler.prepare()
         val now = System.currentTimeMillis()
         mediaListDao.removeFavorite(mediaId, mediaType.name, now)
 
-        val domainEntry = mediaListDao.getEntryByMedia(mediaId, mediaType.name)?.toDomain()
+        mediaListDao.getEntryByMedia(mediaId, mediaType.name)
             ?: throw IllegalStateException("Entry not found after update")
 
-        saveToFirestoreUseCase(domainEntry)
+        syncScheduler.requestSync()
     }
 
     override suspend fun reorderFavorites(
         mediaType: MediaType,
         reorderedEntries: List<Pair<Int, Int>>
     ): Result<Unit> = resultOf {
+        syncScheduler.prepare()
         val now = System.currentTimeMillis()
         reorderedEntries.forEach { (mediaId, newPosition) ->
             require(newPosition in 1..5) { "Favorite position must be between 1 and 5" }
@@ -407,10 +387,9 @@ class MediaListRepositoryImpl(
                 updatedAt = now
             )
 
-            val domainEntry = mediaListDao.getEntryByMedia(mediaId, mediaType.name)?.toDomain()
+            mediaListDao.getEntryByMedia(mediaId, mediaType.name)
                 ?: throw IllegalStateException("Entry not found after update")
-
-            saveToFirestoreUseCase(domainEntry)
         }
+        syncScheduler.requestSync()
     }
 }

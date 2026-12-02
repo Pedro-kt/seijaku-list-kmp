@@ -6,6 +6,9 @@ import com.yumedev.seijakulistkmp.features.tracking.domain.model.CachedMediaInfo
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListEntry
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListPriority
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListStatus
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.decodeFromString
 
 fun MediaListEntryEntity.toDomain(): MediaListEntry {
     return MediaListEntry(
@@ -33,11 +36,16 @@ fun MediaListEntryEntity.toDomain(): MediaListEntry {
                 totalEpisodes = mediaTotalEpisodes,
                 totalChapters = mediaTotalChapters,
                 totalVolumes = mediaTotalVolumes,
-                mediaStatus = mediaStatus
+                mediaStatus = mediaStatus,
+                format = mediaFormat,
+                startYear = mediaStartYear,
+                genres = mediaGenres?.let { parseGenresJson(it) },
+                studios = mediaStudios?.let { parseGenresJson(it) }
             )
         } else null,
         mediaStatus = mediaStatus,
-        favoritePosition = favoritePosition
+        favoritePosition = favoritePosition,
+        idMal = idMal
     )
 }
 
@@ -66,6 +74,27 @@ fun MediaListEntry.toEntity(): MediaListEntryEntity {
         mediaTotalChapters = mediaInfo?.totalChapters,
         mediaTotalVolumes = mediaInfo?.totalVolumes,
         mediaStatus = mediaStatus,
-        favoritePosition = favoritePosition
+        favoritePosition = favoritePosition,
+        mediaFormat = mediaInfo?.format,
+        mediaStartYear = mediaInfo?.startYear,
+        mediaGenres = mediaInfo?.genres?.let { genresToJson(it) },
+        mediaStudios = mediaInfo?.studios?.let { genresToJson(it) },
+        idMal = idMal
     )
+}
+
+private fun parseGenresJson(json: String): List<String> {
+    return try {
+        Json.decodeFromString<List<String>>(json)
+    } catch (e: Exception) {
+        emptyList()
+    }
+}
+
+private fun genresToJson(genres: List<String>): String {
+    return try {
+        Json.encodeToString(genres)
+    } catch (e: Exception) {
+        "[]"
+    }
 }

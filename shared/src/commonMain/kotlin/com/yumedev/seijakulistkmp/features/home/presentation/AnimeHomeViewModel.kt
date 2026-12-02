@@ -208,6 +208,7 @@ class AnimeHomeViewModel(
     fun saveToList(
         status: MediaListStatus,
         progress: Int,
+        progressVolumes: Int?,
         score: Float?,
         note: String,
         startDate: String?,
@@ -224,7 +225,9 @@ class AnimeHomeViewModel(
                 totalEpisodes = currentDetail.episodes,
                 totalChapters = null,
                 totalVolumes = null,
-                mediaStatus = currentDetail.status
+                mediaStatus = currentDetail.status,
+                format = currentDetail.format,
+                startYear = currentDetail.year
             )
 
             val result = if (existingEntry != null) {
@@ -233,7 +236,8 @@ class AnimeHomeViewModel(
                     mediaType = currentDetail.type.toCore(),
                     status = status,
                     progress = progress,
-                    score = score,
+                    progressVolumes = progressVolumes,
+                    score = score ?: 0f,
                     notes = note,
                     startDate = startDate,
                     repeatCount = rewatches,
@@ -245,24 +249,16 @@ class AnimeHomeViewModel(
                     mediaId = currentDetail.id,
                     mediaType = currentDetail.type.toCore(),
                     status = status,
-                    mediaInfo = mediaInfo
-                ).onSuccess { entry ->
-                    if (progress != 0 || score != null || note.isNotEmpty() || startDate != null || rewatches != 0 || priority != MediaListPriority.MEDIUM) {
-                        updateListEntryUseCase(
-                            mediaId = currentDetail.id,
-                            mediaType = currentDetail.type.toCore(),
-                            status = status,
-                            progress = progress,
-                            score = score,
-                            notes = note,
-                            startDate = startDate,
-                            repeatCount = rewatches,
-                            priority = priority
-                        )
-                    } else {
-                        Result.success(entry)
-                    }
-                }
+                    mediaInfo = mediaInfo,
+                    progress = progress,
+                    progressVolumes = progressVolumes,
+                    score = score,
+                    notes = note.takeIf { it.isNotBlank() },
+                    startDate = startDate,
+                    repeatCount = rewatches,
+                    priority = priority,
+                    idMal = currentDetail.idMal
+                )
             }
 
             result.onSuccess {
@@ -297,10 +293,17 @@ class AnimeHomeViewModel(
         viewModelScope.launch {
             isUpdating = true
 
+            val entry = _state.value.continueWatchingList.find { it.mediaId == mediaId }
+            val maxProgress = entry?.mediaInfo?.totalEpisodes
+
+            val shouldComplete = maxProgress != null && newProgress >= maxProgress
+            val newStatus = if (shouldComplete) MediaListStatus.COMPLETED else null
+
             updateListEntryUseCase(
                 mediaId = mediaId,
                 mediaType = MediaType.ANIME,
-                progress = newProgress
+                progress = newProgress,
+                status = newStatus
             )
 
             isUpdating = false

@@ -147,6 +147,7 @@ fun MediaDetail.toUiModel(
         chaptersList = chaptersUi,
         totalEpisodes = episodes,
         totalChapters = chapters,
+        totalVolumes = volumes,
         images = images,
         trailer = trailerUi,
         isFavorite = isFavorite,

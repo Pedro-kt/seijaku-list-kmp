@@ -36,6 +36,7 @@ data class MediaDetailUiModel(
     val chaptersList: List<ChapterUiModel>?,
     val totalEpisodes: Int?,
     val totalChapters: Int?,
+    val totalVolumes: Int?,
 
     val images: List<String>,
 

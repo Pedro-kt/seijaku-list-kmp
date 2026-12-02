@@ -9,6 +9,7 @@ query SearchAnime($search: String!, $page: Int, $perPage: Int, $status: MediaSta
         }
         media(type: ANIME, search: $search, status: $status, format: $format, averageScore_greater: $averageScore_greater, isAdult: $isAdult) {
             id
+            idMal
             title {
                 romaji
                 english

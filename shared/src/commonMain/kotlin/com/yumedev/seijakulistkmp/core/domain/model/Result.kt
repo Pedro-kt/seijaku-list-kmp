@@ -1,5 +1,7 @@
 package com.yumedev.seijakulistkmp.core.domain.model
 
+import kotlin.coroutines.cancellation.CancellationException
+
 sealed class Result<out T> {
     data class Success<T>(val data: T) : Result<T>()
     data class Failure(val exception: Throwable) : Result<Nothing>()
@@ -42,6 +44,8 @@ sealed class Result<out T> {
 
 inline fun <T> resultOf(block: () -> T): Result<T> = try {
     Result.Success(block())
+} catch (e: CancellationException) {
+    throw e
 } catch (e: Throwable) {
     Result.Failure(e)
 }

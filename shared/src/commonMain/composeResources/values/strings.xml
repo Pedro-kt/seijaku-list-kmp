@@ -108,6 +108,7 @@
     <string name="seasonal">Seasonal</string>
     <string name="upcoming_releases">Upcoming Releases</string>
     <string name="top_rated">Top Rated</string>
+    <string name="continue_watching">Continue watching</string>
 
     <!-- Media Status -->
     <string name="status_airing">Airing</string>
@@ -133,6 +134,10 @@
 
     <!-- Media Info -->
     <string name="episodes_suffix">ep</string>
+    <string name="episode_short_number">Ep. %1$d</string>
+    <string name="chapter_short_number">Ch. %1$d</string>
+    <string name="mark_episode_watched">Mark episode %1$d of %2$s as watched</string>
+    <string name="mark_chapter_read">Mark chapter %1$d of %2$s as read</string>
 
     <!-- Manga List -->
     <string name="trending_manga">Trending Manga</string>
@@ -141,6 +146,7 @@
     <string name="top_rated_manga">Top Rated Manga</string>
     <string name="recently_added">Recently Added</string>
     <string name="manhwa">Manhwa</string>
+    <string name="continue_reading">Continue reading</string>
 
     <!-- Profile -->
     <string name="profile_title">Profile</string>
@@ -148,10 +154,16 @@
     <string name="settings">Settings</string>
     <string name="login">Login</string>
     <string name="logout">Logout</string>
-    <string name="logout_confirmation_title">Logout</string>
-    <string name="logout_confirmation_message">Are you sure you want to logout?</string>
+    <string name="logout_confirmation_title">Log out?</string>
+    <string name="logout_confirmation_message">We will remove your anime and manga list, your profile and your favorite episodes from this device. Don't worry: everything stays saved in your account and comes back when you log in again.\n\nIf you want a copy on your phone, you can export your list from Settings → Data before leaving.</string>
     <string name="logout_confirm">Logout</string>
     <string name="logout_cancel">Cancel</string>
+    <string name="logout_in_progress">Logging out…</string>
+    <string name="logout_pending_title">Not everything is saved to your account yet</string>
+    <string name="logout_pending_message">Some recent changes to your list haven't been uploaded to the cloud yet, probably because there is no connection. If you log out now, those changes will be lost.\n\nConnect to the internet and tap "Retry". If you can't connect, export your list from Settings → Data to keep a copy before leaving.</string>
+    <string name="logout_retry">Retry</string>
+    <string name="logout_force">Log out anyway</string>
+    <string name="logout_error">We couldn't log you out. Please try again in a moment.</string>
     <string name="profile_no_name">No name</string>
     <string name="profile_local_user">Local user</string>
 
@@ -168,6 +180,7 @@
     <string name="settings_theme_variant_yozora">Yozora</string>
     <string name="settings_theme_variant_momiji">Momiji</string>
     <string name="settings_theme_variant_matcha">Matcha</string>
+    <string name="settings_theme_variant_aizome">Aizome</string>
     <string name="settings_language">Language</string>
     <string name="settings_language_system">System</string>
     <string name="settings_language_english">English</string>
@@ -208,6 +221,14 @@
     <string name="import_result_resolve_conflicts">Resolve Conflicts</string>
     <string name="import_result_ok">OK</string>
     <string name="import_result_close">Close</string>
+    <string name="import_progress_title">Importing your list</string>
+    <string name="import_progress_resolving">Finding your titles… %1$d of %2$d</string>
+    <string name="import_progress_saving">Saving your list…</string>
+    <string name="import_error_no_connection">You need an internet connection to import from MyAnimeList. Your list hasn't changed.</string>
+    <string name="import_error_anilist">We couldn't reach AniList. Nothing was imported; you can try again.</string>
+    <string name="import_result_not_found">Not found on AniList</string>
+    <string name="export_in_progress">Preparing your file…</string>
+    <string name="export_unmatched_mal">MyAnimeList won't recognize %1$d of your titles. They stay in the file so you can restore them in Seijaku.</string>
 
     <!-- Conflict Resolution Dialog -->
     <string name="conflict_resolution_title">Resolve Import Conflicts</string>
@@ -361,7 +382,10 @@
     <string name="list_status_rereading">Rereading</string>
     <string name="list_episodes_watched">Episodes watched</string>
     <string name="list_chapters_read">Chapters read</string>
+    <string name="list_volumes_read">Volumes read</string>
     <string name="list_decrease">Decrease</string>
+    <string name="list_action_start">Start</string>
+    <string name="list_action_complete">Mark as completed</string>
     <string name="list_increase">Increase</string>
     <string name="list_your_score">Your score</string>
     <string name="list_not_scored">Not scored</string>
@@ -427,7 +451,7 @@
     <!-- Profile Screen -->
     <string name="profile_under_development">Under Development</string>
     <string name="profile_coming_soon_title">Your profile is coming soon!</string>
-    <string name="profile_coming_soon_description">We\'re working hard to bring you an amazing profile experience. Soon you\'ll be able to view your stats, achievements, and much more.</string>
+    <string name="profile_coming_soon_description">We're working hard to bring you an amazing profile experience. Soon you'll be able to view your stats, achievements, and much more.</string>
     <string name="profile_stay_tuned">Stay tuned for updates!</string>
     <string name="profile_view_welcome">View Welcome Guide</string>
     <string name="profile_edit_button">Edit profile</string>
@@ -461,7 +485,7 @@
     <string name="profile_top_anime">Top 5 Anime</string>
     <string name="profile_top_manga">Top 5 Manga</string>
     <string name="profile_favorite_episodes_title">Favorite Episodes</string>
-    <string name="profile_favorite_episodes_empty">You don\'t have any favorite episodes yet.\nMark your favorite episodes from the anime detail view.</string>
+    <string name="profile_favorite_episodes_empty">You don't have any favorite episodes yet.\nMark your favorite episodes from the anime detail view.</string>
     <string name="profile_favorite_episode_edit_title">Edit Favorite Episode</string>
     <string name="profile_favorite_episode_delete">Delete</string>
     <string name="profile_favorite_episode_rating_label">Rating</string>
@@ -542,7 +566,7 @@
     <string name="auth_anilist">AniList</string>
     <string name="auth_forgot_password">Forgot password?</string>
     <string name="auth_already_have_account">Already have an account?</string>
-    <string name="auth_dont_have_account">Don\'t have an account?</string>
+    <string name="auth_dont_have_account">Don't have an account?</string>
     <string name="auth_register_link">Sign up</string>
     <string name="auth_login_link">Log in</string>
     <string name="auth_accept_terms">I accept the Terms and Privacy Policy</string>
@@ -550,10 +574,10 @@
     <string name="auth_show_password">Show password</string>
     <string name="auth_hide_password">Hide password</string>
     <string name="auth_forgot_password_title">Reset Password</string>
-    <string name="auth_forgot_password_description">Enter your email address and we\'ll send you instructions to reset your password</string>
+    <string name="auth_forgot_password_description">Enter your email address and we'll send you instructions to reset your password</string>
     <string name="auth_cancel">Cancel</string>
     <string name="auth_send">Send</string>
-    <string name="auth_sync_warning">Authentication successful, but some data couldn\'t sync. It will retry later.</string>
+    <string name="auth_sync_warning">Authentication successful, but some data couldn't sync. It will retry later.</string>
     <string name="auth_password_reset_sent">Password reset email sent</string>
 
     <!-- Airing Schedule -->
@@ -602,4 +626,119 @@
     <string name="month_october">October</string>
     <string name="month_november">November</string>
     <string name="month_december">December</string>
+
+    <string name="achievements_title">Achievements</string>
+    <string name="achievements_back">Back</string>
+    <string name="achievements_level">Level %1$d</string>
+    <string name="achievements_total_points">%1$d total points</string>
+    <string name="achievements_count">%1$d/%2$d</string>
+    <string name="achievements_label">achievements</string>
+    <string name="achievements_progress_to_next">Progress to Level %1$d</string>
+    <string name="achievements_points_remaining">%1$d pts remaining</string>
+    <string name="achievements_unlocked">Unlocked</string>
+    <string name="achievements_locked">Locked</string>
+    <string name="achievements_category_all">All</string>
+    <string name="achievements_category_explorador">Explorer</string>
+    <string name="achievements_category_maratonista">Marathoner</string>
+    <string name="achievements_category_completista">Completionist</string>
+    <string name="achievements_category_critico">Critic</string>
+    <string name="achievements_category_especiales">Special</string>
+    <string name="achievements_empty_category">No achievements in this category</string>
+    <string name="achievements_error_unknown">Unknown error</string>
+    <string name="achievements_coming_soon_title">Achievements are on the way</string>
+    <string name="achievements_coming_soon_description">Soon you be able to unlock achievements and track your progress</string>
+    <string name="achievements_coming_soon_dismiss">Got it</string>
+
+    <string name="category_explorer_name">Explorer</string>
+    <string name="category_marathon_name">Marathoner</string>
+    <string name="category_completion_name">Completionist</string>
+    <string name="category_critic_name">Critic</string>
+    <string name="category_special_name">Special</string>
+
+    <string name="achievement_explorer_first_name">First Steps</string>
+    <string name="achievement_explorer_first_description">Add your first anime or manga to your list</string>
+    <string name="achievement_explorer_casual_name">Casual Explorer</string>
+    <string name="achievement_explorer_casual_description">Add 10 entries to your list</string>
+    <string name="achievement_explorer_dedicated_name">Dedicated Explorer</string>
+    <string name="achievement_explorer_dedicated_description">Add 50 entries to your list</string>
+    <string name="achievement_explorer_expert_name">Expert Explorer</string>
+    <string name="achievement_explorer_expert_description">Add 100 entries to your list</string>
+    <string name="achievement_explorer_library_name">Personal Library</string>
+    <string name="achievement_explorer_library_description">Add 500 entries to your list</string>
+    <string name="achievement_explorer_genres_starter_name">Genre Explorer</string>
+    <string name="achievement_explorer_genres_starter_description">Watch anime from 5 different genres</string>
+    <string name="achievement_explorer_genres_name">Genre Master</string>
+    <string name="achievement_explorer_genres_description">Watch anime from 10 different genres</string>
+    <string name="achievement_explorer_studios_name">Studio Enthusiast</string>
+    <string name="achievement_explorer_studios_description">Watch anime from 5 different studios</string>
+    <string name="achievement_explorer_decades_name">Time Traveler</string>
+    <string name="achievement_explorer_decades_description">Watch anime from 5 different decades</string>
+    <string name="achievement_explorer_formats_name">Format Variety</string>
+    <string name="achievement_explorer_formats_description">Watch 3 different types of anime formats</string>
+
+    <string name="achievement_marathon_first_ep_name">First Episode</string>
+    <string name="achievement_marathon_first_ep_description">Watch your first episode</string>
+    <string name="achievement_marathon_starter_name">Marathon Starter</string>
+    <string name="achievement_marathon_starter_description">Watch 100 episodes</string>
+    <string name="achievement_marathon_enthusiast_name">Marathon Enthusiast</string>
+    <string name="achievement_marathon_enthusiast_description">Watch 500 episodes</string>
+    <string name="achievement_marathon_dedicated_name">Marathon Dedicated</string>
+    <string name="achievement_marathon_dedicated_description">Watch 1,000 episodes</string>
+    <string name="achievement_marathon_veteran_name">Marathon Veteran</string>
+    <string name="achievement_marathon_veteran_description">Watch 5,000 episodes</string>
+    <string name="achievement_marathon_legend_name">Marathon Legend</string>
+    <string name="achievement_marathon_legend_description">Watch 10,000 episodes</string>
+    <string name="achievement_marathon_manga_starter_name">Page Turner</string>
+    <string name="achievement_marathon_manga_starter_description">Read 100 chapters</string>
+    <string name="achievement_marathon_manga_volumes_name">Volume Collector</string>
+    <string name="achievement_marathon_manga_volumes_description">Read 50 volumes</string>
+    <string name="achievement_marathon_manga_dedicated_name">Avid Reader</string>
+    <string name="achievement_marathon_manga_dedicated_description">Read 1,000 chapters</string>
+    <string name="achievement_marathon_minutes_1k_name">Time Well Spent</string>
+    <string name="achievement_marathon_minutes_1k_description">Watch 1,000 minutes of anime</string>
+
+    <string name="achievement_completion_first_name">First Finish</string>
+    <string name="achievement_completion_first_description">Complete your first anime or manga</string>
+    <string name="achievement_completion_finisher_name">Finisher</string>
+    <string name="achievement_completion_finisher_description">Complete 10 anime or manga</string>
+    <string name="achievement_completion_disciplined_name">Disciplined</string>
+    <string name="achievement_completion_disciplined_description">Complete 50 anime or manga</string>
+    <string name="achievement_completion_unstoppable_name">Unstoppable</string>
+    <string name="achievement_completion_unstoppable_description">Complete 100 anime or manga</string>
+    <string name="achievement_completion_master_name">Completion Master</string>
+    <string name="achievement_completion_master_description">Complete 500 anime or manga</string>
+    <string name="achievement_completion_long_name">Long Journey</string>
+    <string name="achievement_completion_long_description">Complete an anime with 50+ episodes</string>
+    <string name="achievement_completion_very_long_name">Epic Journey</string>
+    <string name="achievement_completion_very_long_description">Complete an anime with 100+ episodes</string>
+    <string name="achievement_completion_studio_marathoner_name">Studio Marathoner</string>
+    <string name="achievement_completion_studio_marathoner_description">Complete 3 works from the same studio</string>
+    <string name="achievement_completion_manga_first_name">Manga First</string>
+    <string name="achievement_completion_manga_first_description">Complete your first manga</string>
+    <string name="achievement_completion_manga_10_name">Manga Shelf</string>
+    <string name="achievement_completion_manga_10_description">Complete 10 manga</string>
+
+    <string name="achievement_critic_first_name">First Opinion</string>
+    <string name="achievement_critic_first_description">Rate your first anime or manga</string>
+    <string name="achievement_critic_casual_name">Casual Critic</string>
+    <string name="achievement_critic_casual_description">Rate 10 anime or manga</string>
+    <string name="achievement_critic_experienced_name">Experienced Critic</string>
+    <string name="achievement_critic_experienced_description">Rate 50 anime or manga</string>
+    <string name="achievement_critic_professional_name">Professional Critic</string>
+    <string name="achievement_critic_professional_description">Rate 100 anime or manga</string>
+    <string name="achievement_critic_masterpiece_name">Masterpiece Found</string>
+    <string name="achievement_critic_masterpiece_description">Give your first perfect 10/10 score</string>
+    <string name="achievement_critic_demanding_name">Demanding Critic</string>
+    <string name="achievement_critic_demanding_description">Give 5 perfect 10/10 scores</string>
+    <string name="achievement_critic_average_name">Varied Critic</string>
+    <string name="achievement_critic_average_description">Use at least 5 different scores</string>
+    <string name="achievement_critic_favorites_name">Favorites Curator</string>
+    <string name="achievement_critic_favorites_description">Mark 5 episodes as favorites</string>
+    <string name="achievement_critic_favorites_dedicated_name">Ultimate Favorites</string>
+    <string name="achievement_critic_favorites_dedicated_description">Mark 25 episodes as favorites</string>
+    <string name="achievement_critic_variety_name">Status Master</string>
+    <string name="achievement_critic_variety_description">Use all 5 tracking statuses</string>
+
+    <string name="achievement_special_after_school_name">After School Tea Time</string>
+    <string name="achievement_special_after_school_description">Light music club memories never fade</string>
 </resources>

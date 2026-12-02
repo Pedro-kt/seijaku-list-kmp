@@ -136,7 +136,6 @@ data class DetailScreen(
                     mediaDetail = mediaDetailUi,
                     listEntry = state.listEntry,
                     temporaryProgress = state.temporaryProgress,
-                    originalProgress = state.originalProgress,
                     showDeleteDialog = state.showDeleteDialog,
                     snackbarHostState = snackbarHostState,
                     onBackClick = { navigator.pop() },
@@ -151,12 +150,12 @@ data class DetailScreen(
                         shareHelper.shareText(shareText, mediaDetailUi.title)
                     },
                     onAddToListClick = { viewModel.toggleFavorite() },
-                    onSaveToList = { status, progress, score, note, startDate, rewatches, priority ->
-                        viewModel.saveToList(status, progress, score, note, startDate, rewatches, priority)
+                    onSaveToList = { status, progress, progressVolumes, score, note, startDate, rewatches, priority ->
+                        viewModel.saveToList(status, progress, progressVolumes, score, note, startDate, rewatches, priority)
                     },
-                    onIncrementProgress = { viewModel.incrementProgress() },
+                    onProgressAction = { viewModel.performProgressAction() },
                     onDecrementProgress = { viewModel.decrementProgress() },
-                    onConfirmProgress = { viewModel.confirmProgress() },
+                    onStatusChange = { status -> viewModel.changeStatus(status) },
                     onDeleteClick = { viewModel.showDeleteDialog() },
                     onDismissDeleteDialog = { viewModel.dismissDeleteDialog() },
                     onConfirmDelete = { viewModel.deleteFromList() },
@@ -425,17 +424,16 @@ fun DetailScreenContent(
     mediaDetail: MediaDetailUiModel,
     listEntry: com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListEntry?,
     temporaryProgress: Int?,
-    originalProgress: Int?,
     showDeleteDialog: Boolean,
     snackbarHostState: SnackbarHostState,
     onBackClick: () -> Unit,
     onFavoriteClick: () -> Unit,
     onShareClick: () -> Unit,
     onAddToListClick: () -> Unit,
-    onSaveToList: (MediaListStatus, Int, Float?, String, String?, Int, MediaListPriority) -> Unit,
-    onIncrementProgress: () -> Unit,
+    onSaveToList: (MediaListStatus, Int, Int?, Float?, String, String?, Int, MediaListPriority) -> Unit,
+    onProgressAction: () -> Unit,
     onDecrementProgress: () -> Unit,
-    onConfirmProgress: () -> Unit,
+    onStatusChange: (MediaListStatus) -> Unit,
     onDeleteClick: () -> Unit,
     onDismissDeleteDialog: () -> Unit,
     onConfirmDelete: () -> Unit,
@@ -450,13 +448,6 @@ fun DetailScreenContent(
 ) {
     var showAddToListBottomSheet by remember { mutableStateOf(false) }
     val scrollState = rememberScrollState()
-
-    LaunchedEffect(temporaryProgress) {
-        if (temporaryProgress != null) {
-            kotlinx.coroutines.delay(4000)
-            onConfirmProgress()
-        }
-    }
 
     if (showDeleteDialog) {
         AlertDialog(
@@ -595,11 +586,10 @@ fun DetailScreenContent(
                     totalEpisodes = mediaDetail.totalEpisodes,
                     totalChapters = mediaDetail.totalChapters,
                     temporaryProgress = temporaryProgress,
-                    originalProgress = originalProgress,
-                    onIncrementProgress = onIncrementProgress,
+                    onProgressAction = onProgressAction,
                     onDecrementProgress = onDecrementProgress,
+                    onStatusSelected = onStatusChange,
                     onEditClick = { showAddToListBottomSheet = true },
-                    onDeleteClick = onDeleteClick,
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
                         .padding(horizontal = responsive.horizontalPadding)
@@ -619,7 +609,9 @@ fun DetailScreenContent(
                 mediaStatus = listEntry?.mediaStatus ?: mediaDetail.status,
                 totalEpisodes = mediaDetail.totalEpisodes,
                 totalChapters = mediaDetail.totalChapters,
-                currentProgress = listEntry?.progress ?: 0,
+                totalVolumes = mediaDetail.totalVolumes,
+                currentProgress = temporaryProgress ?: listEntry?.progress ?: 0,
+                currentProgressVolumes = listEntry?.progressVolumes,
                 currentScore = listEntry?.score,
                 currentStatus = listEntry?.status,
                 currentNote = listEntry?.notes ?: "",
@@ -627,9 +619,10 @@ fun DetailScreenContent(
                 currentRewatches = listEntry?.repeatCount ?: 0,
                 currentPriority = listEntry?.priority ?: MediaListPriority.MEDIUM,
                 onDismiss = { showAddToListBottomSheet = false },
-                onSave = { status, progress, score, note, startDate, rewatches, priority ->
-                    onSaveToList(status, progress, score, note, startDate, rewatches, priority)
-                }
+                onSave = { status, progress, progressVolumes, score, note, startDate, rewatches, priority ->
+                    onSaveToList(status, progress, progressVolumes, score, note, startDate, rewatches, priority)
+                },
+                onDelete = if (listEntry != null) onDeleteClick else null
             )
         }
     }

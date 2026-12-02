@@ -2,6 +2,7 @@ package com.yumedev.seijakulistkmp.features.tracking.domain.usecase
 
 import com.yumedev.seijakulistkmp.core.domain.model.Result
 import com.yumedev.seijakulistkmp.features.auth.domain.repository.AuthRepository
+import com.yumedev.seijakulistkmp.features.profile.domain.usecase.UpdateProfileStatisticsUseCase
 import com.yumedev.seijakulistkmp.features.tracking.data.local.dao.MediaListDao
 import com.yumedev.seijakulistkmp.features.tracking.data.mapper.toDomain
 import com.yumedev.seijakulistkmp.features.tracking.data.mapper.toEntity
@@ -14,16 +15,16 @@ class SyncMediaListWithFirestoreUseCase(
     private val authRepository: AuthRepository,
     private val mediaListDao: MediaListDao,
     private val firestoreDataSource: FirestoreMediaListDataSource,
+    private val updateProfileStatistics: UpdateProfileStatisticsUseCase
 ) {
     suspend operator fun invoke(): Result<SyncResult> {
         val currentUser = authRepository.getCurrentUserSync()
             ?: return Result.Failure(Exception("User not authenticated"))
 
         val uid = currentUser.uid
-        println("SyncMediaListWithFirestoreUseCase: Starting sync for user $uid")
-
-        val localEntries = mediaListDao.getAllEntries().map { it.toDomain() }
-        println("SyncMediaListWithFirestoreUseCase: Found ${localEntries.size} local entries")
+        val localEntities = mediaListDao.getAllEntries()
+        val localMalCheckedAt = localEntities.associate { it.id to it.idMalCheckedAt }
+        val localEntries = localEntities.map { it.toDomain() }
 
         val firestoreResult = firestoreDataSource.getAllEntries(uid)
         if (firestoreResult is Result.Failure) {
@@ -31,7 +32,13 @@ class SyncMediaListWithFirestoreUseCase(
         }
 
         val firestoreEntries = (firestoreResult as Result.Success).data
-            .map { it.dtoToDomain(0L) }
+            .mapNotNull { dto ->
+                try {
+                    dto.dtoToDomain(0L)
+                } catch (e: IllegalArgumentException) {
+                    null
+                }
+            }
 
         val localEntriesMap = localEntries.associateBy { it.mediaId to it.mediaType }
         val firestoreEntriesMap = firestoreEntries.associateBy { it.mediaId to it.mediaType }
@@ -58,8 +65,9 @@ class SyncMediaListWithFirestoreUseCase(
                     val entityToUpdate = cloudEntry.copy(
                         id = localEntry.id,
                         isSynced = true,
-                        needsSync = false
-                    ).toEntity()
+                        needsSync = false,
+                        idMal = cloudEntry.idMal ?: localEntry.idMal
+                    ).toEntity().copy(idMalCheckedAt = localMalCheckedAt[localEntry.id])
                     mediaListDao.updateEntry(entityToUpdate)
                     merged++
                 }
@@ -79,11 +87,9 @@ class SyncMediaListWithFirestoreUseCase(
                         val updatedEntity = localEntry.copy(
                             isSynced = true,
                             needsSync = false
-                        ).toEntity()
+                        ).toEntity().copy(idMalCheckedAt = localMalCheckedAt[localEntry.id])
                         mediaListDao.updateEntry(updatedEntity)
                         uploaded++
-                    } else {
-                        println("Error uploading entry ${localEntry.mediaId}: ${(saveResult as Result.Failure).exception.message}")
                     }
                 }
 
@@ -96,15 +102,15 @@ class SyncMediaListWithFirestoreUseCase(
                         val updatedEntity = localEntry.copy(
                             isSynced = true,
                             needsSync = false
-                        ).toEntity()
+                        ).toEntity().copy(idMalCheckedAt = localMalCheckedAt[localEntry.id])
                         mediaListDao.updateEntry(updatedEntity)
                         merged++
-                    } else {
-                        println("Error updating entry ${localEntry.mediaId}: ${(saveResult as Result.Failure).exception.message}")
                     }
                 }
             }
         }
+
+        updateProfileStatistics()
 
         return Result.Success(
             SyncResult(

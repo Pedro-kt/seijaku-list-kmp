@@ -6,5 +6,6 @@ enum class ThemeVariant {
     OCEAN,
     YOZORA,
     MOMIJI,
-    MATCHA
+    MATCHA,
+    AIZOME
 }

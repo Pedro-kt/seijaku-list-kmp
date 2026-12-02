@@ -4,6 +4,7 @@ import com.yumedev.seijakulistkmp.core.domain.model.Result
 import com.yumedev.seijakulistkmp.features.detail.data.remote.dto.FavoriteEpisodeDto
 import dev.gitlive.firebase.Firebase
 import dev.gitlive.firebase.firestore.firestore
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
@@ -31,6 +32,8 @@ class FirestoreFavoriteEpisodeDataSource {
 
             docRef.set(episodeToSave)
             Result.Success(Unit)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.Failure(Exception("Failed to save favorite episode to Firestore: ${e.message}"))
         }
@@ -41,6 +44,8 @@ class FirestoreFavoriteEpisodeDataSource {
             val docId = getDocumentId(mediaId, episodeNumber)
             getFavoriteEpisodesCollection(uid).document(docId).delete()
             Result.Success(Unit)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.Failure(Exception("Failed to delete favorite episode from Firestore: ${e.message}"))
         }
@@ -56,6 +61,8 @@ class FirestoreFavoriteEpisodeDataSource {
                 null
             }
             Result.Success(episode)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.Failure(Exception("Failed to get favorite episode from Firestore: ${e.message}"))
         }
@@ -73,6 +80,8 @@ class FirestoreFavoriteEpisodeDataSource {
                 }
             }
             Result.Success(episodes)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.Failure(Exception("Failed to get all favorite episodes from Firestore: ${e.message}"))
         }

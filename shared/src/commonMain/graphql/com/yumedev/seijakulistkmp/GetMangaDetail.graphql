@@ -1,6 +1,7 @@
 query GetMangaDetail($id: Int!) {
     Media(id: $id, type: MANGA) {
         id
+        idMal
         title {
             romaji
             english

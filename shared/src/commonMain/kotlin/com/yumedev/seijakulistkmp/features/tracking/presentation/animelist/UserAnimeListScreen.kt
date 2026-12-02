@@ -239,7 +239,9 @@ fun UserAnimeListScreenContent(
                 mediaStatus = null,
                 totalEpisodes = entry.mediaInfo?.totalEpisodes,
                 totalChapters = null,
+                totalVolumes = null,
                 currentProgress = entry.progress,
+                currentProgressVolumes = null,
                 currentScore = entry.score,
                 currentStatus = entry.status,
                 currentNote = entry.notes ?: "",
@@ -247,11 +249,12 @@ fun UserAnimeListScreenContent(
                 currentRewatches = entry.repeatCount,
                 currentPriority = entry.priority,
                 onDismiss = { onEvent(UserAnimeListEvent.HideEditBottomSheet) },
-                onSave = { status, progress, score, note, startDate, rewatches, priority ->
+                onSave = { status, progress, progressVolumes, score, note, startDate, rewatches, priority ->
                     onEvent(
                         UserAnimeListEvent.SaveEditedEntry(
                             status = status,
                             progress = progress,
+                            progressVolumes = progressVolumes,
                             score = score,
                             note = note,
                             startDate = startDate,
@@ -425,7 +428,7 @@ private fun AnimeListContent(
         MediaListCardType.Compact -> {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(top = responsive.largePadding, bottom = 100.dp),
+                contentPadding = PaddingValues(top = responsive.largePadding, bottom = 20.dp),
                 verticalArrangement = Arrangement.spacedBy(0.dp)
             ) {
                 items(entries, key = { it.id }) { entry ->
@@ -458,7 +461,7 @@ private fun AnimeListContent(
             LazyVerticalGrid(
                 columns = GridCells.Fixed(3),
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(start = responsive.horizontalPadding, end = responsive.horizontalPadding, top = responsive.largePadding, bottom = 100.dp),
+                contentPadding = PaddingValues(start = responsive.horizontalPadding, end = responsive.horizontalPadding, top = responsive.largePadding, bottom = 20.dp),
                 horizontalArrangement = Arrangement.spacedBy(responsive.mediumPadding),
                 verticalArrangement = Arrangement.spacedBy(responsive.mediumPadding)
             ) {

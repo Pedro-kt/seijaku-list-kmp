@@ -3,17 +3,23 @@ package com.yumedev.seijakulistkmp
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import cafe.adriel.voyager.navigator.Navigator
 import cafe.adriel.voyager.transitions.SlideTransition
 import coil3.ImageLoader
 import coil3.compose.setSingletonImageLoaderFactory
 import coil3.network.ktor3.KtorNetworkFetcherFactory
 import coil3.request.crossfade
+import com.yumedev.seijakulistkmp.features.auth.domain.usecase.CompletePendingLogoutCleanupUseCase
 import com.yumedev.seijakulistkmp.features.main.presentation.MainScreen
+import com.yumedev.seijakulistkmp.features.tracking.data.sync.MalIdBackfillScheduler
+import com.yumedev.seijakulistkmp.features.tracking.data.sync.MediaListSyncScheduler
 import com.yumedev.seijakulistkmp.features.settings.domain.model.ThemeMode
 import com.yumedev.seijakulistkmp.features.settings.domain.model.ThemeVariant
 import com.yumedev.seijakulistkmp.features.settings.domain.usecase.GetThemeModeUseCase
@@ -39,6 +45,21 @@ fun App() {
     KoinContext {
         val getThemeModeUseCase: GetThemeModeUseCase = koinInject()
         val getThemeVariantUseCase: GetThemeVariantUseCase = koinInject()
+        val mediaListSyncScheduler: MediaListSyncScheduler = koinInject()
+        val malIdBackfillScheduler: MalIdBackfillScheduler = koinInject()
+        val completePendingLogoutCleanup: CompletePendingLogoutCleanupUseCase = koinInject()
+
+        LaunchedEffect(Unit) {
+            completePendingLogoutCleanup()
+        }
+
+        LifecycleEventEffect(Lifecycle.Event.ON_START) {
+            mediaListSyncScheduler.flushInBackground()
+            malIdBackfillScheduler.runInBackground()
+        }
+        LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
+            mediaListSyncScheduler.flushInBackground()
+        }
 
         val themeMode by getThemeModeUseCase().collectAsState(initial = ThemeMode.SYSTEM)
         val themeVariant by getThemeVariantUseCase().collectAsState(initial = ThemeVariant.SUMI)

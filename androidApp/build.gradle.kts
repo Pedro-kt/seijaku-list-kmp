@@ -40,8 +40,8 @@ android {
         applicationId = "com.yumedev.seijakulistkmp"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = 13
-        versionName = "1.3.6"
+        versionCode = 15
+        versionName = "1.3.8"
     }
     packaging {
         resources {
@@ -49,12 +49,31 @@ android {
         }
     }
 
+    val keystorePropertiesFile = rootProject.file("keystore.properties")
+    val keystoreProperties = Properties().apply {
+        if (keystorePropertiesFile.exists()) {
+            FileInputStream(keystorePropertiesFile).use { load(it) }
+        }
+    }
+    fun signingValue(envName: String, propertyName: String): String? =
+        System.getenv(envName)?.takeIf { it.isNotBlank() }
+            ?: keystoreProperties.getProperty(propertyName)?.trim()?.takeIf { it.isNotBlank() }
+
+    val releaseStoreFile = signingValue("KEYSTORE_FILE", "storeFile")
+    val releaseStorePassword = signingValue("KEYSTORE_PASSWORD", "storePassword")
+    val releaseKeyAlias = signingValue("KEY_ALIAS", "keyAlias")
+    val releaseKeyPassword = signingValue("KEY_PASSWORD", "keyPassword")
+
     signingConfigs {
         create("release") {
-            // storeFile = file(System.getenv("KEYSTORE_FILE") ?: "release-keystore.jks")
-            // storePassword = System.getenv("KEYSTORE_PASSWORD")
-            // keyAlias = System.getenv("KEY_ALIAS")
-            // keyPassword = System.getenv("KEY_PASSWORD")
+            if (releaseStoreFile != null && releaseStorePassword != null &&
+                releaseKeyAlias != null && releaseKeyPassword != null
+            ) {
+                storeFile = rootProject.file(releaseStoreFile)
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
         }
     }
 

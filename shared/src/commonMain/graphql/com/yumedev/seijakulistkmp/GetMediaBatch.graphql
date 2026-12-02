@@ -1,0 +1,39 @@
+query GetMediaBatch($ids: [Int], $malIds: [Int], $type: MediaType, $page: Int) {
+    Page(page: $page, perPage: 50) {
+        pageInfo {
+            hasNextPage
+        }
+        media(id_in: $ids, idMal_in: $malIds, type: $type) {
+            id
+            idMal
+            title {
+                romaji
+                english
+                native
+            }
+            coverImage {
+                extraLarge
+                large
+                medium
+            }
+            episodes
+            chapters
+            volumes
+            status
+            format
+            seasonYear
+            startDate {
+                year
+            }
+            genres
+            studios {
+                edges {
+                    node {
+                        name
+                    }
+                    isMain
+                }
+            }
+        }
+    }
+}

@@ -27,6 +27,7 @@ import dev.seyfarth.tablericons.outlined.PlayerPlay
 import dev.seyfarth.tablericons.outlined.Plus
 import dev.seyfarth.tablericons.outlined.Repeat
 import dev.seyfarth.tablericons.outlined.Star
+import dev.seyfarth.tablericons.outlined.Trash
 import dev.seyfarth.tablericons.outlined.X
 import org.jetbrains.compose.resources.stringResource
 import seijakulistkmp.shared.generated.resources.*
@@ -117,7 +118,9 @@ fun AddToListBottomSheet(
     mediaStatus: String?,
     totalEpisodes: Int?,
     totalChapters: Int?,
+    totalVolumes: Int? = null,
     currentProgress: Int = 0,
+    currentProgressVolumes: Int? = null,
     currentScore: Float? = null,
     currentStatus: MediaListStatus? = null,
     currentNote: String = "",
@@ -128,17 +131,23 @@ fun AddToListBottomSheet(
     onSave: (
         status: MediaListStatus,
         progress: Int,
+        progressVolumes: Int?,
         score: Float?,
         note: String,
         startDate: String?,
         rewatches: Int,
         priority: MediaListPriority
     ) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onDelete: (() -> Unit)? = null
 ) {
     val isAnime = mediaType == MediaType.ANIME
     val totalProgress = if (isAnime) totalEpisodes else totalChapters
     val maxProgress = MediaListValidator.getMaxAllowedProgress(totalProgress, mediaStatus)
+
+    val sheetState = rememberModalBottomSheetState(
+        skipPartiallyExpanded = true
+    )
 
     var selectedStatus by remember(currentStatus, mediaType, mediaStatus) {
         mutableStateOf(currentStatus ?: getDefaultStatus(mediaType, mediaStatus))
@@ -152,6 +161,16 @@ fun AddToListBottomSheet(
             else -> currentProgress
         }
         mutableStateOf(initialProgress)
+    }
+
+    var progressVolumes by remember(currentProgressVolumes, selectedStatus, totalVolumes) {
+        val initialVolumes = when {
+            currentProgressVolumes != null && currentProgressVolumes > 0 -> currentProgressVolumes
+            selectedStatus == MediaListStatus.COMPLETED && totalVolumes != null -> totalVolumes
+            selectedStatus == MediaListStatus.PLANNING -> 0
+            else -> currentProgressVolumes ?: 0
+        }
+        mutableStateOf(initialVolumes)
     }
 
     var score by remember(currentScore) { mutableStateOf(currentScore) }
@@ -189,6 +208,7 @@ fun AddToListBottomSheet(
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
+        sheetState = sheetState,
         modifier = modifier,
         containerColor = MaterialTheme.colorScheme.surface,
         contentColor = MaterialTheme.colorScheme.onSurface,
@@ -395,6 +415,101 @@ fun AddToListBottomSheet(
                 }
             }
 
+            if (!isAnime && shouldShowProgress(selectedStatus)) {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(responsive.mediumSpacing)
+                ) {
+                    Text(
+                        text = stringResource(Res.string.list_volumes_read),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        FilledIconButton(
+                            onClick = { if (progressVolumes > 0) progressVolumes-- },
+                            enabled = selectedStatus != MediaListStatus.COMPLETED && progressVolumes > 0,
+                            modifier = Modifier.size(responsive.minTouchTarget),
+                            shape = CircleShape,
+                            colors = IconButtonDefaults.filledIconButtonColors(
+                                containerColor = MaterialTheme.colorScheme.surfaceVariant
+                            )
+                        ) {
+                            Icon(
+                                imageVector = TablerIcons.Outlined.Minus,
+                                contentDescription = stringResource(Res.string.list_decrease),
+                                modifier = Modifier.size(responsive.smallIconSize)
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.width(responsive.largePadding))
+
+                        Text(
+                            text = buildString {
+                                append(progressVolumes)
+                                append(" / ")
+                                append(totalVolumes?.toString() ?: "-")
+                                append(" vol")
+                            },
+                            style = MaterialTheme.typography.headlineMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+
+                        Spacer(modifier = Modifier.width(responsive.largePadding))
+
+                        FilledIconButton(
+                            onClick = {
+                                progressVolumes++
+                            },
+                            enabled = selectedStatus != MediaListStatus.COMPLETED && (totalVolumes == null || progressVolumes < totalVolumes),
+                            modifier = Modifier.size(responsive.minTouchTarget),
+                            shape = CircleShape,
+                            colors = IconButtonDefaults.filledIconButtonColors(
+                                containerColor = MaterialTheme.colorScheme.surfaceVariant
+                            )
+                        ) {
+                            Icon(
+                                imageVector = TablerIcons.Outlined.Plus,
+                                contentDescription = stringResource(Res.string.list_increase),
+                                modifier = Modifier.size(responsive.smallIconSize)
+                            )
+                        }
+                    }
+
+                    if (totalVolumes != null && totalVolumes > 0) {
+                        Column(
+                            verticalArrangement = Arrangement.spacedBy(responsive.smallSpacing)
+                        ) {
+                            LinearProgressIndicator(
+                                progress = { (progressVolumes.toFloat() / totalVolumes.toFloat()).coerceIn(0f, 1f) },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(responsive.smallSpacing)
+                                    .clip(RoundedCornerShape(responsive.smallPadding)),
+                                color = MaterialTheme.colorScheme.primary,
+                                trackColor = MaterialTheme.colorScheme.surfaceVariant
+                            )
+
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.End
+                            ) {
+                                val percentage = ((progressVolumes.toFloat() / totalVolumes.toFloat()) * 100).toInt()
+                                Text(
+                                    text = "$percentage%",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
             if (shouldShowScore(selectedStatus)) {
                 Column(
                     verticalArrangement = Arrangement.spacedBy(responsive.mediumSpacing)
@@ -513,6 +628,30 @@ fun AddToListBottomSheet(
                 }
             }
 
+            if (onDelete != null) {
+                TextButton(
+                    onClick = {
+                        onDelete()
+                        onDismiss()
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.textButtonColors(
+                        contentColor = MaterialTheme.colorScheme.error
+                    )
+                ) {
+                    Icon(
+                        imageVector = TablerIcons.Outlined.Trash,
+                        contentDescription = null,
+                        modifier = Modifier.size(responsive.smallIconSize)
+                    )
+                    Spacer(modifier = Modifier.width(responsive.smallSpacing))
+                    Text(
+                        text = stringResource(Res.string.detail_delete_tooltip),
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                }
+            }
+
             Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(responsive.mediumSpacing)
@@ -533,6 +672,7 @@ fun AddToListBottomSheet(
                             onSave(
                                 selectedStatus,
                                 progress,
+                                if (!isAnime && progressVolumes > 0) progressVolumes else null,
                                 score,
                                 currentNote,
                                 currentStartDate,

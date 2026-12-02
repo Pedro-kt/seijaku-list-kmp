@@ -9,6 +9,7 @@ query SearchAnimeByGenre($genres: [String], $page: Int, $perPage: Int, $sort: [M
         }
         media(type: ANIME, genre_in: $genres, sort: $sort, isAdult: $isAdult) {
             id
+            idMal
             title {
                 romaji
                 english
