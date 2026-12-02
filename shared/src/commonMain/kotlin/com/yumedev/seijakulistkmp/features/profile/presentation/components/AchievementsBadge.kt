@@ -17,6 +17,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.seyfarth.tablericons.TablerIcons
 import dev.seyfarth.tablericons.outlined.Trophy
+import org.jetbrains.compose.resources.stringResource
+import seijakulistkmp.shared.generated.resources.Res
+import seijakulistkmp.shared.generated.resources.achievements_title
 
 @Composable
 fun AchievementsBadge(
@@ -41,13 +44,13 @@ fun AchievementsBadge(
         ) {
             Icon(
                 imageVector = TablerIcons.Outlined.Trophy,
-                contentDescription = "Logros",
+                contentDescription = null,
                 modifier = Modifier.size(16.dp),
                 tint = MaterialTheme.colorScheme.primary
             )
 
             Text(
-                text = "Logros",
+                text = stringResource(Res.string.achievements_title),
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onPrimaryContainer

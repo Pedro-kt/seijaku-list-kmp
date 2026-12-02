@@ -97,6 +97,10 @@ import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.annotation.KoinExperimentalAPI
 import seijakulistkmp.shared.generated.resources.Res
+import seijakulistkmp.shared.generated.resources.achievements_coming_soon_description
+import seijakulistkmp.shared.generated.resources.achievements_coming_soon_dismiss
+import seijakulistkmp.shared.generated.resources.achievements_coming_soon_title
+import seijakulistkmp.shared.generated.resources.achievements_title
 import seijakulistkmp.shared.generated.resources.list_status_completed
 import seijakulistkmp.shared.generated.resources.list_status_dropped
 import seijakulistkmp.shared.generated.resources.list_status_paused
@@ -233,7 +237,7 @@ class ProfileScreen : Screen {
                 ) {
                     Icon(
                         imageVector = TablerIcons.Outlined.Trophy,
-                        contentDescription = "Logros",
+                        contentDescription = stringResource(Res.string.achievements_title),
                         modifier = Modifier.size(48.dp),
                         tint = MaterialTheme.colorScheme.primary
                     )
@@ -241,7 +245,7 @@ class ProfileScreen : Screen {
                     Spacer(modifier = Modifier.height(16.dp))
 
                     Text(
-                        text = "Logros en camino",
+                        text = stringResource(Res.string.achievements_coming_soon_title),
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface
@@ -250,7 +254,7 @@ class ProfileScreen : Screen {
                     Spacer(modifier = Modifier.height(8.dp))
 
                     Text(
-                        text = "Pronto podrás desbloquear y seguir tu progreso en logros",
+                        text = stringResource(Res.string.achievements_coming_soon_description),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
                         textAlign = TextAlign.Center
@@ -262,7 +266,7 @@ class ProfileScreen : Screen {
                         onClick = { showAchievementsComingSoon = false },
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("Entendido")
+                        Text(stringResource(Res.string.achievements_coming_soon_dismiss))
                     }
 
                     Spacer(modifier = Modifier.height(16.dp))

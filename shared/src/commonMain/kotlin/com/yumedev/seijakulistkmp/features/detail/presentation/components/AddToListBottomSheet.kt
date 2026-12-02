@@ -27,6 +27,7 @@ import dev.seyfarth.tablericons.outlined.PlayerPlay
 import dev.seyfarth.tablericons.outlined.Plus
 import dev.seyfarth.tablericons.outlined.Repeat
 import dev.seyfarth.tablericons.outlined.Star
+import dev.seyfarth.tablericons.outlined.Trash
 import dev.seyfarth.tablericons.outlined.X
 import org.jetbrains.compose.resources.stringResource
 import seijakulistkmp.shared.generated.resources.*
@@ -137,7 +138,8 @@ fun AddToListBottomSheet(
         rewatches: Int,
         priority: MediaListPriority
     ) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onDelete: (() -> Unit)? = null
 ) {
     val isAnime = mediaType == MediaType.ANIME
     val totalProgress = if (isAnime) totalEpisodes else totalChapters
@@ -623,6 +625,30 @@ fun AddToListBottomSheet(
                             )
                         }
                     }
+                }
+            }
+
+            if (onDelete != null) {
+                TextButton(
+                    onClick = {
+                        onDelete()
+                        onDismiss()
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.textButtonColors(
+                        contentColor = MaterialTheme.colorScheme.error
+                    )
+                ) {
+                    Icon(
+                        imageVector = TablerIcons.Outlined.Trash,
+                        contentDescription = null,
+                        modifier = Modifier.size(responsive.smallIconSize)
+                    )
+                    Spacer(modifier = Modifier.width(responsive.smallSpacing))
+                    Text(
+                        text = stringResource(Res.string.detail_delete_tooltip),
+                        style = MaterialTheme.typography.titleMedium
+                    )
                 }
             }
 

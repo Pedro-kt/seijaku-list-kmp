@@ -91,6 +91,12 @@ class MediaListRepositoryImpl(
         domainEntry
     }
 
+    private fun todayIsoDate(): String {
+        val now = kotlinx.datetime.Clock.System.now()
+        val localDate = now.toLocalDateTime(kotlinx.datetime.TimeZone.currentSystemDefault()).date
+        return "${localDate.year}-${localDate.monthNumber.toString().padStart(2, '0')}-${localDate.dayOfMonth.toString().padStart(2, '0')}"
+    }
+
     override suspend fun updateEntry(
         mediaId: Int,
         mediaType: MediaType,
@@ -114,21 +120,22 @@ class MediaListRepositoryImpl(
 
         val finalFinishDate = when {
             finishDate != null -> finishDate
-            isNowCompleted && existing.finishDate == null -> {
-                val now = kotlinx.datetime.Clock.System.now()
-                val localDate = now.toLocalDateTime(kotlinx.datetime.TimeZone.currentSystemDefault()).date
-                "${localDate.year}-${localDate.monthNumber.toString().padStart(2, '0')}-${localDate.dayOfMonth.toString().padStart(2, '0')}"
-            }
+            isNowCompleted && existing.finishDate == null -> todayIsoDate()
             wasCompleted && !isNowCompleted -> existing.finishDate
             else -> existing.finishDate
         }
+
+        val isStartingNow = newStatus == "CURRENT" && existing.status != "CURRENT"
+        val finalStartDate = startDate
+            ?: existing.startDate
+            ?: if (isStartingNow) todayIsoDate() else null
 
         val updated = existing.copy(
             status = newStatus,
             progress = progress ?: existing.progress,
             progressVolumes = progressVolumes ?: existing.progressVolumes,
             score = score ?: existing.score,
-            startDate = startDate ?: existing.startDate,
+            startDate = finalStartDate,
             finishDate = finalFinishDate,
             notes = notes ?: existing.notes,
             repeatCount = repeatCount ?: existing.repeatCount,

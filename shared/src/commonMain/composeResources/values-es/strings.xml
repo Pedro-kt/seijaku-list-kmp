@@ -367,6 +367,8 @@
     <string name="list_chapters_read">Capítulos vistos</string>
     <string name="list_volumes_read">Volúmenes leídos</string>
     <string name="list_decrease">Disminuir</string>
+    <string name="list_action_start">Empezar</string>
+    <string name="list_action_complete">Marcar como completado</string>
     <string name="list_increase">Aumentar</string>
     <string name="list_your_score">Tu score</string>
     <string name="list_not_scored">Sin puntuar</string>
@@ -619,6 +621,9 @@
     <string name="achievements_category_especiales">Especiales</string>
     <string name="achievements_empty_category">No hay logros en esta categoría</string>
     <string name="achievements_error_unknown">Error desconocido</string>
+    <string name="achievements_coming_soon_title">Logros en camino</string>
+    <string name="achievements_coming_soon_description">Pronto podrás desbloquear y seguir tu progreso en logros</string>
+    <string name="achievements_coming_soon_dismiss">Entendido</string>
 
     <string name="category_explorer_name">Explorador</string>
     <string name="category_marathon_name">Maratonista</string>

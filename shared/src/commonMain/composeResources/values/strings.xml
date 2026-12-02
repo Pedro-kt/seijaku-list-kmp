@@ -370,6 +370,8 @@
     <string name="list_chapters_read">Chapters read</string>
     <string name="list_volumes_read">Volumes read</string>
     <string name="list_decrease">Decrease</string>
+    <string name="list_action_start">Start</string>
+    <string name="list_action_complete">Mark as completed</string>
     <string name="list_increase">Increase</string>
     <string name="list_your_score">Your score</string>
     <string name="list_not_scored">Not scored</string>
@@ -629,6 +631,9 @@
     <string name="achievements_category_especiales">Special</string>
     <string name="achievements_empty_category">No achievements in this category</string>
     <string name="achievements_error_unknown">Unknown error</string>
+    <string name="achievements_coming_soon_title">Achievements are on the way</string>
+    <string name="achievements_coming_soon_description">Soon you be able to unlock achievements and track your progress</string>
+    <string name="achievements_coming_soon_dismiss">Got it</string>
 
     <string name="category_explorer_name">Explorer</string>
     <string name="category_marathon_name">Marathoner</string>

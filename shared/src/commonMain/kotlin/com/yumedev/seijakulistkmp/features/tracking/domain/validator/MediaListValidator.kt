@@ -2,6 +2,7 @@ package com.yumedev.seijakulistkmp.features.tracking.domain.validator
 
 import com.yumedev.seijakulistkmp.core.domain.model.MediaType
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListStatus
+import com.yumedev.seijakulistkmp.features.tracking.domain.model.ProgressAction
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.ValidationError
 
 object MediaListValidator {
@@ -135,6 +136,50 @@ object MediaListValidator {
         }
 
         return true
+    }
+
+    fun canDecrementProgress(
+        currentStatus: MediaListStatus,
+        currentProgress: Int
+    ): Boolean {
+        if (currentStatus != MediaListStatus.CURRENT &&
+            currentStatus != MediaListStatus.REPEATING) {
+            return false
+        }
+        return currentProgress > 0
+    }
+
+    fun getStartProgress(total: Int?, mediaStatus: String?): Int {
+        val maxAllowed = getMaxAllowedProgress(total, mediaStatus) ?: return 1
+        return 1.coerceAtMost(maxAllowed)
+    }
+
+    fun getProgressAction(
+        currentStatus: MediaListStatus,
+        currentProgress: Int,
+        total: Int?,
+        mediaStatus: String?
+    ): ProgressAction {
+        if (currentStatus == MediaListStatus.PLANNING) {
+            return if (isStatusAllowed(MediaListStatus.CURRENT, mediaStatus)) {
+                ProgressAction.START
+            } else {
+                ProgressAction.NONE
+            }
+        }
+        if (currentStatus != MediaListStatus.CURRENT &&
+            currentStatus != MediaListStatus.REPEATING) {
+            return ProgressAction.NONE
+        }
+        val isFinished = mediaStatus?.uppercase() == "FINISHED"
+        if (isFinished && total != null && total > 0 && currentProgress >= total - 1) {
+            return ProgressAction.COMPLETE
+        }
+        return if (canIncrementProgress(currentStatus, currentProgress, total, mediaStatus)) {
+            ProgressAction.INCREMENT
+        } else {
+            ProgressAction.NONE
+        }
     }
 
     fun isScoreValid(score: Float?): Boolean {
