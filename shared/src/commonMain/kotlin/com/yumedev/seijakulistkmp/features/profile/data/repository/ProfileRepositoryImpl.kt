@@ -137,33 +137,6 @@ class ProfileRepositoryImpl(
             volumesRead = volumesRead,
             updatedAt = now,
         )
-
-        val userId = Firebase.auth.currentUser?.uid
-        if (userId != null) {
-            val statisticsUpdates = mapOf(
-                "statistics" to mapOf(
-                    "anime" to mapOf(
-                        "count" to animeCount,
-                        "episodesWatched" to episodesWatched,
-                        "minutesWatched" to minutesWatched,
-                        "meanScore" to animeMeanScore,
-                        "chaptersRead" to 0,
-                        "volumesRead" to 0
-                    ),
-                    "manga" to mapOf(
-                        "count" to mangaCount,
-                        "chaptersRead" to chaptersRead,
-                        "volumesRead" to volumesRead,
-                        "meanScore" to mangaMeanScore,
-                        "episodesWatched" to 0,
-                        "minutesWatched" to 0
-                    )
-                ),
-                "updatedAt" to now
-            )
-
-            firestoreProfileDataSource.updateProfile(userId, statisticsUpdates)
-        }
     }
 
     override suspend fun hasLocalProfile(): Boolean {

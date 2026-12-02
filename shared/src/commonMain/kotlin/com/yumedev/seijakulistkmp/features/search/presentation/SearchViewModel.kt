@@ -769,22 +769,15 @@ class SearchViewModel(
                     mediaId = selectedItem.id,
                     mediaType = mediaType,
                     status = status,
-                    mediaInfo = mediaInfo
-                ).also {
-                    if (it is Result.Success) {
-                        updateListEntryUseCase(
-                            mediaId = selectedItem.id,
-                            mediaType = mediaType,
-                            progress = progress,
-                            progressVolumes = progressVolumes,
-                            score = score,
-                            notes = note.takeIf { it.isNotBlank() },
-                            startDate = startDate,
-                            repeatCount = rewatches,
-                            priority = priority
-                        )
-                    }
-                }
+                    mediaInfo = mediaInfo,
+                    progress = progress,
+                    progressVolumes = progressVolumes,
+                    score = score,
+                    notes = note.takeIf { it.isNotBlank() },
+                    startDate = startDate,
+                    repeatCount = rewatches,
+                    priority = priority
+                )
             }
 
             when (result) {

@@ -249,25 +249,15 @@ class AnimeHomeViewModel(
                     mediaId = currentDetail.id,
                     mediaType = currentDetail.type.toCore(),
                     status = status,
-                    mediaInfo = mediaInfo
-                ).onSuccess { entry ->
-                    if (progress != 0 || score != null || note.isNotEmpty() || startDate != null || rewatches != 0 || priority != MediaListPriority.MEDIUM) {
-                        updateListEntryUseCase(
-                            mediaId = currentDetail.id,
-                            mediaType = currentDetail.type.toCore(),
-                            status = status,
-                            progress = progress,
-                            progressVolumes = progressVolumes,
-                            score = score,
-                            notes = note,
-                            startDate = startDate,
-                            repeatCount = rewatches,
-                            priority = priority
-                        )
-                    } else {
-                        Result.success(entry)
-                    }
-                }
+                    mediaInfo = mediaInfo,
+                    progress = progress,
+                    progressVolumes = progressVolumes,
+                    score = score,
+                    notes = note.takeIf { it.isNotBlank() },
+                    startDate = startDate,
+                    repeatCount = rewatches,
+                    priority = priority
+                )
             }
 
             result.onSuccess {

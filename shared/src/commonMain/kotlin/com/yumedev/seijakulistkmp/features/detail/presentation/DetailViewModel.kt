@@ -114,11 +114,13 @@ class DetailViewModel(
                     val entryResult = getListEntryUseCase(id, type.toCore())
                     entryResult.onSuccess { existingEntry ->
                         if (existingEntry != null && existingEntry.mediaStatus != mediaDetail.status) {
-                            updateListEntryUseCase(
-                                mediaId = id,
-                                mediaType = type.toCore(),
-                                mediaStatus = mediaDetail.status
-                            )
+                            entryWriteMutex.withLock {
+                                updateListEntryUseCase(
+                                    mediaId = id,
+                                    mediaType = type.toCore(),
+                                    mediaStatus = mediaDetail.status
+                                )
+                            }
                         }
                     }
                 }
@@ -216,7 +218,6 @@ class DetailViewModel(
         rewatches: Int,
         priority: MediaListPriority
     ) {
-        discardPendingProgress()
         viewModelScope.launch {
             val currentDetail = _state.value.mediaDetail ?: return@launch
             val mediaType = currentDetail.type.toCore()
@@ -268,39 +269,36 @@ class DetailViewModel(
                 studios = currentDetail.studios
             )
 
-            val result = if (currentDetail.isInList) {
-                updateListEntryUseCase(
-                    mediaId = currentDetail.id,
-                    mediaType = mediaType,
-                    status = status,
-                    progress = progress,
-                    progressVolumes = progressVolumes,
-                    score = score,
-                    notes = note.takeIf { it.isNotBlank() },
-                    startDate = startDate,
-                    repeatCount = rewatches,
-                    priority = priority
-                )
-            } else {
-                addToListUseCase(
-                    mediaId = currentDetail.id,
-                    mediaType = mediaType,
-                    status = status,
-                    mediaInfo = mediaInfo
-                ).also {
-                    if (it is Result.Success) {
-                        updateListEntryUseCase(
-                            mediaId = currentDetail.id,
-                            mediaType = mediaType,
-                            progress = progress,
-                            progressVolumes = progressVolumes,
-                            score = score,
-                            notes = note.takeIf { it.isNotBlank() },
-                            startDate = startDate,
-                            repeatCount = rewatches,
-                            priority = priority
-                        )
-                    }
+            discardPendingProgress()
+
+            val result = entryWriteMutex.withLock {
+                if (currentDetail.isInList) {
+                    updateListEntryUseCase(
+                        mediaId = currentDetail.id,
+                        mediaType = mediaType,
+                        status = status,
+                        progress = progress,
+                        progressVolumes = progressVolumes,
+                        score = score,
+                        notes = note.takeIf { it.isNotBlank() },
+                        startDate = startDate,
+                        repeatCount = rewatches,
+                        priority = priority
+                    )
+                } else {
+                    addToListUseCase(
+                        mediaId = currentDetail.id,
+                        mediaType = mediaType,
+                        status = status,
+                        mediaInfo = mediaInfo,
+                        progress = progress,
+                        progressVolumes = progressVolumes,
+                        score = score,
+                        notes = note.takeIf { it.isNotBlank() },
+                        startDate = startDate,
+                        repeatCount = rewatches,
+                        priority = priority
+                    )
                 }
             }
 
@@ -357,7 +355,8 @@ class DetailViewModel(
             )
             ProgressAction.COMPLETE -> updateEntryNow(
                 status = MediaListStatus.COMPLETED,
-                progress = total ?: currentProgress
+                progress = total ?: currentProgress,
+                progressVolumes = completedVolumes(MediaListStatus.COMPLETED)
             )
             ProgressAction.INCREMENT -> setTemporaryProgress(currentProgress + 1)
             ProgressAction.NONE -> Unit
@@ -412,7 +411,8 @@ class DetailViewModel(
         updateEntryNow(
             status = newStatus,
             progress = newProgress,
-            repeatCount = if (shouldIncrementRewatches) currentEntry.repeatCount + 1 else null
+            repeatCount = if (shouldIncrementRewatches) currentEntry.repeatCount + 1 else null,
+            progressVolumes = completedVolumes(newStatus)
         )
     }
 
@@ -432,6 +432,8 @@ class DetailViewModel(
     }
 
     fun confirmProgress() {
+        progressConfirmJob?.cancel()
+        progressConfirmJob = null
         val pendingProgress = _state.value.temporaryProgress ?: return
         val currentDetail = _state.value.mediaDetail ?: return
         val currentEntry = _state.value.listEntry ?: return
@@ -475,10 +477,17 @@ class DetailViewModel(
         }
     }
 
+    private fun completedVolumes(newStatus: MediaListStatus): Int? {
+        val currentDetail = _state.value.mediaDetail ?: return null
+        val isManga = currentDetail.type.toCore() == com.yumedev.seijakulistkmp.core.domain.model.MediaType.MANGA
+        return if (isManga && newStatus == MediaListStatus.COMPLETED) currentDetail.volumes else null
+    }
+
     private fun updateEntryNow(
         status: MediaListStatus,
         progress: Int,
-        repeatCount: Int? = null
+        repeatCount: Int? = null,
+        progressVolumes: Int? = null
     ) {
         val currentDetail = _state.value.mediaDetail ?: return
         val mediaType = currentDetail.type.toCore()
@@ -491,6 +500,7 @@ class DetailViewModel(
                     mediaType = mediaType,
                     status = status,
                     progress = progress,
+                    progressVolumes = progressVolumes,
                     repeatCount = repeatCount
                 )
             }
@@ -522,10 +532,12 @@ class DetailViewModel(
             discardPendingProgress()
             dismissDeleteDialog()
 
-            val result = removeFromListUseCase(
-                mediaId = currentDetail.id,
-                mediaType = mediaType
-            )
+            val result = entryWriteMutex.withLock {
+                removeFromListUseCase(
+                    mediaId = currentDetail.id,
+                    mediaType = mediaType
+                )
+            }
 
             when (result) {
                 is Result.Success -> {

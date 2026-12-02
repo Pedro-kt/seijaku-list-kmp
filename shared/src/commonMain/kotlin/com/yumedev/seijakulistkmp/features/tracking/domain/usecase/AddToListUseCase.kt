@@ -9,6 +9,7 @@ import com.yumedev.seijakulistkmp.features.profile.domain.usecase.GetCurrentProf
 import com.yumedev.seijakulistkmp.features.profile.domain.usecase.UpdateProfileStatisticsUseCase
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.CachedMediaInfo
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListEntry
+import com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListPriority
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListStatus
 import com.yumedev.seijakulistkmp.features.tracking.domain.repository.MediaListRepository
 import kotlinx.coroutines.CoroutineScope
@@ -27,9 +28,28 @@ class AddToListUseCase(
         mediaId: Int,
         mediaType: MediaType,
         status: MediaListStatus,
-        mediaInfo: CachedMediaInfo
+        mediaInfo: CachedMediaInfo,
+        progress: Int? = null,
+        progressVolumes: Int? = null,
+        score: Float? = null,
+        startDate: String? = null,
+        notes: String? = null,
+        repeatCount: Int? = null,
+        priority: MediaListPriority? = null
     ): Result<MediaListEntry> {
-        val result = repository.addToList(mediaId, mediaType, status, mediaInfo)
+        val result = repository.addToList(
+            mediaId = mediaId,
+            mediaType = mediaType,
+            status = status,
+            mediaInfo = mediaInfo,
+            progress = progress,
+            progressVolumes = progressVolumes,
+            score = score,
+            startDate = startDate,
+            notes = notes,
+            repeatCount = repeatCount,
+            priority = priority
+        )
 
         if (result is Result.Success) {
             updateProfileStatisticsUseCase()

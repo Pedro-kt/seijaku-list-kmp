@@ -18,7 +18,14 @@ interface MediaListRepository {
         mediaId: Int,
         mediaType: MediaType,
         status: MediaListStatus,
-        mediaInfo: CachedMediaInfo
+        mediaInfo: CachedMediaInfo,
+        progress: Int? = null,
+        progressVolumes: Int? = null,
+        score: Float? = null,
+        startDate: String? = null,
+        notes: String? = null,
+        repeatCount: Int? = null,
+        priority: MediaListPriority? = null
     ): Result<MediaListEntry>
 
     suspend fun updateEntry(
@@ -34,6 +41,12 @@ interface MediaListRepository {
         repeatCount: Int? = null,
         priority: MediaListPriority? = null,
         mediaStatus: String? = null
+    ): Result<MediaListEntry>
+
+    suspend fun updateCachedMediaStatus(
+        mediaId: Int,
+        mediaType: MediaType,
+        mediaStatus: String
     ): Result<MediaListEntry>
 
     suspend fun removeFromList(mediaId: Int, mediaType: MediaType): Result<Unit>

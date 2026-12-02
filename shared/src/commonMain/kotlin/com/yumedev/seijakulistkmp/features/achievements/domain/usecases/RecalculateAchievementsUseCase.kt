@@ -8,14 +8,9 @@ import com.yumedev.seijakulistkmp.features.achievements.data.local.dao.UserAchie
 import com.yumedev.seijakulistkmp.features.achievements.data.local.dao.UserLevelDao
 import com.yumedev.seijakulistkmp.features.achievements.data.mappers.toDomain
 import com.yumedev.seijakulistkmp.features.achievements.data.remote.FirestoreAchievementsDataSource
-import com.yumedev.seijakulistkmp.features.achievements.data.remote.mapper.toDto
 import com.yumedev.seijakulistkmp.features.achievements.domain.notifier.AchievementNotifier
 import com.yumedev.seijakulistkmp.features.auth.domain.usecase.GetCurrentUserUseCase
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
-import kotlinx.coroutines.launch
 
 class RecalculateAchievementsUseCase(
     private val achievementDao: AchievementDao,
@@ -58,17 +53,6 @@ class RecalculateAchievementsUseCase(
                         updatedAt = kotlinx.datetime.Clock.System.now().toEpochMilliseconds()
                     )
                     userAchievementDao.updateUserAchievement(updated)
-
-                    CoroutineScope(Dispatchers.Default).launch {
-                        try {
-                            val currentUser = getCurrentUser().first()
-                            if (currentUser != null) {
-                                val dto = updated.toDto()
-                                firestoreDataSource.saveAchievement(currentUser.uid, dto)
-                            }
-                        } catch (e: Exception) {
-                        }
-                    }
                 }
             }
         }

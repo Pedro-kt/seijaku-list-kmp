@@ -37,6 +37,14 @@ class UpdateListEntryUseCase(
         priority: MediaListPriority? = null,
         mediaStatus: String? = null
     ): Result<MediaListEntry> {
+        if (mediaStatus != null &&
+            status == null && progress == null && progressVolumes == null &&
+            score == null && startDate == null && finishDate == null &&
+            notes == null && repeatCount == null && priority == null
+        ) {
+            return repository.updateCachedMediaStatus(mediaId, mediaType, mediaStatus)
+        }
+
         val result = repository.updateEntry(
             mediaId, mediaType, status, progress, progressVolumes,
             score, startDate, finishDate, notes, repeatCount, priority, mediaStatus

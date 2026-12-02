@@ -171,8 +171,8 @@ object MediaListValidator {
             currentStatus != MediaListStatus.REPEATING) {
             return ProgressAction.NONE
         }
-        val isFinished = mediaStatus?.uppercase() == "FINISHED"
-        if (isFinished && total != null && total > 0 && currentProgress >= total - 1) {
+        val canComplete = isStatusAllowed(MediaListStatus.COMPLETED, mediaStatus)
+        if (canComplete && total != null && total > 0 && currentProgress >= total - 1) {
             return ProgressAction.COMPLETE
         }
         return if (canIncrementProgress(currentStatus, currentProgress, total, mediaStatus)) {

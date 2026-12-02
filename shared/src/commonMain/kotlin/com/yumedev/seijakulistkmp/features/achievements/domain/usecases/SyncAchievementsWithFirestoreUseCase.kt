@@ -78,6 +78,8 @@ class SyncAchievementsWithFirestoreUseCase(
                     val localAchievement = localAchievementsMap[achievementId]
 
                     when {
+                        !cloudAchievement.isUnlocked -> Unit
+
                         localAchievement == null -> {
                             val entityToInsert = cloudAchievement.toEntity(id = 0, userId = uid)
                             userAchievementDao.insertUserAchievement(entityToInsert)
@@ -102,6 +104,8 @@ class SyncAchievementsWithFirestoreUseCase(
             val cloudAchievement = firestoreAchievementsMap[achievementId]
 
             when {
+                !localAchievement.isUnlocked -> Unit
+
                 cloudAchievement == null -> {
                     val dto = localAchievement.toDto()
                     val saveResult = firestoreDataSource.saveAchievement(uid, dto)
