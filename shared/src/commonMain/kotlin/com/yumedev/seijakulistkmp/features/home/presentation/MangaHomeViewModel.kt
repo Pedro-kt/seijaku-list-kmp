@@ -235,7 +235,7 @@ class MangaHomeViewModel(
                     status = status,
                     progress = progress,
                     progressVolumes = progressVolumes,
-                    score = score,
+                    score = score ?: 0f,
                     notes = note,
                     startDate = startDate,
                     repeatCount = rewatches,

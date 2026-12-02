@@ -279,8 +279,8 @@ class DetailViewModel(
                         status = status,
                         progress = progress,
                         progressVolumes = progressVolumes,
-                        score = score,
-                        notes = note.takeIf { it.isNotBlank() },
+                        score = score ?: 0f,
+                        notes = note,
                         startDate = startDate,
                         repeatCount = rewatches,
                         priority = priority

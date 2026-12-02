@@ -372,8 +372,8 @@ class UserMangaListViewModel(
                 status = status,
                 progress = progress,
                 progressVolumes = progressVolumes,
-                score = score,
-                notes = note.ifBlank { null },
+                score = score ?: 0f,
+                notes = note,
                 startDate = startDate,
                 repeatCount = rewatches,
                 priority = priority

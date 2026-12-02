@@ -30,7 +30,13 @@ class SyncMediaListWithFirestoreUseCase(
         }
 
         val firestoreEntries = (firestoreResult as Result.Success).data
-            .map { it.dtoToDomain(0L) }
+            .mapNotNull { dto ->
+                try {
+                    dto.dtoToDomain(0L)
+                } catch (e: IllegalArgumentException) {
+                    null
+                }
+            }
 
         val localEntriesMap = localEntries.associateBy { it.mediaId to it.mediaType }
         val firestoreEntriesMap = firestoreEntries.associateBy { it.mediaId to it.mediaType }
