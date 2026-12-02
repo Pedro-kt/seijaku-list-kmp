@@ -22,7 +22,9 @@ class SyncMediaListWithFirestoreUseCase(
             ?: return Result.Failure(Exception("User not authenticated"))
 
         val uid = currentUser.uid
-        val localEntries = mediaListDao.getAllEntries().map { it.toDomain() }
+        val localEntities = mediaListDao.getAllEntries()
+        val localMalCheckedAt = localEntities.associate { it.id to it.idMalCheckedAt }
+        val localEntries = localEntities.map { it.toDomain() }
 
         val firestoreResult = firestoreDataSource.getAllEntries(uid)
         if (firestoreResult is Result.Failure) {
@@ -63,8 +65,9 @@ class SyncMediaListWithFirestoreUseCase(
                     val entityToUpdate = cloudEntry.copy(
                         id = localEntry.id,
                         isSynced = true,
-                        needsSync = false
-                    ).toEntity()
+                        needsSync = false,
+                        idMal = cloudEntry.idMal ?: localEntry.idMal
+                    ).toEntity().copy(idMalCheckedAt = localMalCheckedAt[localEntry.id])
                     mediaListDao.updateEntry(entityToUpdate)
                     merged++
                 }
@@ -84,7 +87,7 @@ class SyncMediaListWithFirestoreUseCase(
                         val updatedEntity = localEntry.copy(
                             isSynced = true,
                             needsSync = false
-                        ).toEntity()
+                        ).toEntity().copy(idMalCheckedAt = localMalCheckedAt[localEntry.id])
                         mediaListDao.updateEntry(updatedEntity)
                         uploaded++
                     }
@@ -99,7 +102,7 @@ class SyncMediaListWithFirestoreUseCase(
                         val updatedEntity = localEntry.copy(
                             isSynced = true,
                             needsSync = false
-                        ).toEntity()
+                        ).toEntity().copy(idMalCheckedAt = localMalCheckedAt[localEntry.id])
                         mediaListDao.updateEntry(updatedEntity)
                         merged++
                     }

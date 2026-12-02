@@ -227,6 +227,14 @@
     <string name="import_result_resolve_conflicts">Resolver Conflictos</string>
     <string name="import_result_ok">OK</string>
     <string name="import_result_close">Cerrar</string>
+    <string name="import_progress_title">Importando tu lista</string>
+    <string name="import_progress_resolving">Buscando tus obras… %1$d de %2$d</string>
+    <string name="import_progress_saving">Guardando tu lista…</string>
+    <string name="import_error_no_connection">Necesitas conexión a internet para importar desde MyAnimeList. Tu lista no cambió.</string>
+    <string name="import_error_anilist">No pudimos consultar AniList. No se importó nada; puedes intentarlo de nuevo.</string>
+    <string name="import_result_not_found">No encontradas en AniList</string>
+    <string name="export_in_progress">Preparando tu archivo…</string>
+    <string name="export_unmatched_mal">MyAnimeList no reconocerá %1$d de tus obras. Siguen en el archivo para restaurarlas en Seijaku.</string>
 
     <!-- Conflict Resolution Dialog -->
     <string name="conflict_resolution_title">Resolver Conflictos de Importación</string>

@@ -18,6 +18,7 @@ import coil3.network.ktor3.KtorNetworkFetcherFactory
 import coil3.request.crossfade
 import com.yumedev.seijakulistkmp.features.auth.domain.usecase.CompletePendingLogoutCleanupUseCase
 import com.yumedev.seijakulistkmp.features.main.presentation.MainScreen
+import com.yumedev.seijakulistkmp.features.tracking.data.sync.MalIdBackfillScheduler
 import com.yumedev.seijakulistkmp.features.tracking.data.sync.MediaListSyncScheduler
 import com.yumedev.seijakulistkmp.features.settings.domain.model.ThemeMode
 import com.yumedev.seijakulistkmp.features.settings.domain.model.ThemeVariant
@@ -45,6 +46,7 @@ fun App() {
         val getThemeModeUseCase: GetThemeModeUseCase = koinInject()
         val getThemeVariantUseCase: GetThemeVariantUseCase = koinInject()
         val mediaListSyncScheduler: MediaListSyncScheduler = koinInject()
+        val malIdBackfillScheduler: MalIdBackfillScheduler = koinInject()
         val completePendingLogoutCleanup: CompletePendingLogoutCleanupUseCase = koinInject()
 
         LaunchedEffect(Unit) {
@@ -53,6 +55,7 @@ fun App() {
 
         LifecycleEventEffect(Lifecycle.Event.ON_START) {
             mediaListSyncScheduler.flushInBackground()
+            malIdBackfillScheduler.runInBackground()
         }
         LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
             mediaListSyncScheduler.flushInBackground()

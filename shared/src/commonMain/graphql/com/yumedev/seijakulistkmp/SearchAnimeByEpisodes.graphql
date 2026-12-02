@@ -9,6 +9,7 @@ query SearchAnimeByEpisodes($minEpisodes: Int, $page: Int, $perPage: Int, $sort:
         }
         media(type: ANIME, episodes_greater: $minEpisodes, sort: $sort, isAdult: $isAdult) {
             id
+            idMal
             title {
                 romaji
                 english

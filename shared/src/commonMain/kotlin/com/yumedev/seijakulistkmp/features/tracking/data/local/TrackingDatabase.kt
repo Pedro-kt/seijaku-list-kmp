@@ -30,7 +30,7 @@ import com.yumedev.seijakulistkmp.features.tracking.data.local.entity.MediaListE
         UserAchievementEntity::class,
         UserLevelEntity::class,
     ],
-    version = 14,
+    version = 15,
     exportSchema = true
 )
 abstract class TrackingDatabase : RoomDatabase() {

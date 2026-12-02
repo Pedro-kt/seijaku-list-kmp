@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
+import com.yumedev.seijakulistkmp.core.domain.model.MediaType
 import com.yumedev.seijakulistkmp.core.utils.rememberActivityRecreator
 import com.yumedev.seijakulistkmp.core.utils.rememberAppVersion
 import com.yumedev.seijakulistkmp.core.utils.rememberFileExporter
@@ -32,6 +33,7 @@ import com.yumedev.seijakulistkmp.features.tracking.presentation.components.Impo
 import com.yumedev.seijakulistkmp.features.welcome.presentation.WelcomeScreen
 import dev.seyfarth.tablericons.TablerIcons
 import dev.seyfarth.tablericons.outlined.ArrowLeft
+import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import seijakulistkmp.shared.generated.resources.*
@@ -64,6 +66,35 @@ class SettingsScreen : Screen {
                 when (event) {
                     SettingsEvent.LogoutCompleted -> navigator.popUntilRoot()
                     SettingsEvent.LogoutFailed -> toastManager.showToast(logoutErrorMessage)
+                    SettingsEvent.ImportCompleted -> toastManager.showToast(importSuccessMessage)
+                    is SettingsEvent.ImportFailed -> {
+                        toastManager.showToast(importErrorMessage.replace("%1\$s", event.message))
+                    }
+                    is SettingsEvent.ExportFailed -> {
+                        toastManager.showToast(exportErrorMessage.replace("%1\$s", event.message))
+                    }
+                    is SettingsEvent.ExportReady -> {
+                        val successMessage = if (event.mediaType == MediaType.ANIME) {
+                            exportAnimeSuccessMessage
+                        } else {
+                            exportMangaSuccessMessage
+                        }
+                        val unmatchedMessage = if (event.unmatchedMalCount > 0) {
+                            getString(Res.string.export_unmatched_mal, event.unmatchedMalCount)
+                        } else {
+                            null
+                        }
+                        fileExporter.exportXmlFile(
+                            content = event.xml,
+                            fileName = event.fileName,
+                            onSuccess = {
+                                toastManager.showToast(unmatchedMessage ?: successMessage)
+                            },
+                            onError = { error ->
+                                toastManager.showToast(exportErrorMessage.replace("%1\$s", error))
+                            }
+                        )
+                    }
                 }
             }
         }
@@ -105,15 +136,7 @@ class SettingsScreen : Screen {
             },
             onImportAnimeClick = {
                 filePicker.pickXmlFile(
-                    onFileSelected = { xmlContent ->
-                        viewModel.onImportAnimeClick(
-                            xmlContent = xmlContent,
-                            onSuccess = { toastManager.showToast(importSuccessMessage) },
-                            onError = { error ->
-                                toastManager.showToast(importErrorMessage.replace("%1\$s", error))
-                            }
-                        )
-                    },
+                    onFileSelected = viewModel::onImportAnimeClick,
                     onError = { error ->
                         toastManager.showToast(importErrorMessage.replace("%1\$s", error))
                     }
@@ -121,58 +144,14 @@ class SettingsScreen : Screen {
             },
             onImportMangaClick = {
                 filePicker.pickXmlFile(
-                    onFileSelected = { xmlContent ->
-                        viewModel.onImportMangaClick(
-                            xmlContent = xmlContent,
-                            onSuccess = { toastManager.showToast(importSuccessMessage) },
-                            onError = { error ->
-                                toastManager.showToast(importErrorMessage.replace("%1\$s", error))
-                            }
-                        )
-                    },
+                    onFileSelected = viewModel::onImportMangaClick,
                     onError = { error ->
                         toastManager.showToast(importErrorMessage.replace("%1\$s", error))
                     }
                 )
             },
-            onExportAnimeClick = {
-                viewModel.onExportAnimeClick(
-                    onExport = { content, fileName ->
-                        fileExporter.exportXmlFile(
-                            content = content,
-                            fileName = fileName,
-                            onSuccess = {
-                                toastManager.showToast(exportAnimeSuccessMessage)
-                            },
-                            onError = { error ->
-                                toastManager.showToast(exportErrorMessage.replace("%1\$s", error))
-                            }
-                        )
-                    },
-                    onError = { error ->
-                        toastManager.showToast(exportErrorMessage.replace("%1\$s", error))
-                    }
-                )
-            },
-            onExportMangaClick = {
-                viewModel.onExportMangaClick(
-                    onExport = { content, fileName ->
-                        fileExporter.exportXmlFile(
-                            content = content,
-                            fileName = fileName,
-                            onSuccess = {
-                                toastManager.showToast(exportMangaSuccessMessage)
-                            },
-                            onError = { error ->
-                                toastManager.showToast(exportErrorMessage.replace("%1\$s", error))
-                            }
-                        )
-                    },
-                    onError = { error ->
-                        toastManager.showToast(exportErrorMessage.replace("%1\$s", error))
-                    }
-                )
-            },
+            onExportAnimeClick = viewModel::onExportAnimeClick,
+            onExportMangaClick = viewModel::onExportMangaClick,
             // onClearCacheClick = viewModel::onClearCacheClick,
             onAboutClick = viewModel::onAboutClick,
             onAniListClick = viewModel::onAniListClick,
@@ -186,6 +165,21 @@ class SettingsScreen : Screen {
             onForce = viewModel::onLogoutForced,
             onDismiss = viewModel::onLogoutDismissed
         )
+
+        state.importProgress?.let { progress ->
+            ImportProgressDialog(
+                progress = progress,
+                onCancel = viewModel::cancelImport
+            )
+        }
+
+        state.importFailure?.let { failure ->
+            ImportFailureDialog(
+                failure = failure,
+                onRetry = viewModel::retryImport,
+                onDismiss = viewModel::dismissImportFailure
+            )
+        }
 
         if (state.showImportResultDialog && state.importResult != null) {
             ImportResultDialog(
@@ -319,7 +313,9 @@ fun SettingsScreenContent(
                     onExportAnimeClick = onExportAnimeClick,
                     onExportMangaClick = onExportMangaClick,
                     // onClearCacheClick = onClearCacheClick,
-                    onAboutClick = onAboutClick
+                    onAboutClick = onAboutClick,
+                    isExporting = state.isExporting,
+                    dataActionsEnabled = !state.isDataOperationInProgress
                 )
             }
 

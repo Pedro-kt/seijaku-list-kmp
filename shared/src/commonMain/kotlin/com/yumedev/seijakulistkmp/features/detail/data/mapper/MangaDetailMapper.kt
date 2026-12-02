@@ -120,7 +120,8 @@ fun GetMangaDetailQuery.Media.toMediaDetail(): MediaDetail {
         externalLinks = externalLinksList,
         nextAiringEpisode = null,
         isFavorite = false,
-        isInList = false
+        isInList = false,
+        idMal = idMal
     )
 }
 

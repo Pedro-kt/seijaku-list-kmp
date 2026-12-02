@@ -2,6 +2,7 @@ query GetTopRatedAnime($page: Int, $perPage: Int, $isAdult: Boolean) {
     Page(page: $page, perPage: $perPage) {
         media(type: ANIME, sort: SCORE_DESC, isAdult: $isAdult) {
             id
+            idMal
             title {
                 romaji
                 english

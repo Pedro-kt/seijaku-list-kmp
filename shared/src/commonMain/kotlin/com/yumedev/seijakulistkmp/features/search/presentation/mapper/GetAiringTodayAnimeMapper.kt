@@ -28,7 +28,8 @@ suspend fun GetAiringTodayAnimeQuery.AiringSchedule.toSearchResultItem(
         chapters = null,
         volumes = null,
         genres = mediaData.genres?.filterNotNull() ?: emptyList(),
-        mediaType = MediaType.ANIME
+        mediaType = MediaType.ANIME,
+        idMal = mediaData.idMal
     )
 }
 

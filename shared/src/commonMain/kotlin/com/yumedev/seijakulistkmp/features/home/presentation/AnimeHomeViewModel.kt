@@ -256,7 +256,8 @@ class AnimeHomeViewModel(
                     notes = note.takeIf { it.isNotBlank() },
                     startDate = startDate,
                     repeatCount = rewatches,
-                    priority = priority
+                    priority = priority,
+                    idMal = currentDetail.idMal
                 )
             }
 

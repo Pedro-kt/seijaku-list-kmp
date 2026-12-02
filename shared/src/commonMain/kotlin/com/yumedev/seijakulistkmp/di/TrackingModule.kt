@@ -18,8 +18,12 @@ import com.yumedev.seijakulistkmp.features.tracking.data.local.MIGRATION_6_7
 import com.yumedev.seijakulistkmp.features.tracking.data.local.MIGRATION_7_8
 import com.yumedev.seijakulistkmp.features.tracking.data.local.TrackingDatabase
 import com.yumedev.seijakulistkmp.features.tracking.data.local.TrackingDatabaseBuilder
+import com.yumedev.seijakulistkmp.features.tracking.data.remote.AniListMediaLookupDataSource
+import com.yumedev.seijakulistkmp.features.tracking.data.repository.MalImportExportRepositoryImpl
 import com.yumedev.seijakulistkmp.features.tracking.data.repository.MediaListRepositoryImpl
+import com.yumedev.seijakulistkmp.features.tracking.data.sync.MalIdBackfillScheduler
 import com.yumedev.seijakulistkmp.features.tracking.data.sync.MediaListSyncScheduler
+import com.yumedev.seijakulistkmp.features.tracking.domain.repository.MalImportExportRepository
 import com.yumedev.seijakulistkmp.features.tracking.domain.repository.MediaListRepository
 import com.yumedev.seijakulistkmp.features.tracking.domain.usecase.AddToListUseCase
 import com.yumedev.seijakulistkmp.features.tracking.domain.usecase.CheckInListUseCase
@@ -59,10 +63,12 @@ val trackingModule = module {
 
     singleOf(::MALXmlMapper)
     singleOf(::MediaListSyncScheduler)
+    singleOf(::AniListMediaLookupDataSource)
+    singleOf(::MalIdBackfillScheduler)
+    singleOf(::MalImportExportRepositoryImpl) bind MalImportExportRepository::class
     single<MediaListRepository> {
         MediaListRepositoryImpl(
             mediaListDao = get(),
-            malXmlMapper = get(),
             syncScheduler = get()
         )
     }

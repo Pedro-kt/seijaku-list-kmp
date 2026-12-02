@@ -26,7 +26,8 @@ suspend fun SearchMangaQuery.Medium.toSearchResultItem(
         chapters = chapters,
         volumes = volumes,
         genres = genres?.filterNotNull() ?: emptyList(),
-        mediaType = MediaType.MANGA
+        mediaType = MediaType.MANGA,
+        idMal = idMal
     )
 }
 
