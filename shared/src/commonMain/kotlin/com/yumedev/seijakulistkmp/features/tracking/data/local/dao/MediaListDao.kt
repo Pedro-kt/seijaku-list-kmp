@@ -112,6 +112,9 @@ interface MediaListDao {
     @Query("SELECT * FROM media_list_entries WHERE needs_sync = 1")
     suspend fun getUnsyncedEntries(): List<MediaListEntryEntity>
 
+    @Query("SELECT COUNT(*) FROM media_list_entries WHERE needs_sync = 1")
+    suspend fun countUnsyncedEntries(): Int
+
     @Query("UPDATE media_list_entries SET is_synced = 1, needs_sync = 0 WHERE id = :entryId")
     suspend fun markAsSynced(entryId: Long)
 

@@ -8,4 +8,6 @@ class IosAiringNotificationScheduler : AiringNotificationScheduler {
     override fun cancelAll() {
         // TODO: Implement iOS notification cancellation
     }
+
+    override suspend fun cancelScheduledEpisodeAlarms() = Unit
 }

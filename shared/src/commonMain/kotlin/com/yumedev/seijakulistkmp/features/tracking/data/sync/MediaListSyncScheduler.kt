@@ -73,6 +73,16 @@ class MediaListSyncScheduler(
         uploaded
     }
 
+    suspend fun pendingCount(): Int = mediaListDao.countUnsyncedEntries()
+
+    suspend fun <T> withSyncLocked(block: suspend () -> T): T {
+        timerMutex.withLock {
+            timerJob?.cancel()
+            timerJob = null
+        }
+        return flushMutex.withLock { block() }
+    }
+
     private suspend fun uploadEntry(uid: String, entity: MediaListEntryEntity): Boolean {
         return try {
             val entry = entity.toDomain()

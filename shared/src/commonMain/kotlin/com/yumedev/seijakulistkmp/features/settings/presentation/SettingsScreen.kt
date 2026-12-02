@@ -6,6 +6,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -24,6 +25,7 @@ import com.yumedev.seijakulistkmp.features.settings.domain.model.LanguageMode
 import com.yumedev.seijakulistkmp.features.settings.domain.model.ThemeMode
 import com.yumedev.seijakulistkmp.features.settings.domain.model.ThemeVariant
 import com.yumedev.seijakulistkmp.features.settings.presentation.components.*
+import com.yumedev.seijakulistkmp.features.settings.presentation.model.SettingsEvent
 import com.yumedev.seijakulistkmp.features.settings.presentation.model.SettingsUiState
 import com.yumedev.seijakulistkmp.features.tracking.presentation.components.ConflictResolutionDialog
 import com.yumedev.seijakulistkmp.features.tracking.presentation.components.ImportResultDialog
@@ -55,6 +57,16 @@ class SettingsScreen : Screen {
         val importSuccessMessage = stringResource(Res.string.settings_import_success)
         val importErrorMessage = stringResource(Res.string.settings_import_error)
         val permissionDeniedMessage = stringResource(Res.string.settings_notification_permission_denied)
+        val logoutErrorMessage = stringResource(Res.string.logout_error)
+
+        LaunchedEffect(viewModel) {
+            viewModel.events.collect { event ->
+                when (event) {
+                    SettingsEvent.LogoutCompleted -> navigator.popUntilRoot()
+                    SettingsEvent.LogoutFailed -> toastManager.showToast(logoutErrorMessage)
+                }
+            }
+        }
 
         SettingsScreenContent(
             onBackClick = { navigator.pop() },
@@ -164,11 +176,15 @@ class SettingsScreen : Screen {
             // onClearCacheClick = viewModel::onClearCacheClick,
             onAboutClick = viewModel::onAboutClick,
             onAniListClick = viewModel::onAniListClick,
-            onLogoutClick = {
-                viewModel.onLogoutClick {
-                    navigator.popUntilRoot()
-                }
-            }
+            onLogoutClick = viewModel::onLogoutRequested
+        )
+
+        LogoutDialogs(
+            logoutState = state.logoutState,
+            onConfirm = viewModel::onLogoutConfirmed,
+            onRetry = viewModel::onLogoutRetry,
+            onForce = viewModel::onLogoutForced,
+            onDismiss = viewModel::onLogoutDismissed
         )
 
         if (state.showImportResultDialog && state.importResult != null) {

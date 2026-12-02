@@ -154,10 +154,16 @@
     <string name="settings">Settings</string>
     <string name="login">Login</string>
     <string name="logout">Logout</string>
-    <string name="logout_confirmation_title">Logout</string>
-    <string name="logout_confirmation_message">Are you sure you want to logout?</string>
+    <string name="logout_confirmation_title">Log out?</string>
+    <string name="logout_confirmation_message">We will remove your anime and manga list, your profile and your favorite episodes from this device. Don't worry: everything stays saved in your account and comes back when you log in again.\n\nIf you want a copy on your phone, you can export your list from Settings → Data before leaving.</string>
     <string name="logout_confirm">Logout</string>
     <string name="logout_cancel">Cancel</string>
+    <string name="logout_in_progress">Logging out…</string>
+    <string name="logout_pending_title">Not everything is saved to your account yet</string>
+    <string name="logout_pending_message">Some recent changes to your list haven't been uploaded to the cloud yet, probably because there is no connection. If you log out now, those changes will be lost.\n\nConnect to the internet and tap "Retry". If you can't connect, export your list from Settings → Data to keep a copy before leaving.</string>
+    <string name="logout_retry">Retry</string>
+    <string name="logout_force">Log out anyway</string>
+    <string name="logout_error">We couldn't log you out. Please try again in a moment.</string>
     <string name="profile_no_name">No name</string>
     <string name="profile_local_user">Local user</string>
 
@@ -437,7 +443,7 @@
     <!-- Profile Screen -->
     <string name="profile_under_development">Under Development</string>
     <string name="profile_coming_soon_title">Your profile is coming soon!</string>
-    <string name="profile_coming_soon_description">We\'re working hard to bring you an amazing profile experience. Soon you\'ll be able to view your stats, achievements, and much more.</string>
+    <string name="profile_coming_soon_description">We're working hard to bring you an amazing profile experience. Soon you'll be able to view your stats, achievements, and much more.</string>
     <string name="profile_stay_tuned">Stay tuned for updates!</string>
     <string name="profile_view_welcome">View Welcome Guide</string>
     <string name="profile_edit_button">Edit profile</string>
@@ -471,7 +477,7 @@
     <string name="profile_top_anime">Top 5 Anime</string>
     <string name="profile_top_manga">Top 5 Manga</string>
     <string name="profile_favorite_episodes_title">Favorite Episodes</string>
-    <string name="profile_favorite_episodes_empty">You don\'t have any favorite episodes yet.\nMark your favorite episodes from the anime detail view.</string>
+    <string name="profile_favorite_episodes_empty">You don't have any favorite episodes yet.\nMark your favorite episodes from the anime detail view.</string>
     <string name="profile_favorite_episode_edit_title">Edit Favorite Episode</string>
     <string name="profile_favorite_episode_delete">Delete</string>
     <string name="profile_favorite_episode_rating_label">Rating</string>
@@ -552,7 +558,7 @@
     <string name="auth_anilist">AniList</string>
     <string name="auth_forgot_password">Forgot password?</string>
     <string name="auth_already_have_account">Already have an account?</string>
-    <string name="auth_dont_have_account">Don\'t have an account?</string>
+    <string name="auth_dont_have_account">Don't have an account?</string>
     <string name="auth_register_link">Sign up</string>
     <string name="auth_login_link">Log in</string>
     <string name="auth_accept_terms">I accept the Terms and Privacy Policy</string>
@@ -560,10 +566,10 @@
     <string name="auth_show_password">Show password</string>
     <string name="auth_hide_password">Hide password</string>
     <string name="auth_forgot_password_title">Reset Password</string>
-    <string name="auth_forgot_password_description">Enter your email address and we\'ll send you instructions to reset your password</string>
+    <string name="auth_forgot_password_description">Enter your email address and we'll send you instructions to reset your password</string>
     <string name="auth_cancel">Cancel</string>
     <string name="auth_send">Send</string>
-    <string name="auth_sync_warning">Authentication successful, but some data couldn\'t sync. It will retry later.</string>
+    <string name="auth_sync_warning">Authentication successful, but some data couldn't sync. It will retry later.</string>
     <string name="auth_password_reset_sent">Password reset email sent</string>
 
     <!-- Airing Schedule -->

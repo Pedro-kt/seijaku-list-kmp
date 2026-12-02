@@ -1,6 +1,9 @@
 package com.yumedev.seijakulistkmp.di
 
+import com.yumedev.seijakulistkmp.features.auth.data.local.UserDataCleanupLocalDataSource
+import com.yumedev.seijakulistkmp.features.auth.data.repository.UserSessionDataRepositoryImpl
 import com.yumedev.seijakulistkmp.features.auth.domain.repository.AuthRepository
+import com.yumedev.seijakulistkmp.features.auth.domain.repository.UserSessionDataRepository
 import com.yumedev.seijakulistkmp.features.auth.domain.usecase.*
 import com.yumedev.seijakulistkmp.features.auth.presentation.AuthViewModel
 import com.yumedev.seijakulistkmp.features.detail.domain.usecase.SyncFavoriteEpisodesWithFirestoreUseCase
@@ -23,7 +26,11 @@ val authModule = module {
     factoryOf(::LoginWithEmailUseCase)
     factoryOf(::RegisterWithEmailUseCase)
     factoryOf(::LoginWithGoogleUseCase)
+    singleOf(::UserDataCleanupLocalDataSource)
+    singleOf(::UserSessionDataRepositoryImpl) bind UserSessionDataRepository::class
+
     factoryOf(::LogoutUseCase)
+    factoryOf(::CompletePendingLogoutCleanupUseCase)
     factoryOf(::GetCurrentUserUseCase)
     factoryOf(::IsAuthenticatedUseCase)
     factoryOf(::SendPasswordResetUseCase)

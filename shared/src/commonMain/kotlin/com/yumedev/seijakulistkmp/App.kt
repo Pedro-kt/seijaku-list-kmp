@@ -3,6 +3,7 @@ package com.yumedev.seijakulistkmp
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalDensity
@@ -15,6 +16,7 @@ import coil3.ImageLoader
 import coil3.compose.setSingletonImageLoaderFactory
 import coil3.network.ktor3.KtorNetworkFetcherFactory
 import coil3.request.crossfade
+import com.yumedev.seijakulistkmp.features.auth.domain.usecase.CompletePendingLogoutCleanupUseCase
 import com.yumedev.seijakulistkmp.features.main.presentation.MainScreen
 import com.yumedev.seijakulistkmp.features.tracking.data.sync.MediaListSyncScheduler
 import com.yumedev.seijakulistkmp.features.settings.domain.model.ThemeMode
@@ -43,6 +45,11 @@ fun App() {
         val getThemeModeUseCase: GetThemeModeUseCase = koinInject()
         val getThemeVariantUseCase: GetThemeVariantUseCase = koinInject()
         val mediaListSyncScheduler: MediaListSyncScheduler = koinInject()
+        val completePendingLogoutCleanup: CompletePendingLogoutCleanupUseCase = koinInject()
+
+        LaunchedEffect(Unit) {
+            completePendingLogoutCleanup()
+        }
 
         LifecycleEventEffect(Lifecycle.Event.ON_START) {
             mediaListSyncScheduler.flushInBackground()

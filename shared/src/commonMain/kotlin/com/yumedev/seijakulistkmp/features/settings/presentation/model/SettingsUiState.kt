@@ -25,5 +25,6 @@ data class SettingsUiState(
     val showImportResultDialog: Boolean = false,
     val showConflictDialog: Boolean = false,
     val currentConflicts: List<ImportConflict> = emptyList(),
-    val pendingExternalUrl: String? = null
+    val pendingExternalUrl: String? = null,
+    val logoutState: LogoutUiState = LogoutUiState.Idle
 )
