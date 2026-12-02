@@ -63,8 +63,7 @@ val trackingModule = module {
         MediaListRepositoryImpl(
             mediaListDao = get(),
             malXmlMapper = get(),
-            syncScheduler = get(),
-            deleteFromFirestoreUseCase = get()
+            syncScheduler = get()
         )
     }
     singleOf(::FirebaseStorageDataSource)

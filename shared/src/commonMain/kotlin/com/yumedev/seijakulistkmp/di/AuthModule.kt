@@ -10,7 +10,6 @@ import com.yumedev.seijakulistkmp.features.detail.domain.usecase.SyncFavoriteEpi
 import com.yumedev.seijakulistkmp.features.profile.data.remote.FirestoreProfileDataSource
 import com.yumedev.seijakulistkmp.features.profile.domain.usecase.SyncProfileWithFirestoreUseCase
 import com.yumedev.seijakulistkmp.features.tracking.data.remote.FirestoreMediaListDataSource
-import com.yumedev.seijakulistkmp.features.tracking.domain.usecase.DeleteMediaListEntryFromFirestoreUseCase
 import com.yumedev.seijakulistkmp.features.tracking.domain.usecase.SaveMediaListEntryToFirestoreUseCase
 import com.yumedev.seijakulistkmp.features.tracking.domain.usecase.SyncMediaListWithFirestoreUseCase
 import org.koin.core.module.dsl.factoryOf
@@ -38,7 +37,6 @@ val authModule = module {
     factoryOf(::SyncProfileWithFirestoreUseCase)
     factoryOf(::SyncMediaListWithFirestoreUseCase)
     factoryOf(::SaveMediaListEntryToFirestoreUseCase)
-    factoryOf(::DeleteMediaListEntryFromFirestoreUseCase)
     factoryOf(::SyncFavoriteEpisodesWithFirestoreUseCase)
 
     viewModelOf(::AuthViewModel)

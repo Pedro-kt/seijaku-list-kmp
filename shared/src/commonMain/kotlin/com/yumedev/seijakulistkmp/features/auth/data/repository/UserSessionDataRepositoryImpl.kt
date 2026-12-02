@@ -2,6 +2,7 @@ package com.yumedev.seijakulistkmp.features.auth.data.repository
 
 import com.russhwolf.settings.Settings
 import com.yumedev.seijakulistkmp.core.domain.model.Result
+import com.yumedev.seijakulistkmp.core.sync.CloudPendingWritesMonitor
 import com.yumedev.seijakulistkmp.features.auth.data.local.UserDataCleanupLocalDataSource
 import com.yumedev.seijakulistkmp.features.auth.domain.repository.AuthRepository
 import com.yumedev.seijakulistkmp.features.auth.domain.repository.UserSessionDataRepository
@@ -27,20 +28,24 @@ class UserSessionDataRepositoryImpl(
     private val favoriteEpisodeRemoteDataSource: FirestoreFavoriteEpisodeDataSource,
     private val cleanupLocalDataSource: UserDataCleanupLocalDataSource,
     private val profileRepository: ProfileRepository,
+    private val cloudPendingWritesMonitor: CloudPendingWritesMonitor,
     private val settings: Settings
 ) : UserSessionDataRepository {
 
     override suspend fun uploadPendingChanges(): Int {
         val user = authRepository.getCurrentUserSync() ?: return 0
 
-        withTimeoutOrNull(UPLOAD_TIMEOUT_MS) {
+        val allWritesConfirmed = withTimeoutOrNull(UPLOAD_TIMEOUT_MS) {
             coroutineScope {
                 launch { syncScheduler.flush() }
                 launch { uploadPendingFavorites(user.uid) }
             }
-        }
+            awaitCloudPendingWrites()
+            true
+        } ?: false
 
-        return syncScheduler.pendingCount() + favoriteEpisodeDao.getUnsyncedByUser(user.uid).size
+        val localPending = syncScheduler.pendingCount() + favoriteEpisodeDao.getUnsyncedByUser(user.uid).size
+        return if (allWritesConfirmed) localPending else maxOf(localPending, 1)
     }
 
     override suspend fun clearLocalUserData() {
@@ -54,6 +59,16 @@ class UserSessionDataRepositoryImpl(
 
     override fun setWipePending(pending: Boolean) {
         settings.putBoolean(KEY_PENDING_USER_DATA_WIPE, pending)
+    }
+
+    private suspend fun awaitCloudPendingWrites() {
+        try {
+            cloudPendingWritesMonitor.awaitPendingWrites()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            return
+        }
     }
 
     private suspend fun uploadPendingFavorites(uid: String) = coroutineScope {

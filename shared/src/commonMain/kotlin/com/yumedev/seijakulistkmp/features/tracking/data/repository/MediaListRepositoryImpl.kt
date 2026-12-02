@@ -21,7 +21,6 @@ import com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListStats
 import kotlinx.datetime.toLocalDateTime
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListStatus
 import com.yumedev.seijakulistkmp.features.tracking.domain.repository.MediaListRepository
-import com.yumedev.seijakulistkmp.features.tracking.domain.usecase.DeleteMediaListEntryFromFirestoreUseCase
 import com.yumedev.seijakulistkmp.features.tracking.data.sync.MediaListSyncScheduler
 import com.yumedev.seijakulistkmp.features.tracking.domain.validator.MediaListValidator
 import kotlinx.coroutines.flow.Flow
@@ -33,8 +32,7 @@ import kotlinx.serialization.json.Json
 class MediaListRepositoryImpl(
     private val mediaListDao: MediaListDao,
     private val malXmlMapper: MALXmlMapper,
-    private val syncScheduler: MediaListSyncScheduler,
-    private val deleteFromFirestoreUseCase: DeleteMediaListEntryFromFirestoreUseCase
+    private val syncScheduler: MediaListSyncScheduler
 ) : MediaListRepository {
 
     override suspend fun addToList(
@@ -186,7 +184,7 @@ class MediaListRepositoryImpl(
 
     override suspend fun removeFromList(mediaId: Int, mediaType: MediaType): Result<Unit> = resultOf {
         mediaListDao.deleteByMedia(mediaId, mediaType.name)
-        deleteFromFirestoreUseCase(mediaId, mediaType)
+        syncScheduler.requestRemoteDelete(mediaId, mediaType)
     }
 
     override suspend fun getEntry(mediaId: Int, mediaType: MediaType): Result<MediaListEntry?> = resultOf {
