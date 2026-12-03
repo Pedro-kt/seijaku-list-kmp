@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -63,6 +64,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import coil3.compose.AsyncImagePainter
+import com.yumedev.seijakulistkmp.ui.components.ShimmerPlaceholder
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
@@ -623,6 +626,9 @@ private fun ProfileBannerBackground(
         }
 
         if (!banner.isNullOrBlank()) {
+            var bannerState by remember(banner) {
+                mutableStateOf<AsyncImagePainter.State>(AsyncImagePainter.State.Empty)
+            }
             AsyncImage(
                 model = banner,
                 contentDescription = "Profile banner",
@@ -630,21 +636,20 @@ private fun ProfileBannerBackground(
                     .matchParentSize()
                     .graphicsLayer { this.alpha = alpha },
                 contentScale = ContentScale.Crop,
+                onState = { bannerState = it },
             )
+            when (bannerState) {
+                is AsyncImagePainter.State.Empty,
+                is AsyncImagePainter.State.Loading -> ShimmerPlaceholder(
+                    modifier = Modifier
+                        .matchParentSize()
+                        .graphicsLayer { this.alpha = alpha }
+                )
+                is AsyncImagePainter.State.Error -> BannerGradientPlaceholder(alpha = alpha)
+                is AsyncImagePainter.State.Success -> Unit
+            }
         } else {
-            Box(
-                modifier = Modifier
-                    .matchParentSize()
-                    .graphicsLayer { this.alpha = alpha }
-                    .background(
-                        brush = Brush.verticalGradient(
-                            colors = listOf(
-                                MaterialTheme.colorScheme.primary.copy(alpha = 0.15f),
-                                MaterialTheme.colorScheme.surface
-                            ),
-                        ),
-                    ),
-            )
+            BannerGradientPlaceholder(alpha = alpha)
         }
 
         if (!banner.isNullOrBlank()) {
@@ -664,6 +669,23 @@ private fun ProfileBannerBackground(
             )
         }
     }
+}
+
+@Composable
+private fun BoxScope.BannerGradientPlaceholder(alpha: Float) {
+    Box(
+        modifier = Modifier
+            .matchParentSize()
+            .graphicsLayer { this.alpha = alpha }
+            .background(
+                brush = Brush.verticalGradient(
+                    colors = listOf(
+                        MaterialTheme.colorScheme.primary.copy(alpha = 0.15f),
+                        MaterialTheme.colorScheme.surface
+                    ),
+                ),
+            ),
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -733,6 +755,16 @@ private fun ProfileTopAppBar(
 }
 
 @Composable
+private fun AvatarPlaceholderIcon() {
+    Icon(
+        imageVector = TablerIcons.Outlined.User,
+        contentDescription = null,
+        modifier = Modifier.size(50.dp),
+        tint = MaterialTheme.colorScheme.primary,
+    )
+}
+
+@Composable
 fun ProfileHeroSection(
     profile: UserProfile,
     isAuthenticated: Boolean,
@@ -763,20 +795,29 @@ fun ProfileHeroSection(
                     .background(MaterialTheme.colorScheme.surface),
                 contentAlignment = Alignment.Center,
             ) {
-                if (profile.avatar?.large != null) {
+                val avatarUrl = profile.avatar?.large
+                if (avatarUrl != null) {
+                    var avatarState by remember(avatarUrl) {
+                        mutableStateOf<AsyncImagePainter.State>(AsyncImagePainter.State.Empty)
+                    }
                     AsyncImage(
-                        model = profile.avatar.large,
+                        model = avatarUrl,
                         contentDescription = "Profile avatar",
                         modifier = Modifier.fillMaxSize(),
                         contentScale = ContentScale.Crop,
+                        onState = { avatarState = it },
                     )
+                    when (avatarState) {
+                        is AsyncImagePainter.State.Empty,
+                        is AsyncImagePainter.State.Loading -> ShimmerPlaceholder(
+                            modifier = Modifier.fillMaxSize(),
+                            shape = CircleShape
+                        )
+                        is AsyncImagePainter.State.Error -> AvatarPlaceholderIcon()
+                        is AsyncImagePainter.State.Success -> Unit
+                    }
                 } else {
-                    Icon(
-                        imageVector = TablerIcons.Outlined.User,
-                        contentDescription = null,
-                        modifier = Modifier.size(50.dp),
-                        tint = MaterialTheme.colorScheme.primary,
-                    )
+                    AvatarPlaceholderIcon()
                 }
             }
 
