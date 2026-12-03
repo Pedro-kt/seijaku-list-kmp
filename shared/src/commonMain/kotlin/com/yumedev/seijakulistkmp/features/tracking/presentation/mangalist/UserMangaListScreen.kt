@@ -42,6 +42,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import seijakulistkmp.shared.generated.resources.*
 import com.yumedev.seijakulistkmp.ui.theme.ResponsiveTheme
+import com.yumedev.seijakulistkmp.ui.components.AppSnackbarHost
 
 class UserMangaListScreen : Screen {
     @Composable
@@ -73,7 +74,7 @@ fun UserMangaListScreenContent(
     val focusManager = LocalFocusManager.current
 
     Scaffold(
-        snackbarHost = { SnackbarHost(snackbarHostState) },
+        snackbarHost = { AppSnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(Res.string.my_manga_list)) },

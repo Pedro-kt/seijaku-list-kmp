@@ -45,6 +45,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import seijakulistkmp.shared.generated.resources.*
 import com.yumedev.seijakulistkmp.ui.theme.ResponsiveTheme
+import com.yumedev.seijakulistkmp.ui.components.AppSnackbarHost
 
 data class DetailScreen(
     val mediaId: Int,
@@ -557,7 +558,7 @@ fun DetailScreenContent(
             )
         },
         snackbarHost = {
-            SnackbarHost(
+            AppSnackbarHost(
                 hostState = snackbarHostState,
                 modifier = Modifier.padding(
                     bottom = if (listEntry != null) progressCardHeight + responsive.mediumPadding else 0.dp

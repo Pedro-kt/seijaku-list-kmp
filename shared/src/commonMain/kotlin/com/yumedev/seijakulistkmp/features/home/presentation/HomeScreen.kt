@@ -66,6 +66,7 @@ import com.yumedev.seijakulistkmp.features.tracking.presentation.components.prog
 import org.koin.compose.viewmodel.koinViewModel
 import seijakulistkmp.shared.generated.resources.*
 import com.yumedev.seijakulistkmp.ui.theme.ResponsiveTheme
+import com.yumedev.seijakulistkmp.ui.components.AppSnackbarHost
 
 class HomeScreen : Screen {
     @Composable
@@ -180,7 +181,7 @@ fun HomeScreenContent(
     val responsive = ResponsiveTheme.values
 
     Scaffold(
-        snackbarHost = { SnackbarHost(snackbarHostState) },
+        snackbarHost = { AppSnackbarHost(snackbarHostState) },
         topBar = {
             HomeTopAppBar(
                 isScrolled = isScrolled,
