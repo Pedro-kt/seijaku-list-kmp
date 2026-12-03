@@ -10,5 +10,6 @@ data class DetailState(
     val isLoading: Boolean = false,
     val error: ErrorType? = null,
     val showDeleteDialog: Boolean = false,
-    val temporaryProgress: Int? = null
+    val temporaryProgress: Int? = null,
+    val latestReleased: Int? = null
 )

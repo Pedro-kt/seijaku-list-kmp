@@ -161,6 +161,27 @@ class MediaListRepositoryImpl(
         domainEntry
     }
 
+    override suspend fun restoreProgress(previous: MediaListEntry): Result<MediaListEntry> = resultOf {
+        syncScheduler.prepare()
+        val existing = mediaListDao.getEntryByMedia(previous.mediaId, previous.mediaType.name)
+            ?: throw IllegalStateException("Entry not found for mediaId: ${previous.mediaId}")
+
+        val restored = existing.copy(
+            status = previous.status.name,
+            progress = previous.progress,
+            progressVolumes = previous.progressVolumes,
+            repeatCount = previous.repeatCount,
+            startDate = previous.startDate,
+            finishDate = previous.finishDate,
+            updatedAt = System.currentTimeMillis(),
+            needsSync = true
+        )
+
+        mediaListDao.updateEntry(restored)
+        syncScheduler.requestSync()
+        restored.toDomain()
+    }
+
     override suspend fun updateCachedMediaStatus(
         mediaId: Int,
         mediaType: MediaType,

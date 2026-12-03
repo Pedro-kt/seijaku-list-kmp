@@ -35,6 +35,7 @@ import kotlinx.coroutines.flow.collectLatest
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import seijakulistkmp.shared.generated.resources.*
+import com.yumedev.seijakulistkmp.ui.components.AppSnackbarHost
 
 class LoginScreen : Screen {
     @Composable
@@ -125,7 +126,7 @@ fun LoginScreenContent(
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        snackbarHost = { SnackbarHost(snackbarHostState) },
+        snackbarHost = { AppSnackbarHost(snackbarHostState) },
         bottomBar = {
             Column(
                 modifier = Modifier

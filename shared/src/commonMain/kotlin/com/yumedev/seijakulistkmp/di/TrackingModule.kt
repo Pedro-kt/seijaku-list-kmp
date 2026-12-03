@@ -39,6 +39,7 @@ import com.yumedev.seijakulistkmp.features.tracking.domain.usecase.ReorderFavori
 import com.yumedev.seijakulistkmp.features.tracking.domain.usecase.ResolveAllImportConflictsUseCase
 import com.yumedev.seijakulistkmp.features.tracking.domain.usecase.ResolveImportConflictUseCase
 import com.yumedev.seijakulistkmp.features.tracking.domain.usecase.SetMediaAsFavoriteUseCase
+import com.yumedev.seijakulistkmp.features.tracking.domain.usecase.RestoreListEntryUseCase
 import com.yumedev.seijakulistkmp.features.tracking.domain.usecase.UpdateListEntryUseCase
 import com.yumedev.seijakulistkmp.features.tracking.presentation.animelist.UserAnimeListViewModel
 import com.yumedev.seijakulistkmp.features.tracking.presentation.mangalist.UserMangaListViewModel
@@ -91,6 +92,7 @@ val trackingModule = module {
 
     factoryOf(::AddToListUseCase)
     factoryOf(::UpdateListEntryUseCase)
+    factoryOf(::RestoreListEntryUseCase)
     factoryOf(::RemoveFromListUseCase)
     factoryOf(::GetMediaListUseCase)
     factoryOf(::GetListEntryUseCase)

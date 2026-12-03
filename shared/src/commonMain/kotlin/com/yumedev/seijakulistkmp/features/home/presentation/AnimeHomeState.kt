@@ -5,6 +5,7 @@ import com.yumedev.seijakulistkmp.features.home.presentation.model.AnimeCardItem
 import com.yumedev.seijakulistkmp.features.home.presentation.model.ErrorUiModel
 import com.yumedev.seijakulistkmp.features.home.presentation.model.FeaturedMediaItem
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListEntry
+import com.yumedev.seijakulistkmp.features.tracking.presentation.components.ProgressUndoInfo
 
 data class AnimeHomeState(
     val featuredAnime: List<FeaturedMediaItem> = emptyList(),
@@ -32,7 +33,8 @@ data class AnimeHomeState(
     val selectedMediaDetail: MediaDetail? = null,
     val selectedMediaListEntry: MediaListEntry? = null,
     val isBottomSheetVisible: Boolean = false,
-    val isLoadingBottomSheet: Boolean = false
+    val isLoadingBottomSheet: Boolean = false,
+    val undoInfo: ProgressUndoInfo? = null
 ) {
     val hasInitialData: Boolean
         get() = featuredAnime.isNotEmpty() &&

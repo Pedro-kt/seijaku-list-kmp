@@ -62,9 +62,11 @@ import dev.seyfarth.tablericons.outlined.DeviceTv
 import dev.seyfarth.tablericons.outlined.Search
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import com.yumedev.seijakulistkmp.features.tracking.presentation.components.progressUndoMessage
 import org.koin.compose.viewmodel.koinViewModel
 import seijakulistkmp.shared.generated.resources.*
 import com.yumedev.seijakulistkmp.ui.theme.ResponsiveTheme
+import com.yumedev.seijakulistkmp.ui.components.AppSnackbarHost
 
 class HomeScreen : Screen {
     @Composable
@@ -121,6 +123,36 @@ fun HomeScreenContent(
     val mangaState by mangaViewModel.state.collectAsState()
 
     var selectedTabIndex by remember { mutableStateOf(0) }
+    val snackbarHostState = remember { SnackbarHostState() }
+    val undoLabel = stringResource(Res.string.progress_undo)
+
+    LaunchedEffect(animeState.undoInfo) {
+        val info = animeState.undoInfo ?: return@LaunchedEffect
+        val result = snackbarHostState.showSnackbar(
+            message = progressUndoMessage(info),
+            actionLabel = undoLabel,
+            duration = SnackbarDuration.Long
+        )
+        if (result == SnackbarResult.ActionPerformed) {
+            animeViewModel.undoLastChange()
+        } else {
+            animeViewModel.clearUndo()
+        }
+    }
+
+    LaunchedEffect(mangaState.undoInfo) {
+        val info = mangaState.undoInfo ?: return@LaunchedEffect
+        val result = snackbarHostState.showSnackbar(
+            message = progressUndoMessage(info),
+            actionLabel = undoLabel,
+            duration = SnackbarDuration.Long
+        )
+        if (result == SnackbarResult.ActionPerformed) {
+            mangaViewModel.undoLastChange()
+        } else {
+            mangaViewModel.clearUndo()
+        }
+    }
     val pagerState = rememberPagerState(pageCount = { 2 })
     val animeScrollState = rememberLazyListState()
     val mangaScrollState = rememberLazyListState()
@@ -149,6 +181,7 @@ fun HomeScreenContent(
     val responsive = ResponsiveTheme.values
 
     Scaffold(
+        snackbarHost = { AppSnackbarHost(snackbarHostState) },
         topBar = {
             HomeTopAppBar(
                 isScrolled = isScrolled,
@@ -492,6 +525,7 @@ private fun AnimeTabContent(
                 currentStartDate = listEntry?.startDate,
                 currentRewatches = listEntry?.repeatCount ?: 0,
                 currentPriority = listEntry?.priority ?: com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListPriority.MEDIUM,
+                latestReleased = viewModel.selectedLatestReleased(),
                 onDismiss = { viewModel.dismissBottomSheet() },
                 onSave = { status, progress, progressVolumes, score, note, startDate, rewatches, priority ->
                     viewModel.saveToList(status, progress, progressVolumes, score, note, startDate, rewatches, priority)

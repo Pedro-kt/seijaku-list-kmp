@@ -14,6 +14,12 @@ import com.yumedev.seijakulistkmp.features.settings.domain.usecase.SetCardTypeUs
 import com.yumedev.seijakulistkmp.features.tracking.domain.usecase.GetListStatsUseCase
 import com.yumedev.seijakulistkmp.features.tracking.domain.usecase.GetMediaListUseCase
 import com.yumedev.seijakulistkmp.features.tracking.domain.usecase.RemoveFromListUseCase
+import com.yumedev.seijakulistkmp.features.tracking.domain.usecase.RestoreListEntryUseCase
+import com.yumedev.seijakulistkmp.features.tracking.domain.validator.MediaListValidator
+import com.yumedev.seijakulistkmp.features.tracking.presentation.components.ProgressUndoInfo
+import com.yumedev.seijakulistkmp.features.tracking.presentation.components.isProgressJump
+import com.yumedev.seijakulistkmp.features.tracking.presentation.components.progressUndoInfo
+import com.yumedev.seijakulistkmp.features.tracking.presentation.components.validationMessageKey
 import com.yumedev.seijakulistkmp.features.tracking.domain.usecase.UpdateListEntryUseCase
 import com.yumedev.seijakulistkmp.features.tracking.presentation.components.MediaListCardType
 import kotlinx.coroutines.Job
@@ -29,13 +35,15 @@ class UserAnimeListViewModel(
     private val updateListEntryUseCase: UpdateListEntryUseCase,
     private val removeFromListUseCase: RemoveFromListUseCase,
     private val getCardTypeUseCase: GetCardTypeUseCase,
-    private val setCardTypeUseCase: SetCardTypeUseCase
+    private val setCardTypeUseCase: SetCardTypeUseCase,
+    private val restoreListEntryUseCase: RestoreListEntryUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(UserAnimeListUiState())
     val uiState: StateFlow<UserAnimeListUiState> = _uiState.asStateFlow()
 
     private val updatingMediaIds = mutableSetOf<Int>()
+    private var undoSnapshot: MediaListEntry? = null
 
     private var listObservationJob: Job? = null
 
@@ -81,6 +89,8 @@ class UserAnimeListViewModel(
             is UserAnimeListEvent.Refresh -> refresh()
             UserAnimeListEvent.ClearError -> clearError()
             UserAnimeListEvent.ClearSuccessMessage -> clearSuccessMessage()
+            UserAnimeListEvent.UndoLastChange -> undoLastChange()
+            UserAnimeListEvent.ClearUndo -> clearUndo()
         }
     }
 
@@ -238,19 +248,19 @@ class UserAnimeListViewModel(
                     return@launch
                 }
 
-                val maxProgress = entry.mediaInfo?.totalEpisodes
+                val update = MediaListValidator.resolveIncrement(
+                    currentStatus = entry.status,
+                    currentProgress = entry.progress,
+                    total = entry.mediaInfo?.totalEpisodes,
+                    mediaStatus = entry.mediaInfo?.mediaStatus ?: entry.mediaStatus
+                )
 
-                if (maxProgress == null || entry.progress < maxProgress) {
-                    val newProgress = entry.progress + 1
-
-                    val shouldComplete = maxProgress != null && newProgress >= maxProgress
-                    val newStatus = if (shouldComplete) MediaListStatus.COMPLETED else null
-
+                if (update != null) {
                     when (val result = updateListEntryUseCase(
                         mediaId = mediaId,
                         mediaType = MediaType.ANIME,
-                        progress = newProgress,
-                        status = newStatus
+                        progress = update.progress,
+                        status = update.status
                     )) {
                         is Result.Success -> {
                         }
@@ -321,6 +331,18 @@ class UserAnimeListViewModel(
         viewModelScope.launch {
             val editingEntry = _uiState.value.editingEntry ?: return@launch
 
+            val validation = MediaListValidator.validateStatusProgressConsistency(
+                newStatus = status,
+                newProgress = progress,
+                total = editingEntry.mediaInfo?.totalEpisodes,
+                mediaStatus = editingEntry.mediaInfo?.mediaStatus ?: editingEntry.mediaStatus
+            )
+            val hasProgressChange = progress != editingEntry.progress || status != editingEntry.status
+            if (hasProgressChange && validation is MediaListValidator.ValidationResult.Invalid) {
+                _uiState.update { it.copy(successMessage = validationMessageKey(validation.error)) }
+                return@launch
+            }
+
             when (val result = updateListEntryUseCase(
                 mediaId = editingEntry.mediaId,
                 mediaType = MediaType.ANIME,
@@ -334,11 +356,18 @@ class UserAnimeListViewModel(
                 priority = priority
             )) {
                 is Result.Success -> {
+                    val isJump = isProgressJump(editingEntry, progress, progressVolumes)
+                    if (isJump) undoSnapshot = editingEntry
                     _uiState.update {
                         it.copy(
                             isEditBottomSheetVisible = false,
                             editingEntry = null,
-                            successMessage = "list_updated_success"
+                            successMessage = if (isJump) null else "list_updated_success",
+                            undoInfo = if (isJump) {
+                                progressUndoInfo(editingEntry, progress, progressVolumes, status, editingEntry.mediaInfo?.title)
+                            } else {
+                                it.undoInfo
+                            }
                         )
                     }
                 }
@@ -351,6 +380,25 @@ class UserAnimeListViewModel(
                 }
             }
         }
+    }
+
+    private fun undoLastChange() {
+        val snapshot = undoSnapshot ?: return
+        undoSnapshot = null
+        _uiState.update { it.copy(undoInfo = null) }
+        viewModelScope.launch {
+            val result = restoreListEntryUseCase(snapshot)
+            if (result is Result.Failure) {
+                _uiState.update {
+                    it.copy(successMessage = result.exception.message ?: "Failed to undo")
+                }
+            }
+        }
+    }
+
+    private fun clearUndo() {
+        undoSnapshot = null
+        _uiState.update { it.copy(undoInfo = null) }
     }
 
     private fun clearError() {
@@ -402,7 +450,8 @@ data class UserAnimeListUiState(
     val cardType: MediaListCardType = MediaListCardType.Compact,
     val isLoading: Boolean = true,
     val error: String? = null,
-    val successMessage: String? = null
+    val successMessage: String? = null,
+    val undoInfo: ProgressUndoInfo? = null
 )
 
 sealed class UserAnimeListEvent {
@@ -432,4 +481,6 @@ sealed class UserAnimeListEvent {
     data object Refresh : UserAnimeListEvent()
     data object ClearError : UserAnimeListEvent()
     data object ClearSuccessMessage : UserAnimeListEvent()
+    data object UndoLastChange : UserAnimeListEvent()
+    data object ClearUndo : UserAnimeListEvent()
 }
