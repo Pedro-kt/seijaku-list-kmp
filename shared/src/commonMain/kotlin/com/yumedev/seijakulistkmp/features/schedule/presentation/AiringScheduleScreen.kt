@@ -73,6 +73,7 @@ import org.koin.compose.viewmodel.koinViewModel
 import seijakulistkmp.shared.generated.resources.Res
 import seijakulistkmp.shared.generated.resources.*
 import com.yumedev.seijakulistkmp.ui.theme.ResponsiveTheme
+import com.yumedev.seijakulistkmp.ui.components.AppSnackbarHost
 
 class AiringScheduleScreen : Screen {
     @Composable
@@ -181,7 +182,7 @@ fun AiringScheduleScreenContent(
                 }
             }
         },
-        snackbarHost = { SnackbarHost(snackbarHostState) }
+        snackbarHost = { AppSnackbarHost(snackbarHostState) }
     ) { paddingValues ->
         Column(
             modifier = Modifier
