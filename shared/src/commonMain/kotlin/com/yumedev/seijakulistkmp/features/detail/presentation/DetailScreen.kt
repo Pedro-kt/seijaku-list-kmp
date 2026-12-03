@@ -16,6 +16,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
@@ -33,6 +35,10 @@ import com.yumedev.seijakulistkmp.features.detail.presentation.model.DetailStrin
 import com.yumedev.seijakulistkmp.features.detail.presentation.model.MediaDetailUiModel
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListPriority
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListStatus
+import com.yumedev.seijakulistkmp.features.tracking.domain.validator.MediaListValidator
+import com.yumedev.seijakulistkmp.features.tracking.presentation.components.progressUndoMessage
+import androidx.compose.runtime.saveable.rememberSaveable
+import kotlinx.coroutines.launch
 import dev.seyfarth.tablericons.TablerIcons
 import dev.seyfarth.tablericons.outlined.AlertCircle
 import org.jetbrains.compose.resources.stringResource
@@ -63,6 +69,8 @@ data class DetailScreen(
         val validationProgressNegative = stringResource(Res.string.detail_validation_progress_negative)
         val validationProgressExceedsMax = stringResource(Res.string.detail_validation_progress_exceeds_max)
         val validationProgressExceedsTotal = stringResource(Res.string.detail_validation_progress_exceeds_total)
+        val undoLabel = stringResource(Res.string.progress_undo)
+        val undoScope = rememberCoroutineScope()
 
         LaunchedEffect(mediaId, mediaType) {
             viewModel.loadMediaDetail(mediaId, mediaType)
@@ -111,6 +119,19 @@ data class DetailScreen(
                     is DetailEvent.NavigateBack -> {
                         navigator.pop()
                     }
+                    is DetailEvent.ShowUndo -> {
+                        undoScope.launch {
+                            snackbarHostState.currentSnackbarData?.dismiss()
+                            val result = snackbarHostState.showSnackbar(
+                                message = progressUndoMessage(event.info),
+                                actionLabel = undoLabel,
+                                duration = SnackbarDuration.Long
+                            )
+                            if (result == SnackbarResult.ActionPerformed) {
+                                viewModel.undoLastJump()
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -136,6 +157,7 @@ data class DetailScreen(
                     mediaDetail = mediaDetailUi,
                     listEntry = state.listEntry,
                     temporaryProgress = state.temporaryProgress,
+                    latestReleased = state.latestReleased,
                     showDeleteDialog = state.showDeleteDialog,
                     snackbarHostState = snackbarHostState,
                     onBackClick = { navigator.pop() },
@@ -155,6 +177,8 @@ data class DetailScreen(
                     },
                     onProgressAction = { viewModel.performProgressAction() },
                     onDecrementProgress = { viewModel.decrementProgress() },
+                    onSetProgress = { target -> viewModel.setProgressTo(target) },
+                    onCatchUp = { viewModel.catchUp() },
                     onStatusChange = { status -> viewModel.changeStatus(status) },
                     onDeleteClick = { viewModel.showDeleteDialog() },
                     onDismissDeleteDialog = { viewModel.dismissDeleteDialog() },
@@ -424,6 +448,7 @@ fun DetailScreenContent(
     mediaDetail: MediaDetailUiModel,
     listEntry: com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListEntry?,
     temporaryProgress: Int?,
+    latestReleased: Int?,
     showDeleteDialog: Boolean,
     snackbarHostState: SnackbarHostState,
     onBackClick: () -> Unit,
@@ -433,6 +458,8 @@ fun DetailScreenContent(
     onSaveToList: (MediaListStatus, Int, Int?, Float?, String, String?, Int, MediaListPriority) -> Unit,
     onProgressAction: () -> Unit,
     onDecrementProgress: () -> Unit,
+    onSetProgress: (Int) -> Unit,
+    onCatchUp: () -> Unit,
     onStatusChange: (MediaListStatus) -> Unit,
     onDeleteClick: () -> Unit,
     onDismissDeleteDialog: () -> Unit,
@@ -447,6 +474,38 @@ fun DetailScreenContent(
     modifier: Modifier = Modifier
 ) {
     var showAddToListBottomSheet by remember { mutableStateOf(false) }
+    var showProgressInput by rememberSaveable { mutableStateOf(false) }
+    val coreMediaType = when (mediaDetail.type) {
+        MediaType.ANIME -> com.yumedev.seijakulistkmp.core.domain.model.MediaType.ANIME
+        MediaType.MANGA -> com.yumedev.seijakulistkmp.core.domain.model.MediaType.MANGA
+    }
+
+    if (showProgressInput && listEntry != null) {
+        val total = when (coreMediaType) {
+            com.yumedev.seijakulistkmp.core.domain.model.MediaType.ANIME -> mediaDetail.totalEpisodes
+            com.yumedev.seijakulistkmp.core.domain.model.MediaType.MANGA -> mediaDetail.totalChapters
+        }
+        ProgressInputDialog(
+            title = stringResource(
+                when (coreMediaType) {
+                    com.yumedev.seijakulistkmp.core.domain.model.MediaType.ANIME -> Res.string.progress_input_title_episode
+                    com.yumedev.seijakulistkmp.core.domain.model.MediaType.MANGA -> Res.string.progress_input_title_chapter
+                }
+            ),
+            initialValue = temporaryProgress ?: listEntry.progress,
+            max = MediaListValidator.getMaxAllowedProgress(total, mediaDetail.status, latestReleased),
+            unit = when (coreMediaType) {
+                com.yumedev.seijakulistkmp.core.domain.model.MediaType.ANIME -> stringResource(Res.string.episodes_suffix)
+                com.yumedev.seijakulistkmp.core.domain.model.MediaType.MANGA -> stringResource(Res.string.chapters_short).lowercase()
+            },
+            total = total,
+            onConfirm = { target ->
+                showProgressInput = false
+                onSetProgress(target)
+            },
+            onDismiss = { showProgressInput = false }
+        )
+    }
     val scrollState = rememberScrollState()
 
     if (showDeleteDialog) {
@@ -472,6 +531,8 @@ fun DetailScreenContent(
         )
     }
     val responsive = ResponsiveTheme.values
+    val density = LocalDensity.current
+    var progressCardHeight by remember { mutableStateOf(0.dp) }
 
     val imageColors = rememberImageColors(
         imageUrl = mediaDetail.coverImageUrl,
@@ -495,7 +556,14 @@ fun DetailScreenContent(
                 backgroundColor = topBarColor
             )
         },
-        snackbarHost = { SnackbarHost(snackbarHostState) },
+        snackbarHost = {
+            SnackbarHost(
+                hostState = snackbarHostState,
+                modifier = Modifier.padding(
+                    bottom = if (listEntry != null) progressCardHeight + responsive.mediumPadding else 0.dp
+                )
+            )
+        },
         modifier = modifier
     ) { paddingValues ->
         Box(
@@ -586,15 +654,21 @@ fun DetailScreenContent(
                     totalEpisodes = mediaDetail.totalEpisodes,
                     totalChapters = mediaDetail.totalChapters,
                     temporaryProgress = temporaryProgress,
+                    latestReleased = latestReleased,
                     onProgressAction = onProgressAction,
                     onDecrementProgress = onDecrementProgress,
                     onStatusSelected = onStatusChange,
                     onEditClick = { showAddToListBottomSheet = true },
+                    onWriteProgress = { showProgressInput = true },
+                    onCatchUp = onCatchUp,
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
                         .padding(horizontal = responsive.horizontalPadding)
                         .padding(bottom = responsive.mediumPadding)
                         .zIndex(1f)
+                        .onSizeChanged { size ->
+                            progressCardHeight = with(density) { size.height.toDp() }
+                        }
                 )
             }
         }
@@ -618,6 +692,7 @@ fun DetailScreenContent(
                 currentStartDate = listEntry?.startDate,
                 currentRewatches = listEntry?.repeatCount ?: 0,
                 currentPriority = listEntry?.priority ?: MediaListPriority.MEDIUM,
+                latestReleased = latestReleased,
                 onDismiss = { showAddToListBottomSheet = false },
                 onSave = { status, progress, progressVolumes, score, note, startDate, rewatches, priority ->
                     onSaveToList(status, progress, progressVolumes, score, note, startDate, rewatches, priority)

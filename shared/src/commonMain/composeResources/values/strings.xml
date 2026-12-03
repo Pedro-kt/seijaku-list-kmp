@@ -741,4 +741,15 @@
 
     <string name="achievement_special_after_school_name">After School Tea Time</string>
     <string name="achievement_special_after_school_description">Light music club memories never fade</string>
+    <string name="progress_input_title_episode">Set episode</string>
+    <string name="progress_input_title_chapter">Set chapter</string>
+    <string name="progress_input_max">Max: %1$d</string>
+    <string name="catch_up_chip">Catch up (ep. %1$d)</string>
+    <string name="progress_unit_episode">Ep.</string>
+    <string name="progress_unit_chapter">Ch.</string>
+    <string name="progress_unit_volume">Vol.</string>
+    <string name="progress_undo_change">%1$s %2$d → %3$d</string>
+    <string name="progress_undo_completed">Completed · %1$s %2$d</string>
+    <string name="progress_undo_with_title">%1$s: %2$s</string>
+    <string name="progress_undo">Undo</string>
 </resources>

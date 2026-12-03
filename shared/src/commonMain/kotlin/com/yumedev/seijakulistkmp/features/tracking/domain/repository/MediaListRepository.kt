@@ -49,6 +49,8 @@ interface MediaListRepository {
         mediaStatus: String
     ): Result<MediaListEntry>
 
+    suspend fun restoreProgress(previous: MediaListEntry): Result<MediaListEntry>
+
     suspend fun removeFromList(mediaId: Int, mediaType: MediaType): Result<Unit>
 
     suspend fun getEntry(mediaId: Int, mediaType: MediaType): Result<MediaListEntry?>

@@ -18,6 +18,11 @@ import com.yumedev.seijakulistkmp.features.tracking.domain.repository.MediaListR
 import com.yumedev.seijakulistkmp.features.tracking.domain.usecase.AddToListUseCase
 import com.yumedev.seijakulistkmp.features.tracking.domain.usecase.GetListEntryUseCase
 import com.yumedev.seijakulistkmp.features.tracking.domain.usecase.UpdateListEntryUseCase
+import com.yumedev.seijakulistkmp.features.tracking.domain.usecase.RestoreListEntryUseCase
+import com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListEntry
+import com.yumedev.seijakulistkmp.features.tracking.domain.validator.MediaListValidator
+import com.yumedev.seijakulistkmp.features.tracking.presentation.components.isProgressJump
+import com.yumedev.seijakulistkmp.features.tracking.presentation.components.progressUndoInfo
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -35,7 +40,8 @@ class MangaHomeViewModel(
     private val getListEntryUseCase: GetListEntryUseCase,
     private val mediaListRepository: MediaListRepository,
     private val mediaStringFormatter: MediaStringFormatter,
-    private val errorUiMapper: ErrorUiMapper
+    private val errorUiMapper: ErrorUiMapper,
+    private val restoreListEntryUseCase: RestoreListEntryUseCase
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(MangaHomeState())
@@ -44,6 +50,7 @@ class MangaHomeViewModel(
     private var mangaAutoScrollJob: Job? = null
     private var hasLoadedData = false
     private var isUpdating = false
+    private var undoSnapshot: MediaListEntry? = null
 
     companion object {
         private const val AUTO_SCROLL_DELAY_MS = 5000L
@@ -217,6 +224,16 @@ class MangaHomeViewModel(
             val currentDetail = _state.value.selectedMediaDetail ?: return@launch
             val existingEntry = _state.value.selectedMediaListEntry
 
+            val validation = MediaListValidator.validateStatusProgressConsistency(
+                newStatus = status,
+                newProgress = progress,
+                total = currentDetail.chapters,
+                mediaStatus = currentDetail.status
+            )
+            val hasProgressChange = existingEntry == null ||
+                progress != existingEntry.progress || status != existingEntry.status
+            if (hasProgressChange && validation is MediaListValidator.ValidationResult.Invalid) return@launch
+
             val mediaInfo = CachedMediaInfo(
                 title = currentDetail.title,
                 coverImage = currentDetail.coverImageUrl ?: currentDetail.bannerImageUrl,
@@ -261,8 +278,30 @@ class MangaHomeViewModel(
 
             result.onSuccess {
                 dismissBottomSheet()
+                if (existingEntry != null && isProgressJump(existingEntry, progress, progressVolumes)) {
+                    undoSnapshot = existingEntry
+                    _state.update {
+                        it.copy(
+                            undoInfo = progressUndoInfo(existingEntry, progress, progressVolumes, status, currentDetail.title)
+                        )
+                    }
+                }
             }
         }
+    }
+
+    fun undoLastChange() {
+        val snapshot = undoSnapshot ?: return
+        undoSnapshot = null
+        _state.update { it.copy(undoInfo = null) }
+        viewModelScope.launch {
+            restoreListEntryUseCase(snapshot)
+        }
+    }
+
+    fun clearUndo() {
+        undoSnapshot = null
+        _state.update { it.copy(undoInfo = null) }
     }
 
     fun dismissBottomSheet() {
@@ -292,17 +331,23 @@ class MangaHomeViewModel(
             isUpdating = true
 
             val entry = _state.value.continueReadingList.find { it.mediaId == mediaId }
-            val maxProgress = entry?.mediaInfo?.totalChapters
+            val update = entry?.let {
+                MediaListValidator.resolveIncrement(
+                    currentStatus = it.status,
+                    currentProgress = it.progress,
+                    total = it.mediaInfo?.totalChapters,
+                    mediaStatus = it.mediaInfo?.mediaStatus ?: it.mediaStatus
+                )
+            }
 
-            val shouldComplete = maxProgress != null && newProgress >= maxProgress
-            val newStatus = if (shouldComplete) MediaListStatus.COMPLETED else null
-
-            updateListEntryUseCase(
-                mediaId = mediaId,
-                mediaType = MediaType.MANGA,
-                progress = newProgress,
-                status = newStatus
-            )
+            if (update != null) {
+                updateListEntryUseCase(
+                    mediaId = mediaId,
+                    mediaType = MediaType.MANGA,
+                    progress = update.progress,
+                    status = update.status
+                )
+            }
 
             isUpdating = false
         }

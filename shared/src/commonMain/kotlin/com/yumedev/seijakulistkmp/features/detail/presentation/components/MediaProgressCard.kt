@@ -21,7 +21,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalIconButton
@@ -61,6 +64,8 @@ import dev.seyfarth.tablericons.TablerIcons
 import dev.seyfarth.tablericons.outlined.Check
 import dev.seyfarth.tablericons.outlined.Edit
 import dev.seyfarth.tablericons.outlined.Minus
+import dev.seyfarth.tablericons.outlined.Pencil
+import dev.seyfarth.tablericons.outlined.PlayerSkipForward
 import dev.seyfarth.tablericons.outlined.PlayerPlay
 import dev.seyfarth.tablericons.outlined.Plus
 import kotlinx.coroutines.delay
@@ -79,10 +84,13 @@ fun MediaProgressCard(
     totalEpisodes: Int?,
     totalChapters: Int?,
     temporaryProgress: Int?,
+    latestReleased: Int?,
     onProgressAction: () -> Unit,
     onDecrementProgress: () -> Unit,
     onStatusSelected: (MediaListStatus) -> Unit,
     onEditClick: () -> Unit,
+    onWriteProgress: () -> Unit,
+    onCatchUp: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val responsive = ResponsiveTheme.values
@@ -103,9 +111,14 @@ fun MediaProgressCard(
         currentStatus = entry.status,
         currentProgress = displayProgress,
         total = total,
-        mediaStatus = mediaStatus
+        mediaStatus = mediaStatus,
+        latestReleased = latestReleased
     )
     val canDecrement = MediaListValidator.canDecrementProgress(entry.status, displayProgress)
+    val canWriteProgress = MediaListValidator.canJumpProgress(entry.status)
+    val catchUpTarget = latestReleased?.takeIf {
+        mediaType == MediaType.ANIME && canWriteProgress && it > displayProgress
+    }
 
     AnimatedVisibility(
         visible = isVisible,
@@ -125,53 +138,80 @@ fun MediaProgressCard(
         ) + fadeOut(animationSpec = tween(durationMillis = 300)),
         modifier = modifier
     ) {
-        HorizontalFloatingToolbar(
-            expanded = true,
-            floatingActionButton = {
-                ProgressActionButton(
-                    action = progressAction,
-                    onClick = onProgressAction
-                )
-            },
-            modifier = Modifier.wrapContentWidth(),
-            shape = RoundedCornerShape(50),
-            colors = FloatingToolbarDefaults.standardFloatingToolbarColors(
-                toolbarContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh
-            ),
-            contentPadding = PaddingValues(
-                horizontal = responsive.mediumPadding,
-                vertical = responsive.smallPadding
-            )
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(responsive.smallSpacing)
         ) {
-            FilledTonalIconButton(
-                onClick = onDecrementProgress,
-                enabled = canDecrement,
-                modifier = Modifier.align(Alignment.CenterVertically)
-            ) {
-                Icon(
-                    imageVector = TablerIcons.Outlined.Minus,
-                    contentDescription = stringResource(Res.string.list_decrease)
+            AnimatedVisibility(visible = catchUpTarget != null) {
+                val target = catchUpTarget ?: 0
+                AssistChip(
+                    onClick = onCatchUp,
+                    label = { Text(stringResource(Res.string.catch_up_chip, target)) },
+                    leadingIcon = {
+                        Icon(
+                            imageVector = TablerIcons.Outlined.PlayerSkipForward,
+                            contentDescription = null,
+                            modifier = Modifier.size(AssistChipDefaults.IconSize)
+                        )
+                    },
+                    colors = AssistChipDefaults.assistChipColors(
+                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                        labelColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                        leadingIconContentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                    ),
+                    border = null
                 )
             }
-
-            ProgressStatusSelector(
-                status = entry.status,
-                mediaType = mediaType,
-                mediaStatus = mediaStatus,
-                displayProgress = displayProgress,
-                total = total,
-                onStatusSelected = onStatusSelected
-            )
-
-            IconButton(
-                onClick = onEditClick,
-                modifier = Modifier.align(Alignment.CenterVertically)
-            ) {
-                Icon(
-                    imageVector = TablerIcons.Outlined.Edit,
-                    contentDescription = stringResource(Res.string.list_edit_title),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+            HorizontalFloatingToolbar(
+                expanded = true,
+                floatingActionButton = {
+                    ProgressActionButton(
+                        action = progressAction,
+                        onClick = onProgressAction
+                    )
+                },
+                modifier = Modifier.wrapContentWidth(),
+                shape = RoundedCornerShape(50),
+                colors = FloatingToolbarDefaults.standardFloatingToolbarColors(
+                    toolbarContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+                ),
+                contentPadding = PaddingValues(
+                    horizontal = responsive.mediumPadding,
+                    vertical = responsive.smallPadding
                 )
+            ) {
+                FilledTonalIconButton(
+                    onClick = onDecrementProgress,
+                    enabled = canDecrement,
+                    modifier = Modifier.align(Alignment.CenterVertically)
+                ) {
+                    Icon(
+                        imageVector = TablerIcons.Outlined.Minus,
+                        contentDescription = stringResource(Res.string.list_decrease)
+                    )
+                }
+
+                ProgressStatusSelector(
+                    status = entry.status,
+                    mediaType = mediaType,
+                    mediaStatus = mediaStatus,
+                    displayProgress = displayProgress,
+                    total = total,
+                    canWriteProgress = canWriteProgress,
+                    onStatusSelected = onStatusSelected,
+                    onWriteProgress = onWriteProgress
+                )
+
+                IconButton(
+                    onClick = onEditClick,
+                    modifier = Modifier.align(Alignment.CenterVertically)
+                ) {
+                    Icon(
+                        imageVector = TablerIcons.Outlined.Edit,
+                        contentDescription = stringResource(Res.string.list_edit_title),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
         }
     }
@@ -228,7 +268,9 @@ private fun RowScope.ProgressStatusSelector(
     mediaStatus: String?,
     displayProgress: Int,
     total: Int?,
-    onStatusSelected: (MediaListStatus) -> Unit
+    canWriteProgress: Boolean,
+    onStatusSelected: (MediaListStatus) -> Unit,
+    onWriteProgress: () -> Unit
 ) {
     val responsive = ResponsiveTheme.values
     var showStatusMenu by remember { mutableStateOf(false) }
@@ -305,6 +347,31 @@ private fun RowScope.ProgressStatusSelector(
             expanded = showStatusMenu,
             onDismissRequest = { showStatusMenu = false }
         ) {
+            if (canWriteProgress) {
+                DropdownMenuItem(
+                    text = {
+                        Text(
+                            stringResource(
+                                when (mediaType) {
+                                    MediaType.ANIME -> Res.string.progress_input_title_episode
+                                    MediaType.MANGA -> Res.string.progress_input_title_chapter
+                                }
+                            )
+                        )
+                    },
+                    onClick = {
+                        showStatusMenu = false
+                        onWriteProgress()
+                    },
+                    leadingIcon = {
+                        Icon(
+                            imageVector = TablerIcons.Outlined.Pencil,
+                            contentDescription = null
+                        )
+                    }
+                )
+                HorizontalDivider()
+            }
             availableStatuses.forEach { option ->
                 val isSelected = option == status
                 DropdownMenuItem(
