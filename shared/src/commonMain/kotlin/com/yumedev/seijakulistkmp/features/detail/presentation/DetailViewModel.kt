@@ -2,6 +2,7 @@ package com.yumedev.seijakulistkmp.features.detail.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.yumedev.seijakulistkmp.core.common.ApplicationScope
 import com.yumedev.seijakulistkmp.core.domain.model.Result
 import com.yumedev.seijakulistkmp.core.error.ErrorMapper
 import com.yumedev.seijakulistkmp.features.detail.domain.model.Episode
@@ -19,12 +20,19 @@ import com.yumedev.seijakulistkmp.features.tracking.domain.model.CachedMediaInfo
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListPriority
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListStatus
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.ProgressAction
-import com.yumedev.seijakulistkmp.features.tracking.domain.model.ValidationError
 import com.yumedev.seijakulistkmp.features.tracking.domain.validator.MediaListValidator
 import com.yumedev.seijakulistkmp.features.tracking.domain.usecase.AddToListUseCase
 import com.yumedev.seijakulistkmp.features.tracking.domain.usecase.CheckInListUseCase
 import com.yumedev.seijakulistkmp.features.tracking.domain.usecase.GetListEntryUseCase
 import com.yumedev.seijakulistkmp.features.tracking.domain.usecase.RemoveFromListUseCase
+import com.yumedev.seijakulistkmp.features.tracking.domain.usecase.RestoreListEntryUseCase
+import com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListEntry
+import com.yumedev.seijakulistkmp.features.tracking.domain.model.ProgressUpdate
+import kotlinx.datetime.Clock
+import com.yumedev.seijakulistkmp.features.tracking.presentation.components.isProgressJump
+import com.yumedev.seijakulistkmp.features.tracking.presentation.components.progressUndoInfo
+import com.yumedev.seijakulistkmp.features.tracking.presentation.components.ProgressUndoInfo
+import com.yumedev.seijakulistkmp.features.tracking.presentation.components.validationMessageKey
 import com.yumedev.seijakulistkmp.features.tracking.domain.usecase.UpdateListEntryUseCase
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.first
@@ -54,19 +62,23 @@ class DetailViewModel(
     private val observeFavoriteEpisodesByMediaUseCase: ObserveFavoriteEpisodesByMediaUseCase,
     private val getCurrentProfileUseCase: GetCurrentProfileUseCase,
     private val getCurrentUserUseCase: GetCurrentUserUseCase,
-    private val checkAchievementsUseCase: CheckAchievementsUseCase
+    private val checkAchievementsUseCase: CheckAchievementsUseCase,
+    private val restoreListEntryUseCase: RestoreListEntryUseCase,
+    private val applicationScope: ApplicationScope
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(DetailState())
     val state: StateFlow<DetailState> = _state.asStateFlow()
 
-    private val _events = Channel<DetailEvent>()
+    private val _events = Channel<DetailEvent>(Channel.BUFFERED)
     val events: Flow<DetailEvent> = _events.receiveAsFlow()
 
     private var observeListEntryJob: Job? = null
     private var observeFavoriteEpisodesJob: Job? = null
     private var currentMediaId: Int? = null
     private var progressConfirmJob: Job? = null
+    private var latestReleasedRefreshJob: Job? = null
+    private var undoSnapshot: MediaListEntry? = null
     private val entryWriteMutex = Mutex()
 
     init {
@@ -109,6 +121,7 @@ class DetailViewModel(
                         error = null
                     )
                 }
+                refreshLatestReleased()
 
                 if (isInList) {
                     val entryResult = getListEntryUseCase(id, type.toCore())
@@ -218,7 +231,7 @@ class DetailViewModel(
         rewatches: Int,
         priority: MediaListPriority
     ) {
-        viewModelScope.launch {
+        applicationScope.launch {
             val currentDetail = _state.value.mediaDetail ?: return@launch
             val mediaType = currentDetail.type.toCore()
 
@@ -226,7 +239,7 @@ class DetailViewModel(
             val isChangingStatus = currentListEntry != null && currentListEntry.status != status
 
             if (isChangingStatus && !MediaListValidator.isStatusAllowed(status, currentDetail.status)) {
-                _events.send(DetailEvent.ShowError("detail_error_status_change|${currentDetail.status}"))
+                _events.trySend(DetailEvent.ShowError("detail_error_status_change|${currentDetail.status}"))
                 return@launch
             }
 
@@ -239,20 +252,21 @@ class DetailViewModel(
                 newStatus = status,
                 newProgress = progress,
                 total = total,
-                mediaStatus = currentDetail.status
+                mediaStatus = currentDetail.status,
+                latestReleased = _state.value.latestReleased.takeIf { currentListEntry?.progress != progress }
             )
             if (validation is MediaListValidator.ValidationResult.Invalid) {
-                _events.send(DetailEvent.ShowError(validationErrorKey(validation.error)))
+                _events.trySend(DetailEvent.ShowError(validationMessageKey(validation.error)))
                 return@launch
             }
 
             if (!MediaListValidator.isScoreValid(score)) {
-                _events.send(DetailEvent.ShowError("detail_error_invalid_score"))
+                _events.trySend(DetailEvent.ShowError("detail_error_invalid_score"))
                 return@launch
             }
 
             if (!MediaListValidator.isNoteLengthValid(note)) {
-                _events.send(DetailEvent.ShowError("detail_error_note_too_long"))
+                _events.trySend(DetailEvent.ShowError("detail_error_note_too_long"))
                 return@launch
             }
 
@@ -312,20 +326,18 @@ class DetailViewModel(
                             )
                         )
                     }
+                    if (currentListEntry != null && isProgressJump(currentListEntry, progress, progressVolumes)) {
+                        offerUndo(
+                            currentListEntry,
+                            progressUndoInfo(currentListEntry, progress, progressVolumes, status, null)
+                        )
+                    }
                 }
                 is Result.Failure -> {
-                    _events.send(DetailEvent.ShowError("detail_error_save_failed|${result.exception.message}"))
+                    _events.trySend(DetailEvent.ShowError("detail_error_save_failed|${result.exception.message}"))
                 }
             }
         }
-    }
-
-    private fun validationErrorKey(error: ValidationError): String = when (error) {
-        is ValidationError.ProgressNotZeroForPlanning -> "detail_validation_progress_zero_planning"
-        is ValidationError.ProgressNotCompleteForCompleted -> "detail_validation_progress_complete"
-        is ValidationError.ProgressNegative -> "detail_validation_progress_negative"
-        is ValidationError.ProgressExceedsMaxAllowed -> "detail_validation_progress_exceeds_max|${error.maxAllowed}"
-        is ValidationError.ProgressExceedsTotal -> "detail_validation_progress_exceeds_total"
     }
 
     private fun currentTotal(): Int? {
@@ -342,17 +354,19 @@ class DetailViewModel(
         val total = currentTotal()
         val currentProgress = _state.value.temporaryProgress ?: currentEntry.progress
 
+        val latestReleased = _state.value.latestReleased
         val action = MediaListValidator.getProgressAction(
             currentStatus = currentEntry.status,
             currentProgress = currentProgress,
             total = total,
-            mediaStatus = currentDetail.status
+            mediaStatus = currentDetail.status,
+            latestReleased = latestReleased
         )
 
         when (action) {
             ProgressAction.START -> updateEntryNow(
                 status = MediaListStatus.CURRENT,
-                progress = MediaListValidator.getStartProgress(total, currentDetail.status)
+                progress = MediaListValidator.getStartProgress(total, currentDetail.status, latestReleased)
             )
             ProgressAction.COMPLETE -> updateEntryNow(
                 status = MediaListStatus.COMPLETED,
@@ -380,7 +394,7 @@ class DetailViewModel(
 
         if (!MediaListValidator.isStatusAllowed(newStatus, currentDetail.status)) {
             viewModelScope.launch {
-                _events.send(DetailEvent.ShowError("detail_error_status_change|${currentDetail.status}"))
+                _events.trySend(DetailEvent.ShowError("detail_error_status_change|${currentDetail.status}"))
             }
             return
         }
@@ -393,18 +407,20 @@ class DetailViewModel(
             currentProgress = currentProgress,
             totalProgress = total
         )
-        val maxAllowed = MediaListValidator.getMaxAllowedProgress(total, currentDetail.status)
-        val newProgress = if (maxAllowed != null) adjustedProgress.coerceAtMost(maxAllowed) else adjustedProgress
+        val latestReleased = _state.value.latestReleased
+        val maxAllowed = MediaListValidator.getMaxAllowedProgress(total, currentDetail.status, latestReleased)
+        val newProgress = adjustedProgress.coerceAtMost(maxAllowed)
 
         val validation = MediaListValidator.validateStatusProgressConsistency(
             newStatus = newStatus,
             newProgress = newProgress,
             total = total,
-            mediaStatus = currentDetail.status
+            mediaStatus = currentDetail.status,
+            latestReleased = latestReleased
         )
         if (validation is MediaListValidator.ValidationResult.Invalid) {
             viewModelScope.launch {
-                _events.send(DetailEvent.ShowError(validationErrorKey(validation.error)))
+                _events.trySend(DetailEvent.ShowError(validationMessageKey(validation.error)))
             }
             return
         }
@@ -415,6 +431,108 @@ class DetailViewModel(
             repeatCount = if (shouldIncrementRewatches) currentEntry.repeatCount + 1 else null,
             progressVolumes = completedVolumes(newStatus)
         )
+    }
+
+    fun setProgressTo(target: Int) {
+        val currentEntry = _state.value.listEntry ?: return
+        val currentDetail = _state.value.mediaDetail ?: return
+        val update = MediaListValidator.resolveProgressJump(
+            currentStatus = currentEntry.status,
+            target = target,
+            total = currentTotal(),
+            mediaStatus = currentDetail.status,
+            latestReleased = _state.value.latestReleased
+        ) ?: return
+        if (update.progress == currentEntry.progress && update.status == null) {
+            discardPendingProgress()
+            return
+        }
+        applyProgressJump(currentEntry, update)
+    }
+
+    fun catchUp() {
+        val currentEntry = _state.value.listEntry ?: return
+        val target = _state.value.latestReleased ?: return
+        val currentProgress = _state.value.temporaryProgress ?: currentEntry.progress
+        if (target <= currentProgress) return
+        setProgressTo(target)
+    }
+
+    fun undoLastJump() {
+        val snapshot = undoSnapshot ?: return
+        undoSnapshot = null
+        discardPendingProgress()
+
+        applicationScope.launch {
+            val result = entryWriteMutex.withLock {
+                restoreListEntryUseCase(snapshot)
+            }
+            when (result) {
+                is Result.Success -> _state.update { it.copy(listEntry = result.data) }
+                is Result.Failure -> {
+                    _events.trySend(DetailEvent.ShowError("detail_error_save_failed|${result.exception.message}"))
+                }
+            }
+        }
+    }
+
+    private fun applyProgressJump(previous: MediaListEntry, update: ProgressUpdate) {
+        val currentDetail = _state.value.mediaDetail ?: return
+        val mediaType = currentDetail.type.toCore()
+        discardPendingProgress()
+
+        applicationScope.launch {
+            val result = entryWriteMutex.withLock {
+                updateListEntryUseCase(
+                    mediaId = currentDetail.id,
+                    mediaType = mediaType,
+                    status = update.status,
+                    progress = update.progress,
+                    progressVolumes = update.status?.let { completedVolumes(it) }
+                )
+            }
+
+            when (result) {
+                is Result.Success -> {
+                    _state.update { it.copy(listEntry = result.data) }
+                    offerUndo(previous, progressUndoInfo(previous, update.progress, null, update.status, null))
+                }
+                is Result.Failure -> {
+                    _events.trySend(DetailEvent.ShowError("detail_error_save_failed|${result.exception.message}"))
+                }
+            }
+        }
+    }
+
+    private fun offerUndo(previous: MediaListEntry, info: ProgressUndoInfo) {
+        undoSnapshot = previous
+        _events.trySend(DetailEvent.ShowUndo(info))
+    }
+
+    private fun refreshLatestReleased() {
+        latestReleasedRefreshJob?.cancel()
+        val detail = _state.value.mediaDetail ?: return
+        if (detail.type.toCore() != com.yumedev.seijakulistkmp.core.domain.model.MediaType.ANIME) {
+            _state.update { it.copy(latestReleased = null) }
+            return
+        }
+        val nextAiring = detail.nextAiringEpisode
+        val nowSeconds = Clock.System.now().epochSeconds
+        val latest = MediaListValidator.latestReleasedEpisode(
+            nextEpisode = nextAiring?.episode,
+            nextAiringAtSeconds = nextAiring?.airingAt,
+            total = detail.episodes,
+            mediaStatus = detail.status,
+            nowSeconds = nowSeconds
+        )
+        _state.update { it.copy(latestReleased = latest) }
+
+        val airingAt = nextAiring?.airingAt ?: return
+        if (airingAt <= nowSeconds) return
+        latestReleasedRefreshJob = viewModelScope.launch {
+            delay((airingAt - nowSeconds) * 1000L)
+            refreshLatestReleased()
+        }
     }
 
     private fun setTemporaryProgress(progress: Int) {
@@ -445,7 +563,7 @@ class DetailViewModel(
             return
         }
 
-        viewModelScope.launch {
+        applicationScope.launch {
             val result = entryWriteMutex.withLock {
                 updateListEntryUseCase(
                     mediaId = currentDetail.id,
@@ -472,7 +590,7 @@ class DetailViewModel(
                             currentState
                         }
                     }
-                    _events.send(DetailEvent.ShowError("detail_error_save_failed|${result.exception.message}"))
+                    _events.trySend(DetailEvent.ShowError("detail_error_save_failed|${result.exception.message}"))
                 }
             }
         }
@@ -494,7 +612,7 @@ class DetailViewModel(
         val mediaType = currentDetail.type.toCore()
         discardPendingProgress()
 
-        viewModelScope.launch {
+        applicationScope.launch {
             val result = entryWriteMutex.withLock {
                 updateListEntryUseCase(
                     mediaId = currentDetail.id,
@@ -511,7 +629,7 @@ class DetailViewModel(
                     _state.update { it.copy(listEntry = result.data) }
                 }
                 is Result.Failure -> {
-                    _events.send(DetailEvent.ShowError("detail_error_save_failed|${result.exception.message}"))
+                    _events.trySend(DetailEvent.ShowError("detail_error_save_failed|${result.exception.message}"))
                 }
             }
         }
@@ -542,13 +660,20 @@ class DetailViewModel(
 
             when (result) {
                 is Result.Success -> {
-                    _events.send(DetailEvent.NavigateBack)
+                    _events.trySend(DetailEvent.NavigateBack)
                 }
                 is Result.Failure -> {
-                    _events.send(DetailEvent.ShowError("detail_error_delete_failed|${result.exception.message}"))
+                    _events.trySend(DetailEvent.ShowError("detail_error_delete_failed|${result.exception.message}"))
                 }
             }
         }
+    }
+
+    override fun onCleared() {
+        if (progressConfirmJob?.isActive == true) {
+            confirmProgress()
+        }
+        super.onCleared()
     }
 
     private companion object {

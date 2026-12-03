@@ -24,6 +24,7 @@ import com.yumedev.seijakulistkmp.core.domain.model.MediaType as CoreMediaType
 import com.yumedev.seijakulistkmp.features.detail.domain.model.MediaType
 import com.yumedev.seijakulistkmp.features.detail.presentation.DetailScreen
 import com.yumedev.seijakulistkmp.core.utils.rememberToastManager
+import com.yumedev.seijakulistkmp.features.tracking.presentation.components.progressUndoMessage
 import com.yumedev.seijakulistkmp.features.detail.presentation.components.AddToListBottomSheet
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListStatus
 import com.yumedev.seijakulistkmp.features.tracking.presentation.components.AnimatedSearchBar
@@ -67,9 +68,11 @@ fun UserAnimeListScreenContent(
 ) {
     val responsive = ResponsiveTheme.values
     val toastManager = rememberToastManager()
+    val snackbarHostState = remember { SnackbarHostState() }
     val focusManager = LocalFocusManager.current
 
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(Res.string.my_anime_list)) },
@@ -206,6 +209,26 @@ fun UserAnimeListScreenContent(
     val deleteSuccessMessage = stringResource(Res.string.list_deleted_success)
     val statusUpdatedMessage = stringResource(Res.string.list_status_updated)
     val listUpdatedMessage = stringResource(Res.string.list_updated_success)
+    val validationProgressZeroPlanning = stringResource(Res.string.detail_validation_progress_zero_planning)
+    val validationProgressComplete = stringResource(Res.string.detail_validation_progress_complete)
+    val validationProgressNegative = stringResource(Res.string.detail_validation_progress_negative)
+    val validationProgressExceedsMax = stringResource(Res.string.detail_validation_progress_exceeds_max)
+    val validationProgressExceedsTotal = stringResource(Res.string.detail_validation_progress_exceeds_total)
+    val undoLabel = stringResource(Res.string.progress_undo)
+
+    LaunchedEffect(uiState.undoInfo) {
+        val info = uiState.undoInfo ?: return@LaunchedEffect
+        val result = snackbarHostState.showSnackbar(
+            message = progressUndoMessage(info),
+            actionLabel = undoLabel,
+            duration = SnackbarDuration.Long
+        )
+        if (result == SnackbarResult.ActionPerformed) {
+            onEvent(UserAnimeListEvent.UndoLastChange)
+        } else {
+            onEvent(UserAnimeListEvent.ClearUndo)
+        }
+    }
 
     LaunchedEffect(uiState.successMessage) {
         uiState.successMessage?.let { messageKey ->
@@ -213,7 +236,15 @@ fun UserAnimeListScreenContent(
                 "list_deleted_success" -> deleteSuccessMessage
                 "list_status_updated" -> statusUpdatedMessage
                 "list_updated_success" -> listUpdatedMessage
-                else -> messageKey
+                "detail_validation_progress_zero_planning" -> validationProgressZeroPlanning
+                "detail_validation_progress_complete" -> validationProgressComplete
+                "detail_validation_progress_negative" -> validationProgressNegative
+                "detail_validation_progress_exceeds_total" -> validationProgressExceedsTotal
+                else -> if (messageKey.startsWith("detail_validation_progress_exceeds_max|")) {
+                    validationProgressExceedsMax.replace("%1\$d", messageKey.substringAfter("|"))
+                } else {
+                    messageKey
+                }
             }
             toastManager.showToast(message)
             onEvent(UserAnimeListEvent.ClearSuccessMessage)
@@ -236,7 +267,7 @@ fun UserAnimeListScreenContent(
             AddToListBottomSheet(
                 mediaTitle = entry.mediaInfo?.title ?: "",
                 mediaType = CoreMediaType.ANIME,
-                mediaStatus = null,
+                mediaStatus = entry.mediaInfo?.mediaStatus ?: entry.mediaStatus,
                 totalEpisodes = entry.mediaInfo?.totalEpisodes,
                 totalChapters = null,
                 totalVolumes = null,

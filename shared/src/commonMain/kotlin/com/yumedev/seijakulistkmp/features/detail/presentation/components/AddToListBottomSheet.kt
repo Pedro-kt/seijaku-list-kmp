@@ -15,6 +15,7 @@ import com.yumedev.seijakulistkmp.core.domain.model.MediaType
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListPriority
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListStatus
 import com.yumedev.seijakulistkmp.features.tracking.domain.validator.MediaListValidator
+import com.yumedev.seijakulistkmp.features.tracking.presentation.components.ProgressNumberField
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import dev.seyfarth.tablericons.TablerIcons
@@ -127,6 +128,7 @@ fun AddToListBottomSheet(
     currentStartDate: String? = null,
     currentRewatches: Int = 0,
     currentPriority: MediaListPriority = MediaListPriority.MEDIUM,
+    latestReleased: Int? = null,
     onDismiss: () -> Unit,
     onSave: (
         status: MediaListStatus,
@@ -143,7 +145,13 @@ fun AddToListBottomSheet(
 ) {
     val isAnime = mediaType == MediaType.ANIME
     val totalProgress = if (isAnime) totalEpisodes else totalChapters
-    val maxProgress = MediaListValidator.getMaxAllowedProgress(totalProgress, mediaStatus)
+    val maxProgress = MediaListValidator.getMaxAllowedProgress(totalProgress, mediaStatus, latestReleased)
+    val maxVolumes = maxOf(
+        totalVolumes ?: MediaListValidator.MAX_UNKNOWN_PROGRESS,
+        currentProgressVolumes ?: 0
+    )
+    var isProgressInputValid by remember { mutableStateOf(true) }
+    var isVolumesInputValid by remember { mutableStateOf(true) }
 
     val sheetState = rememberModalBottomSheetState(
         skipPartiallyExpanded = true
@@ -350,27 +358,32 @@ fun AddToListBottomSheet(
 
                         Spacer(modifier = Modifier.width(responsive.largePadding))
 
-                        Text(
-                            text = buildString {
-                                append(progress)
-                                append(" / ")
-                                append(maxProgress?.toString() ?: "-")
-                                append(" ")
-                                append(if (isAnime) "ep" else "cap")
+                        ProgressNumberField(
+                            value = progress,
+                            max = maxProgress,
+                            onValueChange = { progress = it },
+                            unit = if (isAnime) {
+                                stringResource(Res.string.episodes_suffix)
+                            } else {
+                                stringResource(Res.string.chapters_short).lowercase()
                             },
-                            style = MaterialTheme.typography.headlineMedium,
-                            fontWeight = FontWeight.Bold
+                            total = totalProgress,
+                            accessibilityLabel = stringResource(
+                                if (isAnime) Res.string.list_episodes_watched else Res.string.list_chapters_read
+                            ),
+                            enabled = selectedStatus != MediaListStatus.COMPLETED,
+                            onValidityChange = { isProgressInputValid = it }
                         )
 
                         Spacer(modifier = Modifier.width(responsive.largePadding))
 
                         FilledIconButton(
                             onClick = {
-                                if (maxProgress == null || progress < maxProgress) {
+                                if (progress < maxProgress) {
                                     progress++
                                 }
                             },
-                            enabled = selectedStatus != MediaListStatus.COMPLETED && (maxProgress == null || progress < maxProgress),
+                            enabled = selectedStatus != MediaListStatus.COMPLETED && progress < maxProgress,
                             modifier = Modifier.size(responsive.minTouchTarget),
                             shape = CircleShape,
                             colors = IconButtonDefaults.filledIconButtonColors(
@@ -385,12 +398,12 @@ fun AddToListBottomSheet(
                         }
                     }
 
-                    if (maxProgress != null && maxProgress > 0) {
+                    if (totalProgress != null && totalProgress > 0) {
                         Column(
                             verticalArrangement = Arrangement.spacedBy(responsive.smallSpacing)
                         ) {
                             LinearProgressIndicator(
-                                progress = { (progress.toFloat() / maxProgress.toFloat()).coerceIn(0f, 1f) },
+                                progress = { (progress.toFloat() / totalProgress.toFloat()).coerceIn(0f, 1f) },
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .height(responsive.smallSpacing)
@@ -403,7 +416,7 @@ fun AddToListBottomSheet(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.End
                             ) {
-                                val percentage = ((progress.toFloat() / maxProgress.toFloat()) * 100).toInt()
+                                val percentage = ((progress.toFloat() / totalProgress.toFloat()) * 100).toInt().coerceIn(0, 100)
                                 Text(
                                     text = "$percentage%",
                                     style = MaterialTheme.typography.labelSmall,
@@ -448,24 +461,24 @@ fun AddToListBottomSheet(
 
                         Spacer(modifier = Modifier.width(responsive.largePadding))
 
-                        Text(
-                            text = buildString {
-                                append(progressVolumes)
-                                append(" / ")
-                                append(totalVolumes?.toString() ?: "-")
-                                append(" vol")
-                            },
-                            style = MaterialTheme.typography.headlineMedium,
-                            fontWeight = FontWeight.Bold
+                        ProgressNumberField(
+                            value = progressVolumes,
+                            max = maxVolumes,
+                            onValueChange = { progressVolumes = it },
+                            unit = stringResource(Res.string.volumes_short).lowercase(),
+                            total = totalVolumes,
+                            accessibilityLabel = stringResource(Res.string.list_volumes_read),
+                            enabled = selectedStatus != MediaListStatus.COMPLETED,
+                            onValidityChange = { isVolumesInputValid = it }
                         )
 
                         Spacer(modifier = Modifier.width(responsive.largePadding))
 
                         FilledIconButton(
                             onClick = {
-                                progressVolumes++
+                                if (progressVolumes < maxVolumes) progressVolumes++
                             },
-                            enabled = selectedStatus != MediaListStatus.COMPLETED && (totalVolumes == null || progressVolumes < totalVolumes),
+                            enabled = selectedStatus != MediaListStatus.COMPLETED && progressVolumes < maxVolumes,
                             modifier = Modifier.size(responsive.minTouchTarget),
                             shape = CircleShape,
                             colors = IconButtonDefaults.filledIconButtonColors(
@@ -681,6 +694,8 @@ fun AddToListBottomSheet(
                             )
                             onDismiss()
                         },
+                        enabled = !shouldShowProgress(selectedStatus) ||
+                            (isProgressInputValid && (isAnime || isVolumesInputValid)),
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(responsive.xlargePadding),
                         colors = ButtonDefaults.buttonColors(

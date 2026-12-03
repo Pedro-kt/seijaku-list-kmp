@@ -731,4 +731,15 @@
 
     <string name="achievement_special_after_school_name">Hora del Té Después de Clases</string>
     <string name="achievement_special_after_school_description">Los recuerdos del club de música ligera nunca se desvanecen</string>
+    <string name="progress_input_title_episode">Escribir episodio</string>
+    <string name="progress_input_title_chapter">Escribir capítulo</string>
+    <string name="progress_input_max">Máximo: %1$d</string>
+    <string name="catch_up_chip">Ponerme al día (ep. %1$d)</string>
+    <string name="progress_unit_episode">Ep.</string>
+    <string name="progress_unit_chapter">Cap.</string>
+    <string name="progress_unit_volume">Vol.</string>
+    <string name="progress_undo_change">%1$s %2$d → %3$d</string>
+    <string name="progress_undo_completed">Completado · %1$s %2$d</string>
+    <string name="progress_undo_with_title">%1$s: %2$s</string>
+    <string name="progress_undo">Deshacer</string>
 </resources>
