@@ -40,8 +40,8 @@ android {
         applicationId = "com.yumedev.seijakulistkmp"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = 15
-        versionName = "1.3.8"
+        versionCode = 16
+        versionName = "1.3.9"
     }
     packaging {
         resources {
