@@ -22,4 +22,10 @@ interface AuthRepository {
     suspend fun sendPasswordResetEmail(email: String): Result<Unit>
 
     suspend fun sendEmailVerification(): Result<Unit>
+
+    suspend fun reauthenticateWithPassword(password: String): Result<Unit>
+
+    suspend fun reauthenticateWithGoogle(activityContext: Any? = null): Result<Unit>
+
+    suspend fun deleteCurrentUser(): Result<Unit>
 }

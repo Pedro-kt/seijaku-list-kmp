@@ -22,6 +22,7 @@ object AnalyticsEvents {
     const val LOGIN = "login"
     const val SIGN_UP = "sign_up"
     const val LOGOUT = "logout"
+    const val DELETE_ACCOUNT = "delete_account"
 
     const val ADD_TO_LIST = "add_to_list"
     const val UPDATE_PROGRESS = "update_progress"

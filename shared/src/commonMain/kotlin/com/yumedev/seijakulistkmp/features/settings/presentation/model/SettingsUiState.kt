@@ -30,7 +30,8 @@ data class SettingsUiState(
     val showConflictDialog: Boolean = false,
     val currentConflicts: List<ImportConflict> = emptyList(),
     val pendingExternalUrl: String? = null,
-    val logoutState: LogoutUiState = LogoutUiState.Idle
+    val logoutState: LogoutUiState = LogoutUiState.Idle,
+    val deleteAccountState: DeleteAccountUiState = DeleteAccountUiState.Idle
 ) {
     val isDataOperationInProgress: Boolean get() = importProgress != null || isExporting
 }

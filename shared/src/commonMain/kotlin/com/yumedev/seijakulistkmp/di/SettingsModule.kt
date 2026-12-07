@@ -19,7 +19,7 @@ import com.yumedev.seijakulistkmp.features.settings.domain.usecase.SetThemeVaria
 import com.yumedev.seijakulistkmp.features.settings.presentation.SettingsViewModel
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.singleOf
-import org.koin.core.module.dsl.viewModelOf
+import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.bind
 import org.koin.dsl.module
 
@@ -41,5 +41,32 @@ val settingsModule = module {
     factoryOf(::GetAiringNotificationsUseCase)
     factoryOf(::SetAiringNotificationsUseCase)
 
-    viewModelOf(::SettingsViewModel)
+    viewModel {
+        SettingsViewModel(
+            get(),
+            get(),
+            get(),
+            get(),
+            get(),
+            get(),
+            get(),
+            get(),
+            get(),
+            get(),
+            get(),
+            get(),
+            get(),
+            get(),
+            get(),
+            get(),
+            get(),
+            get(),
+            get(),
+            get(),
+            get(),
+            get(),
+            get(),
+            get()
+        )
+    }
 }

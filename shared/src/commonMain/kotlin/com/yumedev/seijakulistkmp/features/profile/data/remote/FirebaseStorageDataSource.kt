@@ -53,21 +53,4 @@ class FirebaseStorageDataSource {
             Result.Failure(Exception("Failed to delete image: ${e.message}"))
         }
     }
-
-    suspend fun deleteUserImages(userId: String): Result<Unit> {
-        return try {
-            val userImagesRef = profileImagesRef.child(userId)
-            val listResult = userImagesRef.listAll()
-
-            listResult.items.forEach { item ->
-                item.delete()
-            }
-
-            Result.Success(Unit)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            Result.Failure(Exception("Failed to delete user images: ${e.message}"))
-        }
-    }
 }

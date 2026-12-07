@@ -55,6 +55,9 @@ class UserSessionDataRepositoryImpl(
         profileRepository.ensureLocalProfileExists().getOrThrow()
     }
 
+    override suspend fun <T> withSyncPaused(block: suspend () -> T): T =
+        syncScheduler.withSyncLocked(block)
+
     override fun isWipePending(): Boolean = settings.getBoolean(KEY_PENDING_USER_DATA_WIPE, false)
 
     override fun setWipePending(pending: Boolean) {

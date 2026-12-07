@@ -164,6 +164,20 @@
     <string name="logout_retry">Retry</string>
     <string name="logout_force">Log out anyway</string>
     <string name="logout_error">We couldn't log you out. Please try again in a moment.</string>
+    <string name="delete_account">Delete account</string>
+    <string name="delete_account_confirmation_title">Delete your account?</string>
+    <string name="delete_account_confirmation_message">This action is permanent and cannot be undone. We will delete your account and everything we store about you: your profile, your anime and manga list, your favorite episodes, your achievements and your profile images.\n\nIf you want to keep your list, export it from Settings → Data before continuing.</string>
+    <string name="delete_account_confirm">Delete account</string>
+    <string name="delete_account_cancel">Cancel</string>
+    <string name="delete_account_password_message">For your security, enter your password to confirm.</string>
+    <string name="delete_account_wrong_password">Incorrect password. Please try again.</string>
+    <string name="delete_account_too_many_requests">Too many attempts. Please wait a moment and try again.</string>
+    <string name="delete_account_show_password">Show password</string>
+    <string name="delete_account_hide_password">Hide password</string>
+    <string name="delete_account_in_progress">Deleting your account…</string>
+    <string name="delete_account_success">Your account was deleted.</string>
+    <string name="delete_account_error">We couldn't delete your account. Check your connection and try again.</string>
+    <string name="delete_account_user_mismatch">The Google account you chose is not the one you are signed in with. Nothing was deleted.</string>
     <string name="profile_no_name">No name</string>
     <string name="profile_local_user">Local user</string>
 

@@ -164,6 +164,20 @@
     <string name="logout_retry">Reintentar</string>
     <string name="logout_force">Cerrar sesión de todos modos</string>
     <string name="logout_error">No pudimos cerrar la sesión. Inténtalo de nuevo en un momento.</string>
+    <string name="delete_account">Eliminar cuenta</string>
+    <string name="delete_account_confirmation_title">¿Eliminar tu cuenta?</string>
+    <string name="delete_account_confirmation_message">Esta acción es permanente y no se puede deshacer. Vamos a borrar tu cuenta y todo lo que guardamos de ti: tu perfil, tu lista de anime y manga, tus episodios favoritos, tus logros y tus imágenes de perfil.\n\nSi quieres conservar tu lista, expórtala desde Configuración → Datos antes de continuar.</string>
+    <string name="delete_account_confirm">Eliminar cuenta</string>
+    <string name="delete_account_cancel">Cancelar</string>
+    <string name="delete_account_password_message">Por seguridad, ingresa tu contraseña para confirmar.</string>
+    <string name="delete_account_wrong_password">Contraseña incorrecta. Inténtalo de nuevo.</string>
+    <string name="delete_account_too_many_requests">Demasiados intentos. Espera un momento e inténtalo de nuevo.</string>
+    <string name="delete_account_show_password">Mostrar contraseña</string>
+    <string name="delete_account_hide_password">Ocultar contraseña</string>
+    <string name="delete_account_in_progress">Eliminando tu cuenta…</string>
+    <string name="delete_account_success">Tu cuenta fue eliminada.</string>
+    <string name="delete_account_error">No pudimos eliminar tu cuenta. Revisa tu conexión e inténtalo de nuevo.</string>
+    <string name="delete_account_user_mismatch">La cuenta de Google que elegiste no es con la que iniciaste sesión. No se borró nada.</string>
     <string name="profile_no_name">Sin nombre</string>
     <string name="profile_local_user">Usuario local</string>
 

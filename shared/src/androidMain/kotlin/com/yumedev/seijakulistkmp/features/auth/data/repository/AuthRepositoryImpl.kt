@@ -8,9 +8,14 @@ import com.yumedev.seijakulistkmp.features.auth.domain.model.AuthError
 import com.yumedev.seijakulistkmp.features.auth.domain.model.AuthUser
 import com.yumedev.seijakulistkmp.features.auth.domain.repository.AuthRepository
 import dev.gitlive.firebase.Firebase
+import dev.gitlive.firebase.FirebaseNetworkException
+import dev.gitlive.firebase.FirebaseTooManyRequestsException
+import dev.gitlive.firebase.auth.EmailAuthProvider
+import dev.gitlive.firebase.auth.FirebaseAuthRecentLoginRequiredException
 import dev.gitlive.firebase.auth.FirebaseAuthException
 import dev.gitlive.firebase.auth.GoogleAuthProvider
 import dev.gitlive.firebase.auth.auth
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -127,6 +132,82 @@ class AuthRepositoryImpl(
         }
     }
 
+    override suspend fun reauthenticateWithPassword(password: String): Result<Unit> {
+        return try {
+            val user = auth.currentUser ?: return Result.Failure(AuthError.NotSignedIn())
+            val email = user.email ?: return Result.Failure(AuthError.NotSignedIn())
+            user.reauthenticate(EmailAuthProvider.credential(email, password))
+            Result.Success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: FirebaseTooManyRequestsException) {
+            Result.Failure(AuthError.TooManyRequests())
+        } catch (e: FirebaseNetworkException) {
+            Result.Failure(AuthError.NetworkError())
+        } catch (e: FirebaseAuthException) {
+            Result.Failure(mapFirebaseException(e))
+        } catch (e: Exception) {
+            Result.Failure(AuthError.Unknown(e.message ?: "Reauthentication failed"))
+        }
+    }
+
+    override suspend fun reauthenticateWithGoogle(activityContext: Any?): Result<Unit> {
+        val user = auth.currentUser ?: return Result.Failure(AuthError.NotSignedIn())
+        val contextToUse = (activityContext as? Context) ?: context
+
+        return when (val tokenResult = googleSignInHelper.getGoogleIdToken(contextToUse, webClientId)) {
+            is Result.Success -> {
+                try {
+                    user.reauthenticate(GoogleAuthProvider.credential(tokenResult.data, null))
+                    Result.Success(Unit)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: FirebaseTooManyRequestsException) {
+                    Result.Failure(AuthError.TooManyRequests())
+                } catch (e: FirebaseNetworkException) {
+                    Result.Failure(AuthError.NetworkError())
+                } catch (e: FirebaseAuthException) {
+                    Result.Failure(mapFirebaseException(e))
+                } catch (e: Exception) {
+                    Result.Failure(AuthError.Unknown(e.message ?: "Reauthentication failed"))
+                }
+            }
+            is Result.Failure -> Result.Failure(
+                tokenResult.exception as? AuthError
+                    ?: AuthError.GoogleSignInFailed(tokenResult.exception.message ?: "Google sign-in failed")
+            )
+        }
+    }
+
+    override suspend fun deleteCurrentUser(): Result<Unit> {
+        return try {
+            val user = auth.currentUser ?: return Result.Failure(AuthError.NotSignedIn())
+            user.delete()
+            googleSignInHelper.clearCredentialState(context)
+            Result.Success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: FirebaseAuthRecentLoginRequiredException) {
+            Result.Failure(AuthError.RequiresRecentLogin())
+        } catch (e: FirebaseNetworkException) {
+            Result.Failure(AuthError.NetworkError())
+        } catch (e: FirebaseAuthException) {
+            if (e.errorCode == "ERROR_USER_NOT_FOUND") {
+                finishSessionOfMissingUser()
+            } else {
+                Result.Failure(mapFirebaseException(e))
+            }
+        } catch (e: Exception) {
+            Result.Failure(AuthError.Unknown(e.message ?: "Failed to delete account"))
+        }
+    }
+
+    private suspend fun finishSessionOfMissingUser(): Result<Unit> {
+        auth.signOut()
+        googleSignInHelper.clearCredentialState(context)
+        return Result.Success(Unit)
+    }
+
     private fun mapFirebaseException(exception: FirebaseAuthException): AuthError {
         return when (exception.errorCode) {
             "ERROR_INVALID_EMAIL" -> AuthError.InvalidEmail()
@@ -134,6 +215,9 @@ class AuthRepositoryImpl(
             "ERROR_EMAIL_ALREADY_IN_USE" -> AuthError.EmailAlreadyInUse()
             "ERROR_USER_NOT_FOUND" -> AuthError.UserNotFound()
             "ERROR_WRONG_PASSWORD" -> AuthError.WrongPassword()
+            "ERROR_INVALID_CREDENTIAL" -> AuthError.WrongPassword()
+            "ERROR_REQUIRES_RECENT_LOGIN" -> AuthError.RequiresRecentLogin()
+            "ERROR_USER_MISMATCH" -> AuthError.UserMismatch()
             "ERROR_USER_DISABLED" -> AuthError.UserDisabled()
             "ERROR_TOO_MANY_REQUESTS" -> AuthError.TooManyRequests()
             "ERROR_NETWORK_REQUEST_FAILED" -> AuthError.NetworkError()

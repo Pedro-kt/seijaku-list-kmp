@@ -9,7 +9,11 @@ import com.yumedev.seijakulistkmp.core.analytics.AnalyticsUserProperties
 import com.yumedev.seijakulistkmp.core.domain.model.MediaType
 import com.yumedev.seijakulistkmp.core.domain.model.Result
 import com.yumedev.seijakulistkmp.core.notification.AiringNotificationScheduler
+import com.yumedev.seijakulistkmp.features.auth.domain.model.AuthError
 import com.yumedev.seijakulistkmp.features.auth.domain.model.LogoutResult
+import com.yumedev.seijakulistkmp.features.auth.domain.model.ReauthMethod
+import com.yumedev.seijakulistkmp.features.auth.domain.usecase.DeleteAccountUseCase
+import com.yumedev.seijakulistkmp.features.auth.domain.usecase.ReauthenticateUseCase
 import com.yumedev.seijakulistkmp.features.auth.domain.usecase.GetCurrentUserUseCase
 import com.yumedev.seijakulistkmp.features.auth.domain.usecase.LogoutUseCase
 import com.yumedev.seijakulistkmp.features.detail.domain.usecase.SyncFavoriteEpisodesWithFirestoreUseCase
@@ -28,6 +32,9 @@ import com.yumedev.seijakulistkmp.features.settings.domain.usecase.SetLanguageMo
 import com.yumedev.seijakulistkmp.features.settings.domain.usecase.SetSfwModeUseCase
 import com.yumedev.seijakulistkmp.features.settings.domain.usecase.SetThemeModeUseCase
 import com.yumedev.seijakulistkmp.features.settings.domain.usecase.SetThemeVariantUseCase
+import com.yumedev.seijakulistkmp.features.settings.presentation.model.DeleteAccountFailure
+import com.yumedev.seijakulistkmp.features.settings.presentation.model.DeleteAccountPasswordError
+import com.yumedev.seijakulistkmp.features.settings.presentation.model.DeleteAccountUiState
 import com.yumedev.seijakulistkmp.features.settings.presentation.model.LogoutUiState
 import com.yumedev.seijakulistkmp.features.settings.presentation.model.SettingsEvent
 import com.yumedev.seijakulistkmp.features.settings.presentation.model.SettingsUiState
@@ -76,6 +83,8 @@ class SettingsViewModel(
     private val syncMediaListWithFirestoreUseCase: SyncMediaListWithFirestoreUseCase,
     private val syncFavoriteEpisodesWithFirestoreUseCase: SyncFavoriteEpisodesWithFirestoreUseCase,
     private val analyticsManager: AnalyticsManager,
+    private val reauthenticateUseCase: ReauthenticateUseCase,
+    private val deleteAccountUseCase: DeleteAccountUseCase,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(SettingsUiState())
@@ -274,6 +283,7 @@ class SettingsViewModel(
 
     fun onLogoutRequested() {
         if (_state.value.logoutState != LogoutUiState.Idle) return
+        if (_state.value.deleteAccountState != DeleteAccountUiState.Idle) return
         _state.update { it.copy(logoutState = LogoutUiState.Confirming) }
     }
 
@@ -319,6 +329,103 @@ class SettingsViewModel(
                 }
             }
         }
+    }
+
+    fun onDeleteAccountRequested() {
+        if (_state.value.deleteAccountState != DeleteAccountUiState.Idle) return
+        if (_state.value.logoutState != LogoutUiState.Idle) return
+        if (isDataOperationRunning()) return
+        _state.update { it.copy(deleteAccountState = DeleteAccountUiState.Confirming) }
+    }
+
+    fun onDeleteAccountConfirmed(activityContext: Any?) {
+        if (_state.value.deleteAccountState != DeleteAccountUiState.Confirming) return
+        _state.update { it.copy(deleteAccountState = DeleteAccountUiState.VerifyingIdentity) }
+
+        viewModelScope.launch {
+            when (reauthenticateUseCase.requiredMethod()) {
+                ReauthMethod.PASSWORD -> _state.update {
+                    it.copy(deleteAccountState = DeleteAccountUiState.PasswordRequired())
+                }
+                ReauthMethod.GOOGLE -> handleReauthResult(
+                    result = reauthenticateUseCase.withGoogle(activityContext),
+                    fromPassword = false
+                )
+                null -> failDeleteAccount(DeleteAccountFailure.GENERIC)
+            }
+        }
+    }
+
+    fun onDeleteAccountPasswordSubmitted(password: String) {
+        val current = _state.value.deleteAccountState as? DeleteAccountUiState.PasswordRequired ?: return
+        if (current.isVerifying) return
+        _state.update {
+            it.copy(deleteAccountState = DeleteAccountUiState.PasswordRequired(isVerifying = true))
+        }
+
+        viewModelScope.launch {
+            handleReauthResult(
+                result = reauthenticateUseCase.withPassword(password),
+                fromPassword = true
+            )
+        }
+    }
+
+    fun onDeleteAccountDismissed() {
+        when (val current = _state.value.deleteAccountState) {
+            DeleteAccountUiState.InProgress, DeleteAccountUiState.VerifyingIdentity -> return
+            is DeleteAccountUiState.PasswordRequired -> if (current.isVerifying) return
+            else -> Unit
+        }
+        _state.update { it.copy(deleteAccountState = DeleteAccountUiState.Idle) }
+    }
+
+    private suspend fun handleReauthResult(result: Result<Unit>, fromPassword: Boolean) {
+        when (result) {
+            is Result.Success -> performDeleteAccount()
+            is Result.Failure -> when (result.exception) {
+                is AuthError.WrongPassword -> if (fromPassword) {
+                    showPasswordError(DeleteAccountPasswordError.WRONG_PASSWORD)
+                } else {
+                    failDeleteAccount(DeleteAccountFailure.GENERIC)
+                }
+                is AuthError.TooManyRequests -> if (fromPassword) {
+                    showPasswordError(DeleteAccountPasswordError.TOO_MANY_REQUESTS)
+                } else {
+                    failDeleteAccount(DeleteAccountFailure.GENERIC)
+                }
+                is AuthError.GoogleSignInCancelled -> _state.update {
+                    it.copy(deleteAccountState = DeleteAccountUiState.Idle)
+                }
+                is AuthError.UserMismatch -> failDeleteAccount(DeleteAccountFailure.USER_MISMATCH)
+                else -> failDeleteAccount(DeleteAccountFailure.GENERIC)
+            }
+        }
+    }
+
+    private fun showPasswordError(error: DeleteAccountPasswordError) {
+        _state.update {
+            it.copy(deleteAccountState = DeleteAccountUiState.PasswordRequired(error = error))
+        }
+    }
+
+    private suspend fun performDeleteAccount() {
+        _state.update { it.copy(deleteAccountState = DeleteAccountUiState.InProgress) }
+
+        when (deleteAccountUseCase()) {
+            is Result.Success -> {
+                analyticsManager.logEvent(AnalyticsEvents.DELETE_ACCOUNT)
+                analyticsManager.setUserId(null)
+                _state.update { it.copy(deleteAccountState = DeleteAccountUiState.Idle) }
+                _events.send(SettingsEvent.AccountDeleted)
+            }
+            is Result.Failure -> failDeleteAccount(DeleteAccountFailure.GENERIC)
+        }
+    }
+
+    private suspend fun failDeleteAccount(reason: DeleteAccountFailure) {
+        _state.update { it.copy(deleteAccountState = DeleteAccountUiState.Idle) }
+        _events.send(SettingsEvent.DeleteAccountFailed(reason))
     }
 
     fun onExportAnimeClick() {

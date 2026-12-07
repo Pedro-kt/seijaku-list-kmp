@@ -1,7 +1,12 @@
 package com.yumedev.seijakulistkmp.di
 
 import com.yumedev.seijakulistkmp.features.auth.data.local.UserDataCleanupLocalDataSource
+import com.yumedev.seijakulistkmp.features.auth.data.remote.UserRemoteDataDeletionDataSource
+import com.yumedev.seijakulistkmp.features.auth.data.repository.AccountDeletionRepositoryImpl
+import com.yumedev.seijakulistkmp.features.auth.data.repository.CloudUserDataRestorerImpl
 import com.yumedev.seijakulistkmp.features.auth.data.repository.UserSessionDataRepositoryImpl
+import com.yumedev.seijakulistkmp.features.auth.domain.repository.AccountDeletionRepository
+import com.yumedev.seijakulistkmp.features.auth.domain.repository.CloudUserDataRestorer
 import com.yumedev.seijakulistkmp.features.auth.domain.repository.AuthRepository
 import com.yumedev.seijakulistkmp.features.auth.domain.repository.UserSessionDataRepository
 import com.yumedev.seijakulistkmp.features.auth.domain.usecase.*
@@ -30,6 +35,12 @@ val authModule = module {
 
     factoryOf(::LogoutUseCase)
     factoryOf(::CompletePendingLogoutCleanupUseCase)
+    singleOf(::UserRemoteDataDeletionDataSource)
+    singleOf(::AccountDeletionRepositoryImpl) bind AccountDeletionRepository::class
+    factoryOf(::ReauthenticateUseCase)
+    singleOf(::CloudUserDataRestorerImpl) bind CloudUserDataRestorer::class
+    factory { DeleteAccountUseCase(get(), get(), get(), get(), get()) }
+    factoryOf(::CompletePendingAccountCleanupUseCase)
     factoryOf(::GetCurrentUserUseCase)
     factoryOf(::IsAuthenticatedUseCase)
     factoryOf(::SendPasswordResetUseCase)

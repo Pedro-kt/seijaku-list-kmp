@@ -16,5 +16,8 @@ sealed class AuthError(override val message: String) : Throwable(message) {
     data class Timeout(override val message: String = "Request timed out") : AuthError(message)
 
     data class Unknown(override val message: String = "An unknown error occurred") : AuthError(message)
+    data class RequiresRecentLogin(override val message: String = "Please confirm your identity again") : AuthError(message)
+    data class UserMismatch(override val message: String = "The selected account does not match the signed-in account") : AuthError(message)
+    data class NotSignedIn(override val message: String = "No signed-in user") : AuthError(message)
     data class TooManyRequests(override val message: String = "Too many attempts. Please try again later") : AuthError(message)
 }

@@ -62,6 +62,7 @@ DerivedData/
 google-services.json
 GoogleService-Info.plist
 firebase.json
+!firebase/firebase.json
 serviceAccountKey.json
 *.jks
 *.keystore

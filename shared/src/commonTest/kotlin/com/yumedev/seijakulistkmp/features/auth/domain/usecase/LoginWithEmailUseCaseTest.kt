@@ -52,6 +52,14 @@ class LoginWithEmailUseCaseTest {
             Result.Success(Unit)
 
         override suspend fun sendEmailVerification(): Result<Unit> = Result.Success(Unit)
+
+        override suspend fun reauthenticateWithPassword(password: String): Result<Unit> =
+            Result.Success(Unit)
+
+        override suspend fun reauthenticateWithGoogle(activityContext: Any?): Result<Unit> =
+            Result.Success(Unit)
+
+        override suspend fun deleteCurrentUser(): Result<Unit> = Result.Success(Unit)
     }
 
     @Test

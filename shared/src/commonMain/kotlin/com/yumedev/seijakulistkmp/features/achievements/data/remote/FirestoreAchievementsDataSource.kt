@@ -12,8 +12,7 @@ import kotlinx.coroutines.flow.map
 
 class FirestoreAchievementsDataSource {
 
-    private val firestore = Firebase.firestore
-    private val usersCollection = firestore.collection("users")
+    private val usersCollection get() = Firebase.firestore.collection("users")
 
     private fun getAchievementsCollection(uid: String) =
         usersCollection.document(uid).collection("achievements")

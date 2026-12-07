@@ -5,6 +5,8 @@ interface UserSessionDataRepository {
 
     suspend fun clearLocalUserData()
 
+    suspend fun <T> withSyncPaused(block: suspend () -> T): T
+
     fun isWipePending(): Boolean
 
     fun setWipePending(pending: Boolean)

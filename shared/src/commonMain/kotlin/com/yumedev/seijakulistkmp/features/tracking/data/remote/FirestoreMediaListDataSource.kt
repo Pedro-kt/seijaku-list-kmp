@@ -11,8 +11,7 @@ import kotlinx.coroutines.flow.map
 
 class FirestoreMediaListDataSource {
 
-    private val firestore = Firebase.firestore
-    private val usersCollection = firestore.collection("users")
+    private val usersCollection get() = Firebase.firestore.collection("users")
 
     private fun getMediaListCollection(uid: String) =
         usersCollection.document(uid).collection("mediaList")

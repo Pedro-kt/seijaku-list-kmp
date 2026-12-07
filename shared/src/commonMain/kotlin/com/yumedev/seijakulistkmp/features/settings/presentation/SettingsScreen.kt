@@ -15,6 +15,7 @@ import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import com.yumedev.seijakulistkmp.core.domain.model.MediaType
+import com.yumedev.seijakulistkmp.core.utils.getPlatformContext
 import com.yumedev.seijakulistkmp.core.utils.rememberActivityRecreator
 import com.yumedev.seijakulistkmp.core.utils.rememberAppVersion
 import com.yumedev.seijakulistkmp.core.utils.rememberFileExporter
@@ -26,6 +27,7 @@ import com.yumedev.seijakulistkmp.features.settings.domain.model.LanguageMode
 import com.yumedev.seijakulistkmp.features.settings.domain.model.ThemeMode
 import com.yumedev.seijakulistkmp.features.settings.domain.model.ThemeVariant
 import com.yumedev.seijakulistkmp.features.settings.presentation.components.*
+import com.yumedev.seijakulistkmp.features.settings.presentation.model.DeleteAccountFailure
 import com.yumedev.seijakulistkmp.features.settings.presentation.model.SettingsEvent
 import com.yumedev.seijakulistkmp.features.settings.presentation.model.SettingsUiState
 import com.yumedev.seijakulistkmp.features.tracking.presentation.components.ConflictResolutionDialog
@@ -60,12 +62,26 @@ class SettingsScreen : Screen {
         val importErrorMessage = stringResource(Res.string.settings_import_error)
         val permissionDeniedMessage = stringResource(Res.string.settings_notification_permission_denied)
         val logoutErrorMessage = stringResource(Res.string.logout_error)
+        val accountDeletedMessage = stringResource(Res.string.delete_account_success)
+        val deleteAccountErrorMessage = stringResource(Res.string.delete_account_error)
+        val deleteAccountMismatchMessage = stringResource(Res.string.delete_account_user_mismatch)
+        val platformContext = getPlatformContext()
 
         LaunchedEffect(viewModel) {
             viewModel.events.collect { event ->
                 when (event) {
                     SettingsEvent.LogoutCompleted -> navigator.popUntilRoot()
                     SettingsEvent.LogoutFailed -> toastManager.showToast(logoutErrorMessage)
+                    SettingsEvent.AccountDeleted -> {
+                        toastManager.showToast(accountDeletedMessage)
+                        navigator.popUntilRoot()
+                    }
+                    is SettingsEvent.DeleteAccountFailed -> toastManager.showToast(
+                        when (event.reason) {
+                            DeleteAccountFailure.USER_MISMATCH -> deleteAccountMismatchMessage
+                            DeleteAccountFailure.GENERIC -> deleteAccountErrorMessage
+                        }
+                    )
                     SettingsEvent.ImportCompleted -> toastManager.showToast(importSuccessMessage)
                     is SettingsEvent.ImportFailed -> {
                         toastManager.showToast(importErrorMessage.replace("%1\$s", event.message))
@@ -155,7 +171,8 @@ class SettingsScreen : Screen {
             // onClearCacheClick = viewModel::onClearCacheClick,
             onAboutClick = viewModel::onAboutClick,
             onAniListClick = viewModel::onAniListClick,
-            onLogoutClick = viewModel::onLogoutRequested
+            onLogoutClick = viewModel::onLogoutRequested,
+            onDeleteAccountClick = viewModel::onDeleteAccountRequested
         )
 
         LogoutDialogs(
@@ -164,6 +181,13 @@ class SettingsScreen : Screen {
             onRetry = viewModel::onLogoutRetry,
             onForce = viewModel::onLogoutForced,
             onDismiss = viewModel::onLogoutDismissed
+        )
+
+        DeleteAccountDialogs(
+            state = state.deleteAccountState,
+            onConfirm = { viewModel.onDeleteAccountConfirmed(platformContext) },
+            onPasswordSubmit = viewModel::onDeleteAccountPasswordSubmitted,
+            onDismiss = viewModel::onDeleteAccountDismissed
         )
 
         state.importProgress?.let { progress ->
@@ -248,6 +272,7 @@ fun SettingsScreenContent(
     onAboutClick: () -> Unit,
     onAniListClick: () -> Unit,
     onLogoutClick: () -> Unit,
+    onDeleteAccountClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Scaffold(
@@ -325,7 +350,8 @@ fun SettingsScreenContent(
                     userHandle = state.userHandle,
                     isLoggedIn = state.isLoggedIn,
                     onLoginClick = onLoginClick,
-                    onLogoutClick = onLogoutClick
+                    onLogoutClick = onLogoutClick,
+                    onDeleteAccountClick = onDeleteAccountClick
                 )
             }
 

@@ -11,8 +11,7 @@ import kotlinx.coroutines.flow.map
 
 class FirestoreFavoriteEpisodeDataSource {
 
-    private val firestore = Firebase.firestore
-    private val usersCollection = firestore.collection("users")
+    private val usersCollection get() = Firebase.firestore.collection("users")
 
     private fun getFavoriteEpisodesCollection(uid: String) =
         usersCollection.document(uid).collection("favoriteEpisodes")

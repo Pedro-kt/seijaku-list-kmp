@@ -1,6 +1,7 @@
 package com.yumedev.seijakulistkmp.features.auth.data.helper
 
 import android.content.Context
+import androidx.credentials.ClearCredentialStateRequest
 import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
@@ -11,6 +12,7 @@ import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingException
 import com.yumedev.seijakulistkmp.core.domain.model.Result
 import com.yumedev.seijakulistkmp.features.auth.domain.model.AuthError
+import kotlinx.coroutines.CancellationException
 
 class GoogleSignInHelper {
     suspend fun getGoogleIdToken(context: Context, webClientId: String): Result<String> {
@@ -62,6 +64,16 @@ class GoogleSignInHelper {
             Result.Failure(AuthError.GoogleSignInFailed(e.message ?: "Unknown error"))
         } catch (e: Exception) {
             Result.Failure(AuthError.Unknown(e.message ?: "Unknown error during Google Sign-In"))
+        }
+    }
+
+    suspend fun clearCredentialState(context: Context) {
+        try {
+            CredentialManager.create(context).clearCredentialState(ClearCredentialStateRequest())
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            return
         }
     }
 }

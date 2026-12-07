@@ -16,6 +16,7 @@ import coil3.ImageLoader
 import coil3.compose.setSingletonImageLoaderFactory
 import coil3.network.ktor3.KtorNetworkFetcherFactory
 import coil3.request.crossfade
+import com.yumedev.seijakulistkmp.features.auth.domain.usecase.CompletePendingAccountCleanupUseCase
 import com.yumedev.seijakulistkmp.features.auth.domain.usecase.CompletePendingLogoutCleanupUseCase
 import com.yumedev.seijakulistkmp.features.main.presentation.MainScreen
 import com.yumedev.seijakulistkmp.features.tracking.data.sync.MalIdBackfillScheduler
@@ -48,8 +49,10 @@ fun App() {
         val mediaListSyncScheduler: MediaListSyncScheduler = koinInject()
         val malIdBackfillScheduler: MalIdBackfillScheduler = koinInject()
         val completePendingLogoutCleanup: CompletePendingLogoutCleanupUseCase = koinInject()
+        val completePendingAccountCleanup: CompletePendingAccountCleanupUseCase = koinInject()
 
         LaunchedEffect(Unit) {
+            completePendingAccountCleanup()
             completePendingLogoutCleanup()
         }
 

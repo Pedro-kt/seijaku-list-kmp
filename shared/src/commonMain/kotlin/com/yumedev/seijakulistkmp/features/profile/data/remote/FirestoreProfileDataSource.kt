@@ -11,8 +11,7 @@ import kotlinx.coroutines.flow.map
 
 class FirestoreProfileDataSource {
 
-    private val firestore = Firebase.firestore
-    private val usersCollection = firestore.collection("users")
+    private val usersCollection get() = Firebase.firestore.collection("users")
 
     suspend fun getProfile(uid: String): Result<UserProfileDto?> {
         return try {
