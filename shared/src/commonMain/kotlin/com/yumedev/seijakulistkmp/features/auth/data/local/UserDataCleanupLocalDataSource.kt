@@ -25,7 +25,8 @@ class UserDataCleanupLocalDataSource(
             "favorite_episodes",
             "user_achievements",
             "user_level",
-            "airing_schedules"
+            "airing_schedules",
+            "media_next_airing"
         )
     }
 }

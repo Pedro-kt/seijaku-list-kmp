@@ -10,8 +10,9 @@ import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
-import com.yumedev.seijakulistkmp.features.schedule.domain.model.AiringScheduleItem
+import com.yumedev.seijakulistkmp.features.schedule.domain.model.UpcomingEpisode
 import com.yumedev.seijakulistkmp.features.schedule.domain.usecase.GetUserUpcomingEpisodesUseCase
+import com.yumedev.seijakulistkmp.features.schedule.domain.usecase.RefreshNextAiringUseCase
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -33,6 +34,7 @@ class AndroidAiringNotificationScheduler(
     private val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private val getUserUpcomingEpisodesUseCase: GetUserUpcomingEpisodesUseCase by inject()
+    private val refreshNextAiringUseCase: RefreshNextAiringUseCase by inject()
 
     override fun startPeriodicSync() {
         startPeriodicWorkManagerSync()
@@ -61,6 +63,7 @@ class AndroidAiringNotificationScheduler(
     private fun scheduleNotificationsWithAlarmManager() {
         scope.launch {
             try {
+                refreshNextAiringUseCase()
                 val now = Clock.System.now()
                 val upcomingEpisodes = getUserUpcomingEpisodesUseCase().first()
 
@@ -73,7 +76,7 @@ class AndroidAiringNotificationScheduler(
         }
     }
 
-    private fun scheduleAlarm(episode: AiringScheduleItem, now: Instant) {
+    private fun scheduleAlarm(episode: UpcomingEpisode, now: Instant) {
         val airingTime = Instant.fromEpochSeconds(episode.airingAt)
         val notificationTime = airingTime - 1.hours
 

@@ -60,6 +60,7 @@ val trackingModule = module {
     single { get<TrackingDatabase>().mediaListDao() }
     single { get<TrackingDatabase>().userProfileDao() }
     single { get<TrackingDatabase>().airingScheduleDao() }
+    single { get<TrackingDatabase>().mediaNextAiringDao() }
     single { get<TrackingDatabase>().favoriteEpisodeDao() }
 
     singleOf(::MALXmlMapper)

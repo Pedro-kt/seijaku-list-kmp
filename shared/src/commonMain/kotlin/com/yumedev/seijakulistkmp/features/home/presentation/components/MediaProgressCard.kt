@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -37,10 +38,12 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -59,6 +62,9 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.yumedev.seijakulistkmp.core.domain.model.MediaType
+import com.yumedev.seijakulistkmp.features.schedule.domain.model.CountdownUnit
+import com.yumedev.seijakulistkmp.features.schedule.domain.model.NextAiring
+import com.yumedev.seijakulistkmp.features.schedule.domain.model.NextAiringCountdown
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.CachedMediaInfo
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListEntry
 import com.yumedev.seijakulistkmp.ui.theme.ExpressiveMotion
@@ -66,7 +72,9 @@ import com.yumedev.seijakulistkmp.ui.theme.MotionTokens
 import com.yumedev.seijakulistkmp.ui.theme.SeijakuTheme
 import dev.seyfarth.tablericons.TablerIcons
 import dev.seyfarth.tablericons.outlined.Check
+import dev.seyfarth.tablericons.outlined.Clock
 import dev.seyfarth.tablericons.outlined.Plus
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import seijakulistkmp.shared.generated.resources.Res
 import seijakulistkmp.shared.generated.resources.chapter_short_number
@@ -83,6 +91,12 @@ import seijakulistkmp.shared.generated.resources.format_tv
 import seijakulistkmp.shared.generated.resources.format_tv_short
 import seijakulistkmp.shared.generated.resources.mark_chapter_read
 import seijakulistkmp.shared.generated.resources.mark_episode_watched
+import seijakulistkmp.shared.generated.resources.next_airing_a11y_days
+import seijakulistkmp.shared.generated.resources.next_airing_a11y_hours
+import seijakulistkmp.shared.generated.resources.next_airing_a11y_minutes
+import seijakulistkmp.shared.generated.resources.next_airing_days
+import seijakulistkmp.shared.generated.resources.next_airing_hours
+import seijakulistkmp.shared.generated.resources.next_airing_minutes
 import seijakulistkmp.shared.generated.resources.status_airing
 import seijakulistkmp.shared.generated.resources.status_cancelled
 import seijakulistkmp.shared.generated.resources.status_finished
@@ -109,6 +123,9 @@ private val ActionContentPadding = PaddingValues(horizontal = 12.dp, vertical = 
 private val ProgressTrackHeight = 6.dp
 private val StatusDotSize = 6.dp
 private val ActionIconSize = 18.dp
+private val NextAiringBadgePadding = 6.dp
+private val NextAiringIconSize = 12.dp
+private const val NextAiringBadgeAlpha = 0.9f
 
 @Composable
 fun MediaProgressCard(
@@ -116,7 +133,9 @@ fun MediaProgressCard(
     mediaType: MediaType,
     onUpdateProgress: (Int) -> Unit,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    nextAiring: NextAiring? = null,
+    currentTime: () -> Long = { 0L }
 ) {
     val info = entry.mediaInfo
     val title = info?.title.orEmpty()
@@ -154,13 +173,27 @@ fun MediaProgressCard(
                 .fillMaxWidth()
                 .height(IntrinsicSize.Min)
         ) {
-            MediaCover(
-                imageUrl = info?.coverImage,
-                fadeColor = containerColor,
+            Box(
                 modifier = Modifier
                     .weight(CoverWeight)
                     .fillMaxHeight()
-            )
+            ) {
+                MediaCover(
+                    imageUrl = info?.coverImage,
+                    fadeColor = containerColor,
+                    modifier = Modifier.fillMaxSize()
+                )
+
+                if (nextAiring != null) {
+                    NextAiringBadge(
+                        nextAiring = nextAiring,
+                        currentTime = currentTime,
+                        modifier = Modifier
+                            .align(Alignment.BottomStart)
+                            .padding(NextAiringBadgePadding)
+                    )
+                }
+            }
 
             Column(
                 modifier = Modifier
@@ -209,6 +242,54 @@ fun MediaProgressCard(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun NextAiringBadge(
+    nextAiring: NextAiring,
+    currentTime: () -> Long,
+    modifier: Modifier = Modifier
+) {
+    val countdown by remember(nextAiring, currentTime) {
+        derivedStateOf { NextAiringCountdown.of(nextAiring.airingAt, currentTime()) }
+    }
+    val value = countdown ?: return
+
+    val label = when (value.unit) {
+        CountdownUnit.MINUTES -> stringResource(Res.string.next_airing_minutes, value.value)
+        CountdownUnit.HOURS -> stringResource(Res.string.next_airing_hours, value.value)
+        CountdownUnit.DAYS -> stringResource(Res.string.next_airing_days, value.value)
+    }
+    val description = when (value.unit) {
+        CountdownUnit.MINUTES -> pluralStringResource(Res.plurals.next_airing_a11y_minutes, value.value, nextAiring.episode, value.value)
+        CountdownUnit.HOURS -> pluralStringResource(Res.plurals.next_airing_a11y_hours, value.value, nextAiring.episode, value.value)
+        CountdownUnit.DAYS -> pluralStringResource(Res.plurals.next_airing_a11y_days, value.value, nextAiring.episode, value.value)
+    }
+
+    Row(
+        modifier = modifier
+            .clip(SeijakuTheme.shapes.badge)
+            .background(MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = NextAiringBadgeAlpha))
+            .padding(horizontal = 6.dp, vertical = 2.dp)
+            .clearAndSetSemantics { contentDescription = description },
+        horizontalArrangement = Arrangement.spacedBy(3.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            imageVector = TablerIcons.Outlined.Clock,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(NextAiringIconSize)
+        )
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            softWrap = false
+        )
     }
 }
 

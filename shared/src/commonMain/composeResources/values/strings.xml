@@ -767,4 +767,19 @@
     <string name="progress_undo_completed">Completed · %1$s %2$d</string>
     <string name="progress_undo_with_title">%1$s: %2$s</string>
     <string name="progress_undo">Undo</string>
+    <string name="next_airing_minutes">%1$d min</string>
+    <string name="next_airing_hours">%1$d h</string>
+    <string name="next_airing_days">%1$d d</string>
+    <plurals name="next_airing_a11y_minutes">
+        <item quantity="one">Episode %1$d airs in %2$d minute</item>
+        <item quantity="other">Episode %1$d airs in %2$d minutes</item>
+    </plurals>
+    <plurals name="next_airing_a11y_hours">
+        <item quantity="one">Episode %1$d airs in %2$d hour</item>
+        <item quantity="other">Episode %1$d airs in %2$d hours</item>
+    </plurals>
+    <plurals name="next_airing_a11y_days">
+        <item quantity="one">Episode %1$d airs in %2$d day</item>
+        <item quantity="other">Episode %1$d airs in %2$d days</item>
+    </plurals>
 </resources>

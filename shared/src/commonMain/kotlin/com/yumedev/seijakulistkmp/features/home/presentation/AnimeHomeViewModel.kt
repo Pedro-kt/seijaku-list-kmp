@@ -14,6 +14,8 @@ import com.yumedev.seijakulistkmp.features.home.presentation.mapper.toAnimeCardI
 import com.yumedev.seijakulistkmp.features.home.presentation.mapper.toFeaturedMediaItem
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.CachedMediaInfo
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListPriority
+import com.yumedev.seijakulistkmp.features.schedule.domain.usecase.ObserveNextAiringUseCase
+import com.yumedev.seijakulistkmp.features.schedule.domain.usecase.RefreshNextAiringUseCase
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListStatus
 import com.yumedev.seijakulistkmp.features.tracking.domain.repository.MediaListRepository
 import com.yumedev.seijakulistkmp.features.tracking.domain.usecase.AddToListUseCase
@@ -30,6 +32,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock
@@ -45,7 +49,9 @@ class AnimeHomeViewModel(
     private val mediaListRepository: MediaListRepository,
     private val mediaStringFormatter: MediaStringFormatter,
     private val errorUiMapper: ErrorUiMapper,
-    private val restoreListEntryUseCase: RestoreListEntryUseCase
+    private val restoreListEntryUseCase: RestoreListEntryUseCase,
+    private val observeNextAiringUseCase: ObserveNextAiringUseCase,
+    private val refreshNextAiringUseCase: RefreshNextAiringUseCase
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(AnimeHomeState())
@@ -62,6 +68,8 @@ class AnimeHomeViewModel(
 
     init {
         observeContinueWatchingList()
+        observeNextAiring()
+        refreshNextAiringWhenWatchingChanges()
     }
 
     fun loadAllSections() {
@@ -339,6 +347,27 @@ class AnimeHomeViewModel(
         }
     }
 
+    private fun observeNextAiring() {
+        viewModelScope.launch {
+            observeNextAiringUseCase().collectLatest { nextAiring ->
+                _state.update { it.copy(nextAiringByMediaId = nextAiring) }
+            }
+        }
+    }
+
+    private fun refreshNextAiringWhenWatchingChanges() {
+        viewModelScope.launch {
+            mediaListRepository.observeList(MediaType.ANIME, MediaListStatus.CURRENT)
+                .map { entries -> entries.map { it.mediaId }.toSet() }
+                .distinctUntilChanged()
+                .collectLatest { refreshNextAiringUseCase() }
+        }
+    }
+
+    fun onScreenResumed() {
+        viewModelScope.launch { refreshNextAiringUseCase() }
+    }
+
     fun updateAnimeProgress(mediaId: Int, newProgress: Int) {
         if (isUpdating) return
 
@@ -376,6 +405,7 @@ class AnimeHomeViewModel(
     fun refreshAll() {
         hasLoadedData = false
         loadAllSections()
+        viewModelScope.launch { refreshNextAiringUseCase(force = true) }
     }
 
     fun retryAllAnime() {

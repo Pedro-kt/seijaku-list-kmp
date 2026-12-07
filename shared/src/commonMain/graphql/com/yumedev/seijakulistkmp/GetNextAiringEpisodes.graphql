@@ -1,0 +1,14 @@
+query GetNextAiringEpisodes($ids: [Int], $page: Int) {
+    Page(page: $page, perPage: 50) {
+        pageInfo {
+            hasNextPage
+        }
+        media(id_in: $ids, type: ANIME) {
+            id
+            nextAiringEpisode {
+                episode
+                airingAt
+            }
+        }
+    }
+}

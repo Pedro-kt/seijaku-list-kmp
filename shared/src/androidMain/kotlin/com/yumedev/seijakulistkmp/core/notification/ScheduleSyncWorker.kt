@@ -7,8 +7,9 @@ import android.content.Intent
 import android.os.Build
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
-import com.yumedev.seijakulistkmp.features.schedule.domain.model.AiringScheduleItem
+import com.yumedev.seijakulistkmp.features.schedule.domain.model.UpcomingEpisode
 import com.yumedev.seijakulistkmp.features.schedule.domain.usecase.GetUserUpcomingEpisodesUseCase
+import com.yumedev.seijakulistkmp.features.schedule.domain.usecase.RefreshNextAiringUseCase
 import kotlinx.coroutines.flow.first
 import kotlinx.datetime.Clock
 import kotlinx.datetime.Instant
@@ -22,10 +23,12 @@ class ScheduleSyncWorker(
 ) : CoroutineWorker(context, workerParams), KoinComponent {
 
     private val getUserUpcomingEpisodesUseCase: GetUserUpcomingEpisodesUseCase by inject()
+    private val refreshNextAiringUseCase: RefreshNextAiringUseCase by inject()
     private val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
 
     override suspend fun doWork(): Result {
         return try {
+            refreshNextAiringUseCase()
             val now = Clock.System.now()
             val airingAnime = getUserUpcomingEpisodesUseCase().first()
 
@@ -40,7 +43,7 @@ class ScheduleSyncWorker(
         }
     }
 
-    private fun scheduleAlarm(episode: AiringScheduleItem, now: Instant) {
+    private fun scheduleAlarm(episode: UpcomingEpisode, now: Instant) {
         val airingTime = Instant.fromEpochSeconds(episode.airingAt)
         val notificationTime = airingTime - 1.hours
 
