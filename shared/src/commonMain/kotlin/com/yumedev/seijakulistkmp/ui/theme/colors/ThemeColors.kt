@@ -4,6 +4,8 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
+import com.yumedev.seijakulistkmp.ui.theme.DefaultStatusColors
+import com.yumedev.seijakulistkmp.ui.theme.StatusColors
 
 interface ThemeColors {
     val primaryDark: Color
@@ -67,6 +69,9 @@ interface ThemeColors {
     val outlineVariantLight: Color
     val inverseSurfaceLight: Color
     val inverseOnSurfaceLight: Color
+
+    val statusColorsDark: StatusColors get() = DefaultStatusColors
+    val statusColorsLight: StatusColors get() = DefaultStatusColors
 
     fun darkColorScheme(): ColorScheme = darkColorScheme(
         primary = primaryDark,

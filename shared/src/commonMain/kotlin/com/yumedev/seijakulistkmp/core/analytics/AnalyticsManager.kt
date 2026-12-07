@@ -43,6 +43,7 @@ object AnalyticsEvents {
     const val SYNC_ERROR = "sync_error"
 
     const val THEME_CHANGED = "theme_changed"
+    const val THEME_VARIANT_CHANGED = "theme_variant_changed"
     const val LANGUAGE_CHANGED = "language_changed"
 }
 
@@ -55,6 +56,7 @@ object AnalyticsParams {
     const val SEARCH_QUERY = "search_query"
     const val LIST_TYPE = "list_type"
     const val THEME = "theme"
+    const val THEME_VARIANT = "theme_variant"
     const val LANGUAGE = "language"
     const val ERROR_MESSAGE = "error_message"
     const val SCREEN_NAME = "screen_name"
@@ -65,6 +67,7 @@ object AnalyticsParams {
 object AnalyticsUserProperties {
     const val NOTIFICATIONS_ENABLED = "notifications_enabled"
     const val THEME_MODE = "theme_mode"
+    const val THEME_VARIANT = "theme_variant"
     const val LANGUAGE = "language"
     const val SFW_MODE = "sfw_mode"
     const val TOTAL_ANIME_COUNT = "total_anime_count"

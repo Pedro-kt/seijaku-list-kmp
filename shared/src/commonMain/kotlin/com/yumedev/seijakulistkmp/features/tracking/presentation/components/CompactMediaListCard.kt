@@ -269,14 +269,7 @@ private fun StatusChip(
         }
     }
 
-    val statusIndicatorColor = when (status) {
-        MediaListStatus.CURRENT -> Color(0xFF2196F3)
-        MediaListStatus.COMPLETED -> Color(0xFF4CAF50)
-        MediaListStatus.PLANNING -> Color(0xFF9E9E9E)
-        MediaListStatus.PAUSED -> Color(0xFFFFA726)
-        MediaListStatus.DROPPED -> Color(0xFFEF5350)
-        MediaListStatus.REPEATING -> MaterialTheme.colorScheme.tertiary
-    }
+    val statusIndicatorColor = status.statusColor()
 
     Surface(
         modifier = modifier,

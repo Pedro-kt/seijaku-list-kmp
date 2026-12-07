@@ -201,6 +201,7 @@
     <string name="settings_theme_variant_momiji">Momiji</string>
     <string name="settings_theme_variant_matcha">Matcha</string>
     <string name="settings_theme_variant_aizome">Aizome</string>
+    <string name="settings_theme_variant_lavender">Lavender</string>
     <string name="settings_language">Idioma</string>
     <string name="settings_language_system">Sistema</string>
     <string name="settings_language_english">English</string>

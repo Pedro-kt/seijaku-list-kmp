@@ -148,7 +148,7 @@ private fun FeaturedCarouselItem(
             .scale(scale),
         shape = RoundedCornerShape(responsive.xlargePadding),
         colors = CardDefaults.cardColors(
-            containerColor = Color(0xFF1C1C1E)
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest
         ),
         interactionSource = interactionSource
     ) {

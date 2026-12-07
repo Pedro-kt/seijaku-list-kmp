@@ -192,6 +192,10 @@ class SettingsViewModel(
     fun onThemeVariantSelected(themeVariant: ThemeVariant) {
         viewModelScope.launch {
             setThemeVariantUseCase(themeVariant)
+            analyticsManager.logEvent(AnalyticsEvents.THEME_VARIANT_CHANGED, mapOf(
+                AnalyticsParams.THEME_VARIANT to themeVariant.name
+            ))
+            analyticsManager.setUserProperty(AnalyticsUserProperties.THEME_VARIANT, themeVariant.name)
         }
     }
 
