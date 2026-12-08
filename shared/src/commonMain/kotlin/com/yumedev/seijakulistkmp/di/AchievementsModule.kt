@@ -11,9 +11,7 @@ import com.yumedev.seijakulistkmp.features.achievements.domain.AchievementsEvalu
 import com.yumedev.seijakulistkmp.features.achievements.domain.AchievementsUserIdProvider
 import com.yumedev.seijakulistkmp.features.achievements.domain.repository.AchievementsRepository
 import com.yumedev.seijakulistkmp.features.achievements.domain.usecases.AchievementsBootstrapUseCase
-import com.yumedev.seijakulistkmp.features.achievements.domain.usecases.GetAchievementsUseCase
-import com.yumedev.seijakulistkmp.features.achievements.domain.usecases.GetUserAchievementsWithProgressUseCase
-import com.yumedev.seijakulistkmp.features.achievements.domain.usecases.GetUserLevelUseCase
+import com.yumedev.seijakulistkmp.features.achievements.domain.usecases.ObserveAchievementsSummaryUseCase
 import com.yumedev.seijakulistkmp.features.achievements.domain.usecases.SyncAchievementsWithFirestoreUseCase
 import com.yumedev.seijakulistkmp.features.achievements.presentation.AchievementsViewModel
 import com.yumedev.seijakulistkmp.features.tracking.data.local.TrackingDatabase
@@ -42,10 +40,8 @@ val achievementsModule = module {
 
     singleOf(::AchievementsRepositoryImpl) bind AchievementsRepository::class
 
-    singleOf(::GetAchievementsUseCase)
-    singleOf(::GetUserAchievementsWithProgressUseCase)
-    singleOf(::GetUserLevelUseCase)
     singleOf(::AchievementsBootstrapUseCase)
+    singleOf(::ObserveAchievementsSummaryUseCase)
     singleOf(::SyncAchievementsWithFirestoreUseCase)
 
     viewModelOf(::AchievementsViewModel)

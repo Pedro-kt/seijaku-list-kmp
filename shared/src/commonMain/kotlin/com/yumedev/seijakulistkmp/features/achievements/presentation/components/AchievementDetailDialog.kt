@@ -7,8 +7,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
@@ -17,17 +19,24 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.yumedev.seijakulistkmp.features.achievements.domain.models.UserAchievement
-import com.yumedev.seijakulistkmp.features.achievements.presentation.utils.getAchievementString
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
+import com.yumedev.seijakulistkmp.features.achievements.presentation.utils.achievementDescription
+import com.yumedev.seijakulistkmp.features.achievements.presentation.utils.achievementName
+import com.yumedev.seijakulistkmp.features.achievements.presentation.utils.formatUnlockDate
+import com.yumedev.seijakulistkmp.features.achievements.presentation.utils.tierLabel
 import org.jetbrains.compose.resources.stringResource
 import seijakulistkmp.shared.generated.resources.Res
+import seijakulistkmp.shared.generated.resources.achievements_close
 import seijakulistkmp.shared.generated.resources.achievements_locked
+import seijakulistkmp.shared.generated.resources.achievements_points_label
+import seijakulistkmp.shared.generated.resources.achievements_points_short
+import seijakulistkmp.shared.generated.resources.achievements_tier_label
 import seijakulistkmp.shared.generated.resources.achievements_unlocked
 
 @Composable
@@ -40,7 +49,9 @@ fun AchievementDetailDialog(
 
     Dialog(onDismissRequest = onDismiss) {
         Card(
-            modifier = modifier.fillMaxWidth(),
+            modifier = modifier
+                .fillMaxWidth()
+                .widthIn(max = 480.dp),
             shape = RoundedCornerShape(16.dp),
             colors = CardDefaults.cardColors(
                 containerColor = MaterialTheme.colorScheme.surface
@@ -49,6 +60,7 @@ fun AchievementDetailDialog(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
                     .padding(24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(16.dp)
@@ -60,15 +72,16 @@ fun AchievementDetailDialog(
                 )
 
                 Text(
-                    text = getAchievementString(achievement.nameKey),
+                    text = achievementName(userAchievement),
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center,
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.semantics { heading() }
                 )
 
                 Text(
-                    text = getAchievementString(achievement.descriptionKey),
+                    text = achievementDescription(userAchievement),
                     style = MaterialTheme.typography.bodyMedium,
                     textAlign = TextAlign.Center,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -79,41 +92,20 @@ fun AchievementDetailDialog(
                     horizontalArrangement = Arrangement.SpaceEvenly,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Text(
-                            text = achievement.tier.name,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = "Tier",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-                        )
-                    }
-
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Text(
-                            text = "+${achievement.points}",
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = "Points",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-                        )
-                    }
+                    DetailStat(
+                        value = tierLabel(achievement.tier),
+                        label = stringResource(Res.string.achievements_tier_label),
+                        highlight = false
+                    )
+                    DetailStat(
+                        value = stringResource(Res.string.achievements_points_short, achievement.points),
+                        label = stringResource(Res.string.achievements_points_label),
+                        highlight = true
+                    )
                 }
 
-                if (userAchievement.isUnlocked && userAchievement.unlockedAt != null) {
+                val unlockedAt = userAchievement.unlockedAt
+                if (userAchievement.isUnlocked && unlockedAt != null) {
                     Card(
                         colors = CardDefaults.cardColors(
                             containerColor = MaterialTheme.colorScheme.primaryContainer
@@ -122,16 +114,10 @@ fun AchievementDetailDialog(
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(12.dp),
+                                .padding(12.dp)
+                                .semantics(mergeDescendants = true) {},
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
-                            val localDate = userAchievement.unlockedAt.toLocalDateTime(TimeZone.currentSystemDefault())
-                            val monthNames = listOf(
-                                "Jan", "Feb", "Mar", "Apr", "May", "Jun",
-                                "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
-                            )
-                            val formattedDate = "${monthNames[localDate.monthNumber - 1]} ${localDate.dayOfMonth}, ${localDate.year}"
-
                             Text(
                                 text = stringResource(Res.string.achievements_unlocked),
                                 style = MaterialTheme.typography.labelMedium,
@@ -139,13 +125,13 @@ fun AchievementDetailDialog(
                                 color = MaterialTheme.colorScheme.onPrimaryContainer
                             )
                             Text(
-                                text = formattedDate,
+                                text = formatUnlockDate(unlockedAt),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
+                                color = MaterialTheme.colorScheme.onPrimaryContainer
                             )
                         }
                     }
-                } else if (!userAchievement.isUnlocked && userAchievement.progress > 0f) {
+                } else {
                     Column(
                         modifier = Modifier.fillMaxWidth(),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -155,19 +141,15 @@ fun AchievementDetailDialog(
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
-                        AchievementProgressBar(
-                            currentValue = userAchievement.currentValue,
-                            targetValue = userAchievement.targetValue,
-                            progress = userAchievement.progress,
-                            showValues = true
-                        )
+                        if (userAchievement.progress > 0f) {
+                            AchievementProgressBar(
+                                currentValue = userAchievement.currentValue.coerceAtMost(userAchievement.targetValue),
+                                targetValue = userAchievement.targetValue,
+                                progress = userAchievement.progress,
+                                showValues = true
+                            )
+                        }
                     }
-                } else {
-                    Text(
-                        text = stringResource(Res.string.achievements_locked),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
                 }
 
                 Row(
@@ -175,10 +157,31 @@ fun AchievementDetailDialog(
                     horizontalArrangement = Arrangement.End
                 ) {
                     TextButton(onClick = onDismiss) {
-                        Text("Close")
+                        Text(stringResource(Res.string.achievements_close))
                     }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun DetailStat(value: String, label: String, highlight: Boolean) {
+    Column(
+        modifier = Modifier.semantics(mergeDescendants = true) {},
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(
+            text = value,
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.Bold,
+            color = if (highlight) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+        )
+        Spacer(modifier = Modifier.height(4.dp))
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }

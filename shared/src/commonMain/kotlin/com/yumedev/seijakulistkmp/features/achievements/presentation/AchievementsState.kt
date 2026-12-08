@@ -4,17 +4,37 @@ import com.yumedev.seijakulistkmp.features.achievements.domain.models.Achievemen
 import com.yumedev.seijakulistkmp.features.achievements.domain.models.UserAchievement
 import com.yumedev.seijakulistkmp.features.achievements.domain.models.UserLevel
 
+sealed interface AchievementsContent {
+    data object Loading : AchievementsContent
+    data object Error : AchievementsContent
+    data object Empty : AchievementsContent
+    data class Ready(
+        val userLevel: UserLevel,
+        val categories: List<AchievementCategory>,
+        val achievements: List<UserAchievement>
+    ) : AchievementsContent
+}
+
 data class AchievementsState(
-    val isLoading: Boolean = true,
-    val error: String? = null,
-    val userLevel: UserLevel? = null,
-    val categories: List<AchievementCategory> = emptyList(),
+    val content: AchievementsContent = AchievementsContent.Loading,
     val selectedCategoryId: String? = null,
-    val achievements: List<UserAchievement> = emptyList(),
-    val filteredAchievements: List<UserAchievement> = emptyList()
+    val isEnabled: Boolean = true
 ) {
-    val levelProgress: Float
-        get() = userLevel?.progressToNextLevel ?: 0f
+    private val ready: AchievementsContent.Ready?
+        get() = content as? AchievementsContent.Ready
+
+    val userLevel: UserLevel?
+        get() = ready?.userLevel
+
+    val categories: List<AchievementCategory>
+        get() = ready?.categories.orEmpty()
+
+    val achievements: List<UserAchievement>
+        get() = ready?.achievements.orEmpty()
+
+    val filteredAchievements: List<UserAchievement>
+        get() = selectedCategoryId?.let { id -> achievements.filter { it.achievement.categoryId == id } }
+            ?: achievements
 
     val unlockedCount: Int
         get() = achievements.count { it.isUnlocked }
@@ -22,10 +42,6 @@ data class AchievementsState(
     val totalCount: Int
         get() = achievements.size
 
-    val completionPercentage: Int
-        get() = if (totalCount > 0) {
-            ((unlockedCount.toFloat() / totalCount.toFloat()) * 100).toInt()
-        } else {
-            0
-        }
+    val levelProgress: Float
+        get() = userLevel?.progressToNextLevel ?: 0f
 }

@@ -4,6 +4,7 @@ import com.yumedev.seijakulistkmp.core.analytics.AnalyticsEvents
 import com.yumedev.seijakulistkmp.core.analytics.AnalyticsManager
 import com.yumedev.seijakulistkmp.core.common.ApplicationScope
 import com.yumedev.seijakulistkmp.core.domain.model.Result
+import com.yumedev.seijakulistkmp.core.featureflags.AchievementsFeatureFlag
 import com.yumedev.seijakulistkmp.features.achievements.data.local.AchievementsLocalStore
 import com.yumedev.seijakulistkmp.features.achievements.data.local.AchievementsWriteLock
 import com.yumedev.seijakulistkmp.features.achievements.data.local.dao.UserAchievementDao
@@ -23,7 +24,8 @@ class AchievementsCloudSync(
     private val writeLock: AchievementsWriteLock,
     private val userIdProvider: AchievementsUserIdProvider,
     private val analytics: AnalyticsManager,
-    private val applicationScope: ApplicationScope
+    private val applicationScope: ApplicationScope,
+    private val featureFlag: AchievementsFeatureFlag
 ) {
     private val syncMutex = Mutex()
 
@@ -40,9 +42,11 @@ class AchievementsCloudSync(
         }
     }
 
-    suspend fun pendingCount(uid: String): Int = userAchievementDao.countPendingUpload(uid)
+    suspend fun pendingCount(uid: String): Int =
+        if (featureFlag.enabled.value) userAchievementDao.countPendingUpload(uid) else 0
 
     suspend fun sync(uid: String): Result<Unit> = syncMutex.withLock sync@{
+        if (!featureFlag.enabled.value) return@sync Result.Success(Unit)
         val download = withTimeoutOrNull(NETWORK_TIMEOUT_MS) { remote.fetchAllFromServer(uid) }
         if (download !is Result.Success) {
             logError(STAGE_DOWNLOAD)
