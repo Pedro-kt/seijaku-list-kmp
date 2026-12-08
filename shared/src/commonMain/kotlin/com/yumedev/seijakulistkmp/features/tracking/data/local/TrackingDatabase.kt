@@ -2,6 +2,8 @@ package com.yumedev.seijakulistkmp.features.tracking.data.local
 
 import androidx.room3.Database
 import androidx.room3.RoomDatabase
+import com.yumedev.seijakulistkmp.features.schedule.data.local.dao.MediaNextAiringDao
+import com.yumedev.seijakulistkmp.features.schedule.data.local.entity.MediaNextAiringEntity
 import com.yumedev.seijakulistkmp.features.achievements.data.local.dao.AchievementCategoryDao
 import com.yumedev.seijakulistkmp.features.achievements.data.local.dao.AchievementDao
 import com.yumedev.seijakulistkmp.features.achievements.data.local.dao.UserAchievementDao
@@ -29,8 +31,9 @@ import com.yumedev.seijakulistkmp.features.tracking.data.local.entity.MediaListE
         AchievementCategoryEntity::class,
         UserAchievementEntity::class,
         UserLevelEntity::class,
+        MediaNextAiringEntity::class,
     ],
-    version = 15,
+    version = 16,
     exportSchema = true
 )
 abstract class TrackingDatabase : RoomDatabase() {
@@ -42,6 +45,7 @@ abstract class TrackingDatabase : RoomDatabase() {
     abstract fun achievementCategoryDao(): AchievementCategoryDao
     abstract fun userAchievementDao(): UserAchievementDao
     abstract fun userLevelDao(): UserLevelDao
+    abstract fun mediaNextAiringDao(): MediaNextAiringDao
 
     companion object {
         const val DATABASE_NAME = "seijaku_tracking.db"

@@ -22,6 +22,11 @@ import androidx.compose.material3.*
 import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.*
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.delay
+import kotlinx.datetime.Clock
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -330,6 +335,20 @@ private fun AnimeTabContent(
 ) {
     val navigator = LocalNavigator.current
     val responsive = ResponsiveTheme.values
+    val lifecycleOwner = LocalLifecycleOwner.current
+    var nowEpochSeconds by remember { mutableLongStateOf(Clock.System.now().epochSeconds) }
+    val currentTime = remember { { nowEpochSeconds } }
+
+    LaunchedEffect(lifecycleOwner, viewModel) {
+        lifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            viewModel.onScreenResumed()
+            while (true) {
+                val nowMillis = Clock.System.now().toEpochMilliseconds()
+                nowEpochSeconds = nowMillis / MILLIS_PER_SECOND
+                delay(MILLIS_PER_MINUTE - nowMillis % MILLIS_PER_MINUTE)
+            }
+        }
+    }
 
     PullToRefreshBox(
         isRefreshing = state.isRefreshing,
@@ -444,6 +463,8 @@ private fun AnimeTabContent(
         item {
             ContinueWatchingSection(
                 list = state.continueWatchingList,
+                nextAiringByMediaId = state.nextAiringByMediaId,
+                currentTime = currentTime,
                 onUpdateProgress = { mediaId, newProgress ->
                     viewModel.updateAnimeProgress(mediaId, newProgress)
                 },
@@ -914,3 +935,6 @@ private fun ExpandableSearchChip(
         }
     }
 }
+
+private const val MILLIS_PER_SECOND = 1_000L
+private const val MILLIS_PER_MINUTE = 60_000L

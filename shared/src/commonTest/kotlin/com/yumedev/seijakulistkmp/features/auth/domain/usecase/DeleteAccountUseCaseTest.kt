@@ -47,8 +47,8 @@ class DeleteAccountUseCaseTest {
         )
         assertTrue(sessionRepository.cleared)
         assertTrue(accountRepository.residualCleared)
-        assertFalse(sessionRepository.wipePending)
-        assertFalse(accountRepository.residualWipePending)
+        assertFalse(sessionRepository.wipePendingFlag)
+        assertFalse(accountRepository.residualWipePendingFlag)
     }
 
     @Test
@@ -62,8 +62,8 @@ class DeleteAccountUseCaseTest {
         assertFalse("clear" in log.calls)
         assertFalse("cancelAlarms" in log.calls)
         assertTrue("restore" in log.calls)
-        assertFalse(sessionRepository.wipePending)
-        assertFalse(accountRepository.residualWipePending)
+        assertFalse(sessionRepository.wipePendingFlag)
+        assertFalse(accountRepository.residualWipePendingFlag)
         assertTrue(authRepository.currentUser != null)
     }
 
@@ -76,8 +76,8 @@ class DeleteAccountUseCaseTest {
         assertIs<AuthError.Timeout>((result as Result.Failure).exception)
         assertFalse("deleteUser" in log.calls)
         assertTrue("restore" in log.calls)
-        assertFalse(sessionRepository.wipePending)
-        assertFalse(accountRepository.residualWipePending)
+        assertFalse(sessionRepository.wipePendingFlag)
+        assertFalse(accountRepository.residualWipePendingFlag)
     }
 
     @Test
@@ -89,8 +89,8 @@ class DeleteAccountUseCaseTest {
         assertIs<AuthError.RequiresRecentLogin>((result as Result.Failure).exception)
         assertFalse("clear" in log.calls)
         assertTrue("restore" in log.calls)
-        assertFalse(sessionRepository.wipePending)
-        assertFalse(accountRepository.residualWipePending)
+        assertFalse(sessionRepository.wipePendingFlag)
+        assertFalse(accountRepository.residualWipePendingFlag)
     }
 
     @Test
@@ -101,8 +101,8 @@ class DeleteAccountUseCaseTest {
         val result = useCase()
 
         assertIs<Result.Failure>(result)
-        assertFalse(sessionRepository.wipePending)
-        assertTrue(accountRepository.residualWipePending)
+        assertFalse(sessionRepository.wipePendingFlag)
+        assertTrue(accountRepository.residualWipePendingFlag)
     }
 
     @Test
@@ -112,9 +112,9 @@ class DeleteAccountUseCaseTest {
         val result = useCase()
 
         assertEquals(Result.Success(Unit), result)
-        assertTrue(sessionRepository.wipePending)
+        assertTrue(sessionRepository.wipePendingFlag)
         assertTrue(accountRepository.residualCleared)
-        assertFalse(accountRepository.residualWipePending)
+        assertFalse(accountRepository.residualWipePendingFlag)
     }
 
     @Test
@@ -125,7 +125,7 @@ class DeleteAccountUseCaseTest {
 
         assertEquals(Result.Success(Unit), result)
         assertTrue(sessionRepository.cleared)
-        assertTrue(accountRepository.residualWipePending)
+        assertTrue(accountRepository.residualWipePendingFlag)
     }
 
     @Test

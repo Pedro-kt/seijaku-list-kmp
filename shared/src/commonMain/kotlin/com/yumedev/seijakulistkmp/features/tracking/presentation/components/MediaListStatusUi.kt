@@ -13,14 +13,9 @@ import dev.seyfarth.tablericons.outlined.PlayerPause
 import dev.seyfarth.tablericons.outlined.PlayerPlay
 import dev.seyfarth.tablericons.outlined.Repeat
 import dev.seyfarth.tablericons.outlined.X
+import com.yumedev.seijakulistkmp.ui.theme.SeijakuTheme
 import org.jetbrains.compose.resources.stringResource
 import seijakulistkmp.shared.generated.resources.*
-
-private val StatusCurrentColor = Color(0xFF2196F3)
-private val StatusCompletedColor = Color(0xFF4CAF50)
-private val StatusPlanningColor = Color(0xFF9E9E9E)
-private val StatusPausedColor = Color(0xFFFFA726)
-private val StatusDroppedColor = Color(0xFFEF5350)
 
 @Composable
 fun MediaListStatus.statusLabel(mediaType: MediaType): String {
@@ -58,10 +53,10 @@ fun MediaListStatus.statusIcon(): ImageVector = when (this) {
 
 @Composable
 fun MediaListStatus.statusColor(): Color = when (this) {
-    MediaListStatus.CURRENT -> StatusCurrentColor
-    MediaListStatus.COMPLETED -> StatusCompletedColor
-    MediaListStatus.PLANNING -> StatusPlanningColor
-    MediaListStatus.PAUSED -> StatusPausedColor
-    MediaListStatus.DROPPED -> StatusDroppedColor
+    MediaListStatus.CURRENT -> SeijakuTheme.statusColors.current
+    MediaListStatus.COMPLETED -> SeijakuTheme.statusColors.completed
+    MediaListStatus.PLANNING -> SeijakuTheme.statusColors.planning
+    MediaListStatus.PAUSED -> SeijakuTheme.statusColors.paused
+    MediaListStatus.DROPPED -> SeijakuTheme.statusColors.dropped
     MediaListStatus.REPEATING -> MaterialTheme.colorScheme.tertiary
 }

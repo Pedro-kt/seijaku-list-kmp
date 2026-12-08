@@ -3,21 +3,24 @@ package com.yumedev.seijakulistkmp.features.tracking.data.remote
 import com.apollographql.apollo.ApolloClient
 import com.apollographql.apollo.api.Error
 import com.apollographql.apollo.api.Optional
+import com.apollographql.apollo.api.Query
 import com.apollographql.apollo.exception.ApolloException
 import com.apollographql.apollo.exception.ApolloHttpException
 import com.apollographql.apollo.exception.ApolloNetworkException
 import com.apollographql.apollo.exception.ApolloOfflineException
 import com.yumedev.seijakulistkmp.core.domain.model.MediaType
 import com.yumedev.seijakulistkmp.data.remote.graphql.GetMediaBatchQuery
+import com.yumedev.seijakulistkmp.data.remote.graphql.GetNextAiringEpisodesQuery
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlin.coroutines.cancellation.CancellationException
 import com.yumedev.seijakulistkmp.data.remote.graphql.type.MediaType as GraphQLMediaType
+import com.yumedev.seijakulistkmp.features.schedule.data.remote.NextAiringRemoteDataSource
 
 class AniListMediaLookupDataSource(
     private val apolloClient: ApolloClient
-) {
+) : NextAiringRemoteDataSource {
 
     private val mutex = Mutex()
 
@@ -32,6 +35,37 @@ class AniListMediaLookupDataSource(
         type: MediaType,
         onBatchDone: suspend (done: Int, total: Int) -> Unit = { _, _ -> }
     ): List<LookupMedia> = lookup(ids, type, byMalId = false, onBatchDone = onBatchDone)
+
+    override suspend fun findNextAiring(ids: List<Int>): List<RemoteNextAiring> {
+        val distinctIds = ids.distinct()
+        if (distinctIds.isEmpty()) return emptyList()
+
+        return distinctIds.chunked(BATCH_SIZE).flatMap { chunk -> fetchNextAiringChunk(chunk) }
+    }
+
+    private suspend fun fetchNextAiringChunk(chunk: List<Int>): List<RemoteNextAiring> {
+        val results = mutableListOf<RemoteNextAiring>()
+        var page = 1
+        var hasNextPage: Boolean
+        do {
+            val query = GetNextAiringEpisodesQuery(
+                ids = Optional.present(chunk),
+                page = Optional.present(page)
+            )
+            val data = executeWithRetry(query)
+            val media = data.Page?.media?.filterNotNull().orEmpty()
+            results += media.map { item ->
+                RemoteNextAiring(
+                    mediaId = item.id,
+                    episode = item.nextAiringEpisode?.episode,
+                    airingAt = item.nextAiringEpisode?.airingAt?.toLong()
+                )
+            }
+            hasNextPage = data.Page?.pageInfo?.hasNextPage == true && media.isNotEmpty()
+            page++
+        } while (hasNextPage)
+        return results
+    }
 
     private suspend fun lookup(
         ids: List<Int>,
@@ -76,7 +110,7 @@ class AniListMediaLookupDataSource(
         return results
     }
 
-    private suspend fun executeWithRetry(query: GetMediaBatchQuery): GetMediaBatchQuery.Data =
+    private suspend fun <D : Query.Data> executeWithRetry(query: Query<D>): D =
         mutex.withLock {
             repeat(RateLimitPolicy.MAX_RETRIES + 1) { attempt ->
                 when (val outcome = executeOnce(query)) {
@@ -91,7 +125,7 @@ class AniListMediaLookupDataSource(
             throw AniListRateLimitedException()
         }
 
-    private suspend fun executeOnce(query: GetMediaBatchQuery): QueryOutcome {
+    private suspend fun <D : Query.Data> executeOnce(query: Query<D>): QueryOutcome<D> {
         val response = try {
             apolloClient.query(query).execute()
         } catch (e: CancellationException) {
@@ -110,11 +144,11 @@ class AniListMediaLookupDataSource(
             throw AniListLookupException(error.message)
         }
 
-        val data = response.data ?: throw AniListLookupException("No data returned from GetMediaBatch")
+        val data = response.data ?: throw AniListLookupException("No data returned from ${query.name()}")
         return QueryOutcome.Success(data)
     }
 
-    private fun handleException(exception: ApolloException): QueryOutcome {
+    private fun handleException(exception: ApolloException): QueryOutcome<Nothing> {
         when (exception) {
             is ApolloHttpException -> {
                 if (exception.statusCode == HTTP_TOO_MANY_REQUESTS) {
@@ -144,9 +178,9 @@ class AniListMediaLookupDataSource(
         MediaType.MANGA -> GraphQLMediaType.MANGA
     }
 
-    private sealed interface QueryOutcome {
-        data class Success(val data: GetMediaBatchQuery.Data) : QueryOutcome
-        data class RateLimited(val retryAfter: String?) : QueryOutcome
+    private sealed interface QueryOutcome<out D> {
+        data class Success<D>(val data: D) : QueryOutcome<D>
+        data class RateLimited(val retryAfter: String?) : QueryOutcome<Nothing>
     }
 
     private companion object {
@@ -156,3 +190,9 @@ class AniListMediaLookupDataSource(
         const val STATUS_KEY = "status"
     }
 }
+
+data class RemoteNextAiring(
+    val mediaId: Int,
+    val episode: Int?,
+    val airingAt: Long?
+)

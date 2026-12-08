@@ -4,6 +4,7 @@ import com.yumedev.seijakulistkmp.features.detail.domain.model.MediaDetail
 import com.yumedev.seijakulistkmp.features.home.presentation.model.AnimeCardItem
 import com.yumedev.seijakulistkmp.features.home.presentation.model.ErrorUiModel
 import com.yumedev.seijakulistkmp.features.home.presentation.model.FeaturedMediaItem
+import com.yumedev.seijakulistkmp.features.schedule.domain.model.NextAiring
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListEntry
 import com.yumedev.seijakulistkmp.features.tracking.presentation.components.ProgressUndoInfo
 
@@ -26,6 +27,7 @@ data class AnimeHomeState(
     val topRatedError: String? = null,
 
     val continueWatchingList: List<MediaListEntry> = emptyList(),
+    val nextAiringByMediaId: Map<Int, NextAiring> = emptyMap(),
 
     val isRefreshing: Boolean = false,
     val isInitialLoading: Boolean = true,

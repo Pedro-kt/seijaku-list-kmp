@@ -30,4 +30,5 @@ data class ProfileUiState(
     val userLevel: UserLevel? = null,
     val unlockedAchievementsCount: Int = 0,
     val totalAchievementsCount: Int = 0,
+    val achievementsEnabled: Boolean = true,
 )

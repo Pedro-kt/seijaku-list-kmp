@@ -8,6 +8,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 import com.yumedev.seijakulistkmp.features.settings.domain.model.ThemeVariant
 import com.yumedev.seijakulistkmp.ui.theme.colors.AizomeColors
+import com.yumedev.seijakulistkmp.ui.theme.colors.LavenderColors
 import com.yumedev.seijakulistkmp.ui.theme.colors.MatchaColors
 import com.yumedev.seijakulistkmp.ui.theme.colors.MomijiColors
 import com.yumedev.seijakulistkmp.ui.theme.colors.OceanColors
@@ -27,6 +28,7 @@ private fun getThemeColors(variant: ThemeVariant): ThemeColors {
         ThemeVariant.MOMIJI -> MomijiColors
         ThemeVariant.MATCHA -> MatchaColors
         ThemeVariant.AIZOME -> AizomeColors
+        ThemeVariant.LAVENDER -> LavenderColors
     }
 }
 
@@ -38,8 +40,12 @@ fun SeijakuTheme(
 ) {
     val themeColors = getThemeColors(themeVariant)
     val colorScheme = if (darkTheme) themeColors.darkColorScheme() else themeColors.lightColorScheme()
+    val statusColors = if (darkTheme) themeColors.statusColorsDark else themeColors.statusColorsLight
 
-    CompositionLocalProvider(LocalExpressiveShapes provides expressiveShapes) {
+    CompositionLocalProvider(
+        LocalExpressiveShapes provides expressiveShapes,
+        LocalStatusColors provides statusColors,
+    ) {
         MaterialTheme(
             colorScheme = colorScheme,
             typography = SeijakuTypography(),
@@ -53,4 +59,8 @@ object SeijakuTheme {
     val shapes: ExpressiveShapes
         @Composable
         get() = LocalExpressiveShapes.current
+
+    val statusColors: StatusColors
+        @Composable
+        get() = LocalStatusColors.current
 }

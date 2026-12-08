@@ -18,14 +18,17 @@ import kotlinx.datetime.toLocalDateTime
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListStatus
 import com.yumedev.seijakulistkmp.features.tracking.domain.repository.MediaListRepository
 import com.yumedev.seijakulistkmp.features.tracking.data.sync.MediaListSyncScheduler
+import com.yumedev.seijakulistkmp.features.tracking.data.sync.MediaMetadataBackfillScheduler
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.datetime.Clock
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
 class MediaListRepositoryImpl(
     private val mediaListDao: MediaListDao,
-    private val syncScheduler: MediaListSyncScheduler
+    private val syncScheduler: MediaListSyncScheduler,
+    private val metadataBackfillScheduler: MediaMetadataBackfillScheduler
 ) : MediaListRepository {
 
     override suspend fun addToList(
@@ -43,7 +46,7 @@ class MediaListRepositoryImpl(
         idMal: Int?
     ): Result<MediaListEntry> = resultOf {
         syncScheduler.prepare()
-        val now = System.currentTimeMillis()
+        val now = Clock.System.now().toEpochMilliseconds()
         val existingIdMal = if (idMal == null) mediaListDao.getEntryByMedia(mediaId, mediaType.name)?.idMal else null
         val entity = com.yumedev.seijakulistkmp.features.tracking.data.local.entity.MediaListEntryEntity(
             mediaId = mediaId,
@@ -89,6 +92,7 @@ class MediaListRepositoryImpl(
         val domainEntry = entity.copy(id = id).toDomain()
 
         syncScheduler.requestSync()
+        metadataBackfillScheduler.requestFor(mediaId, mediaType)
 
         domainEntry
     }
@@ -144,7 +148,7 @@ class MediaListRepositoryImpl(
             repeatCount = repeatCount ?: existing.repeatCount,
             priority = priority?.value ?: existing.priority,
             mediaStatus = mediaStatus ?: existing.mediaStatus,
-            updatedAt = System.currentTimeMillis(),
+            updatedAt = Clock.System.now().toEpochMilliseconds(),
             needsSync = true
         )
 
@@ -173,7 +177,7 @@ class MediaListRepositoryImpl(
             repeatCount = previous.repeatCount,
             startDate = previous.startDate,
             finishDate = previous.finishDate,
-            updatedAt = System.currentTimeMillis(),
+            updatedAt = Clock.System.now().toEpochMilliseconds(),
             needsSync = true
         )
 
@@ -288,7 +292,7 @@ class MediaListRepositoryImpl(
         val imported = conflict.importedEntry
         val existing = mediaListDao.getEntryByMedia(conflict.mediaId, conflict.mediaType.name)
             ?: local.toEntity()
-        val now = System.currentTimeMillis()
+        val now = Clock.System.now().toEpochMilliseconds()
 
         val resolved = when (resolution) {
             is ConflictResolution.KeepLocal -> existing
@@ -366,7 +370,7 @@ class MediaListRepositoryImpl(
         require(position in 1..5) { "Favorite position must be between 1 and 5" }
 
         syncScheduler.prepare()
-        val now = System.currentTimeMillis()
+        val now = Clock.System.now().toEpochMilliseconds()
         mediaListDao.updateFavoritePosition(
             mediaId = mediaId,
             mediaType = mediaType.name,
@@ -384,7 +388,7 @@ class MediaListRepositoryImpl(
 
     override suspend fun removeFavorite(mediaId: Int, mediaType: MediaType): Result<Unit> = resultOf {
         syncScheduler.prepare()
-        val now = System.currentTimeMillis()
+        val now = Clock.System.now().toEpochMilliseconds()
         mediaListDao.removeFavorite(mediaId, mediaType.name, now)
 
         mediaListDao.getEntryByMedia(mediaId, mediaType.name)
@@ -398,7 +402,7 @@ class MediaListRepositoryImpl(
         reorderedEntries: List<Pair<Int, Int>>
     ): Result<Unit> = resultOf {
         syncScheduler.prepare()
-        val now = System.currentTimeMillis()
+        val now = Clock.System.now().toEpochMilliseconds()
         reorderedEntries.forEach { (mediaId, newPosition) ->
             require(newPosition in 1..5) { "Favorite position must be between 1 and 5" }
             mediaListDao.updateFavoritePosition(

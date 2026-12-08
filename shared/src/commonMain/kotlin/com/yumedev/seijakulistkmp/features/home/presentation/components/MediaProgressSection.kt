@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.unit.coerceIn
 import androidx.compose.ui.unit.dp
 import com.yumedev.seijakulistkmp.core.domain.model.MediaType
+import com.yumedev.seijakulistkmp.features.schedule.domain.model.NextAiring
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListEntry
 import com.yumedev.seijakulistkmp.ui.theme.ResponsiveTheme
 
@@ -37,9 +38,11 @@ internal fun MediaProgressSection(
     mediaType: MediaType,
     onUpdateProgress: (Int, Int) -> Unit,
     onMediaClick: (Int) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    nextAiringByMediaId: Map<Int, NextAiring> = emptyMap(),
+    currentTime: () -> Long = { 0L }
 ) {
-    if (list.size <= 1) return
+    if (list.isEmpty()) return
 
     val responsive = ResponsiveTheme.values
     val listState = rememberLazyListState()
@@ -86,6 +89,8 @@ internal fun MediaProgressSection(
                             onUpdateProgress(entry.mediaId, newProgress)
                         },
                         onClick = { onMediaClick(entry.mediaId) },
+                        nextAiring = nextAiringByMediaId[entry.mediaId],
+                        currentTime = currentTime,
                         modifier = Modifier
                             .animateItem()
                             .width(cardWidth)

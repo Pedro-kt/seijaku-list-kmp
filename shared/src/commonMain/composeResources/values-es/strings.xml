@@ -201,6 +201,7 @@
     <string name="settings_theme_variant_momiji">Momiji</string>
     <string name="settings_theme_variant_matcha">Matcha</string>
     <string name="settings_theme_variant_aizome">Aizome</string>
+    <string name="settings_theme_variant_lavender">Lavender</string>
     <string name="settings_language">Idioma</string>
     <string name="settings_language_system">Sistema</string>
     <string name="settings_language_english">English</string>
@@ -649,9 +650,57 @@
     <string name="achievements_category_especiales">Especiales</string>
     <string name="achievements_empty_category">No hay logros en esta categoría</string>
     <string name="achievements_error_unknown">Error desconocido</string>
-    <string name="achievements_coming_soon_title">Logros en camino</string>
-    <string name="achievements_coming_soon_description">Pronto podrás desbloquear y seguir tu progreso en logros</string>
-    <string name="achievements_coming_soon_dismiss">Entendido</string>
+    <string name="achievements_level_short">Nv %1$d</string>
+    <string name="achievements_badge_description">Logros, nivel %1$d, %2$d de %3$d desbloqueados</string>
+    <string name="achievements_empty_message">Tus logros todavía no están listos</string>
+    <string name="achievements_error_message">No pudimos cargar tus logros</string>
+    <string name="achievements_retry">Reintentar</string>
+    <string name="achievements_secret_name">Logro secreto</string>
+    <string name="achievements_secret_description">Sigue usando la app para descubrirlo</string>
+    <string name="achievements_tier_none">Sin rango</string>
+    <string name="achievements_tier_bronze">Bronce</string>
+    <string name="achievements_tier_silver">Plata</string>
+    <string name="achievements_tier_gold">Oro</string>
+    <string name="achievements_tier_platinum">Platino</string>
+    <string name="achievements_tier_diamond">Diamante</string>
+    <string name="achievements_tier_label">Rango</string>
+    <string name="achievements_points_label">Puntos</string>
+    <string name="achievements_points_short">+%1$d</string>
+    <string name="achievements_close">Cerrar</string>
+    <string name="achievements_unlocked_on">Desbloqueado • %1$s</string>
+    <string name="achievements_locked_progress">Bloqueado, %1$d de %2$d</string>
+    <string name="achievements_date_format">%2$d de %1$s de %3$d</string>
+    <string name="achievements_max_level">Nivel máximo alcanzado</string>
+    <string name="achievements_section_in_progress">En progreso</string>
+    <string name="achievements_section_unlocked">Desbloqueados</string>
+    <string name="achievements_section_locked">Bloqueados</string>
+    <string name="achievements_points_to_level">Faltan %1$d pts para el nivel %2$d</string>
+    <string name="achievements_level_progress_description">Progreso al nivel %1$d, faltan %2$d puntos</string>
+    <string name="achievements_completion_percent">%1$s completado</string>
+    <string name="achievements_welcome_hint">Agrega títulos a tu lista para empezar a desbloquear logros</string>
+    <string name="achievements_show_all">Ver todos</string>
+    <string name="achievements_open_detail">Ver detalle</string>
+    <string name="achievements_how_to_title">Cómo conseguirlo</string>
+    <string name="achievements_progress_title">Progreso</string>
+    <string name="achievements_rule_total_entries">Cuenta cualquier anime o manga de tu lista, en cualquier estado, incluso Planeado.</string>
+    <string name="achievements_rule_episodes_watched">Suma los episodios que marcaste como vistos en todos tus anime.</string>
+    <string name="achievements_rule_chapters_read">Suma los capítulos que marcaste como leídos en todos tus manga.</string>
+    <string name="achievements_rule_volumes_read">Suma los tomos que marcaste como leídos en todos tus manga.</string>
+    <string name="achievements_rule_minutes_watched">Se estima a partir de los episodios que marcaste como vistos.</string>
+    <string name="achievements_rule_completed_count">Solo cuentan los títulos con estado Completado. Un título abandonado no cuenta aunque tenga fecha de fin.</string>
+    <string name="achievements_rule_completed_manga_count">Solo cuentan los manga con estado Completado.</string>
+    <string name="achievements_rule_completed_long_series">Cuenta un anime con estado Completado que tenga 50 episodios o más.</string>
+    <string name="achievements_rule_completed_very_long_series">Cuenta un anime con estado Completado que tenga 100 episodios o más.</string>
+    <string name="achievements_rule_studio_completion">Completa títulos del mismo estudio principal. Las productoras no cuentan.</string>
+    <string name="achievements_rule_ratings_given">Cuenta cada título de tu lista al que le pusiste una puntuación.</string>
+    <string name="achievements_rule_perfect_scores">Cuenta cada título que calificaste con un 10.</string>
+    <string name="achievements_rule_unique_scores_used">Cuenta cuántas puntuaciones distintas usaste en tu lista.</string>
+    <string name="achievements_rule_favorite_episodes_count">Marca episodios como favoritos desde el detalle de un anime.</string>
+    <string name="achievements_rule_all_statuses_used">Ten al menos un título en Viendo, Completado, En pausa, Abandonado y Planeado. Repitiendo no cuenta.</string>
+    <string name="achievements_rule_genres_watched">Cuenta los géneros de todos los títulos de tu lista, anime o manga, en cualquier estado.</string>
+    <string name="achievements_rule_studios_watched">Cuenta los estudios principales de los títulos de tu lista. Las productoras no cuentan.</string>
+    <string name="achievements_rule_decades_watched">Cuenta las décadas de estreno de los títulos de tu lista.</string>
+    <string name="achievements_rule_formats_watched">Cuenta los formatos distintos de tu lista, como TV, película, OVA, ONA o especial.</string>
 
     <string name="category_explorer_name">Explorador</string>
     <string name="category_marathon_name">Maratonista</string>
@@ -687,7 +736,7 @@
     <string name="achievement_marathon_enthusiast_name">Maratonista Entusiasta</string>
     <string name="achievement_marathon_enthusiast_description">Mira 500 episodios</string>
     <string name="achievement_marathon_dedicated_name">Maratonista Dedicado</string>
-    <string name="achievement_marathon_dedicated_description">Mira 1,000 episodios</string>
+    <string name="achievement_marathon_dedicated_description">Mira 1.000 episodios</string>
     <string name="achievement_marathon_veteran_name">Maratonista Veterano</string>
     <string name="achievement_marathon_veteran_description">Mira 5,000 episodios</string>
     <string name="achievement_marathon_legend_name">Leyenda Maratonista</string>
@@ -697,9 +746,9 @@
     <string name="achievement_marathon_manga_volumes_name">Coleccionista de Tomos</string>
     <string name="achievement_marathon_manga_volumes_description">Lee 50 tomos</string>
     <string name="achievement_marathon_manga_dedicated_name">Lector Ávido</string>
-    <string name="achievement_marathon_manga_dedicated_description">Lee 1,000 capítulos</string>
+    <string name="achievement_marathon_manga_dedicated_description">Lee 1.000 capítulos</string>
     <string name="achievement_marathon_minutes_1k_name">Tiempo Bien Invertido</string>
-    <string name="achievement_marathon_minutes_1k_description">Mira 1,000 minutos de anime</string>
+    <string name="achievement_marathon_minutes_1k_description">Mira 1.000 minutos de anime</string>
 
     <string name="achievement_completion_first_name">Primer Final</string>
     <string name="achievement_completion_first_description">Completa tu primer anime o manga</string>
@@ -712,12 +761,12 @@
     <string name="achievement_completion_master_name">Maestro Completista</string>
     <string name="achievement_completion_master_description">Completa 500 anime o manga</string>
     <string name="achievement_completion_long_name">Viaje Largo</string>
-    <string name="achievement_completion_long_description">Completa un anime con más de 50 episodios</string>
+    <string name="achievement_completion_long_description">Completa un anime de 50 episodios o más</string>
     <string name="achievement_completion_very_long_name">Viaje Épico</string>
-    <string name="achievement_completion_very_long_description">Completa un anime con más de 100 episodios</string>
+    <string name="achievement_completion_very_long_description">Completa un anime de 100 episodios o más</string>
     <string name="achievement_completion_studio_marathoner_name">Maratonista de Estudio</string>
     <string name="achievement_completion_studio_marathoner_description">Completa 3 obras del mismo estudio</string>
-    <string name="achievement_completion_manga_first_name">Primera Manga</string>
+    <string name="achievement_completion_manga_first_name">Primer manga</string>
     <string name="achievement_completion_manga_first_description">Completa tu primer manga</string>
     <string name="achievement_completion_manga_10_name">Estante de Manga</string>
     <string name="achievement_completion_manga_10_description">Completa 10 manga</string>
@@ -756,4 +805,27 @@
     <string name="progress_undo_completed">Completado · %1$s %2$d</string>
     <string name="progress_undo_with_title">%1$s: %2$s</string>
     <string name="progress_undo">Deshacer</string>
+    <string name="next_airing_minutes">%1$d min</string>
+    <string name="next_airing_hours">%1$d h</string>
+    <string name="next_airing_days">%1$d d</string>
+    <plurals name="next_airing_a11y_minutes">
+        <item quantity="one">Episodio %1$d, se emite en %2$d minuto</item>
+        <item quantity="other">Episodio %1$d, se emite en %2$d minutos</item>
+    </plurals>
+    <plurals name="next_airing_a11y_hours">
+        <item quantity="one">Episodio %1$d, se emite en %2$d hora</item>
+        <item quantity="other">Episodio %1$d, se emite en %2$d horas</item>
+    </plurals>
+    <plurals name="next_airing_a11y_days">
+        <item quantity="one">Episodio %1$d, se emite en %2$d día</item>
+        <item quantity="other">Episodio %1$d, se emite en %2$d días</item>
+    </plurals>
+    <plurals name="achievements_points_count">
+        <item quantity="one">%1$d punto</item>
+        <item quantity="other">%1$d puntos</item>
+    </plurals>
+    <plurals name="achievements_remaining">
+        <item quantity="one">Falta %1$d para desbloquearlo</item>
+        <item quantity="other">Faltan %1$d para desbloquearlo</item>
+    </plurals>
 </resources>

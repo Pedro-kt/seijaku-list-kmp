@@ -4,9 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.yumedev.seijakulistkmp.core.domain.model.MediaType
 import com.yumedev.seijakulistkmp.core.domain.model.Result
-import com.yumedev.seijakulistkmp.features.achievements.domain.repository.AchievementsRepository
-import com.yumedev.seijakulistkmp.features.achievements.domain.usecases.GetUserAchievementsWithProgressUseCase
-import com.yumedev.seijakulistkmp.features.achievements.domain.usecases.GetUserLevelUseCase
+import com.yumedev.seijakulistkmp.core.featureflags.AchievementsFeatureFlag
+import com.yumedev.seijakulistkmp.features.achievements.domain.usecases.ObserveAchievementsSummaryUseCase
 import com.yumedev.seijakulistkmp.features.auth.domain.usecase.GetCurrentUserUseCase
 import com.yumedev.seijakulistkmp.features.detail.domain.usecase.DeleteFavoriteEpisodeUseCase
 import com.yumedev.seijakulistkmp.features.detail.domain.usecase.GetAllFavoriteEpisodesUseCase
@@ -28,9 +27,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.flow.firstOrNull
-import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.launch
+import kotlin.coroutines.cancellation.CancellationException
 
 class ProfileViewModel(
     private val profileRepository: ProfileRepository,
@@ -48,9 +47,8 @@ class ProfileViewModel(
     private val updateFavoriteEpisode: UpdateFavoriteEpisodeUseCase,
     private val deleteFavoriteEpisode: DeleteFavoriteEpisodeUseCase,
     private val mediaListDao: com.yumedev.seijakulistkmp.features.tracking.data.local.dao.MediaListDao,
-    private val achievementsRepository: AchievementsRepository,
-    private val getUserLevel: GetUserLevelUseCase,
-    private val getUserAchievementsWithProgress: GetUserAchievementsWithProgressUseCase,
+    private val observeAchievementsSummary: ObserveAchievementsSummaryUseCase,
+    private val achievementsFeatureFlag: AchievementsFeatureFlag,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ProfileUiState())
@@ -171,42 +169,24 @@ class ProfileViewModel(
         }
     }
 
-    private suspend fun getAchievementsUserId(): String {
-        val firebaseUser = getCurrentUser().firstOrNull()
-        return if (firebaseUser != null && !firebaseUser.isAnonymous) {
-            firebaseUser.uid
-        } else {
-            val profile = getCurrentProfile().firstOrNull()
-            profile?.id?.toString() ?: "1"
-        }
-    }
-
     private fun loadAchievementsData() {
         viewModelScope.launch {
-            try {
-                val userId = getAchievementsUserId()
-
-                combine(
-                    getUserLevel(userId),
-                    getUserAchievementsWithProgress(userId),
-                    achievementsRepository.getAllAchievements()
-                ) { userLevel: com.yumedev.seijakulistkmp.features.achievements.domain.models.UserLevel?,
-                    userAchievements: List<com.yumedev.seijakulistkmp.features.achievements.domain.models.UserAchievement>,
-                    allAchievements: List<com.yumedev.seijakulistkmp.features.achievements.domain.models.Achievement> ->
-
-                    val unlockedCount = userAchievements.count { it.isUnlocked }
-
+            achievementsFeatureFlag.enabled.collect { enabled ->
+                _uiState.update { it.copy(achievementsEnabled = enabled) }
+            }
+        }
+        viewModelScope.launch {
+            observeAchievementsSummary()
+                .catch { error -> if (error is CancellationException) throw error }
+                .collect { summary ->
                     _uiState.update { state ->
                         state.copy(
-                            userLevel = userLevel,
-                            unlockedAchievementsCount = unlockedCount,
-                            totalAchievementsCount = allAchievements.size
+                            userLevel = summary.level,
+                            unlockedAchievementsCount = summary.unlockedCount,
+                            totalAchievementsCount = summary.totalCount
                         )
                     }
-                }.collect { }
-            } catch (e: Exception) {
-                e.printStackTrace()
-            }
+                }
         }
     }
 
@@ -223,7 +203,7 @@ class ProfileViewModel(
     }
 
     fun onSaveProfileInfo(name: String, about: String?) {
-        val currentProfile = _uiState.value.profile ?: return
+        if (_uiState.value.profile == null) return
 
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
@@ -232,8 +212,6 @@ class ProfileViewModel(
                 updateProfile(
                     name = name,
                     about = about,
-                    avatarUrl = currentProfile.avatar?.large,
-                    bannerUrl = currentProfile.banner,
                 )
             ) {
                 is Result.Success -> {

@@ -8,7 +8,8 @@ import com.yumedev.seijakulistkmp.features.auth.domain.repository.AuthRepository
 class LoginWithEmailUseCase(
     private val authRepository: AuthRepository
 ) {
-    suspend operator fun invoke(email: String, password: String): Result<AuthUser> {
+    suspend operator fun invoke(rawEmail: String, password: String): Result<AuthUser> {
+        val email = rawEmail.trim()
         if (email.isBlank()) {
             return Result.Failure(AuthError.InvalidEmail("Email cannot be empty"))
         }
@@ -21,7 +22,7 @@ class LoginWithEmailUseCase(
             return Result.Failure(AuthError.WeakPassword("Password cannot be empty"))
         }
 
-        return authRepository.signInWithEmail(email.trim(), password)
+        return authRepository.signInWithEmail(email, password)
     }
 
     private fun isValidEmail(email: String): Boolean {

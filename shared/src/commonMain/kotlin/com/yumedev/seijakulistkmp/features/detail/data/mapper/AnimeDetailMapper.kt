@@ -8,10 +8,12 @@ fun GetAnimeDetailQuery.Media.toMediaDetail(): MediaDetail {
     val nativeTitle = title?.native
     val coverUrl = coverImage?.extraLarge ?: coverImage?.large ?: coverImage?.medium
 
-    val mainStudio = studios?.edges
+    val mainStudios = studios?.edges
         ?.filter { it?.isMain == true }
         ?.mapNotNull { it?.node?.name }
-        ?.firstOrNull()
+        ?.distinct()
+        ?: emptyList()
+    val mainStudio = mainStudios.firstOrNull()
 
     val allStudios = studios?.edges
         ?.mapNotNull { it?.node?.name }
@@ -131,6 +133,7 @@ fun GetAnimeDetailQuery.Media.toMediaDetail(): MediaDetail {
         artist = null,
         studio = mainStudio,
         studios = allStudios,
+        mainStudios = mainStudios,
         license = null,
         genres = genres?.filterNotNull() ?: emptyList(),
         mainCharacters = mainCharacters,

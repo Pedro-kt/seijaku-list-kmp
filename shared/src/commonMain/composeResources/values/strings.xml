@@ -195,6 +195,7 @@
     <string name="settings_theme_variant_momiji">Momiji</string>
     <string name="settings_theme_variant_matcha">Matcha</string>
     <string name="settings_theme_variant_aizome">Aizome</string>
+    <string name="settings_theme_variant_lavender">Lavender</string>
     <string name="settings_language">Language</string>
     <string name="settings_language_system">System</string>
     <string name="settings_language_english">English</string>
@@ -659,9 +660,57 @@
     <string name="achievements_category_especiales">Special</string>
     <string name="achievements_empty_category">No achievements in this category</string>
     <string name="achievements_error_unknown">Unknown error</string>
-    <string name="achievements_coming_soon_title">Achievements are on the way</string>
-    <string name="achievements_coming_soon_description">Soon you be able to unlock achievements and track your progress</string>
-    <string name="achievements_coming_soon_dismiss">Got it</string>
+    <string name="achievements_level_short">Lv %1$d</string>
+    <string name="achievements_badge_description">Achievements, level %1$d, %2$d of %3$d unlocked</string>
+    <string name="achievements_empty_message">Your achievements are not ready yet</string>
+    <string name="achievements_error_message">We could not load your achievements</string>
+    <string name="achievements_retry">Retry</string>
+    <string name="achievements_secret_name">Secret achievement</string>
+    <string name="achievements_secret_description">Keep using the app to discover it</string>
+    <string name="achievements_tier_none">No tier</string>
+    <string name="achievements_tier_bronze">Bronze</string>
+    <string name="achievements_tier_silver">Silver</string>
+    <string name="achievements_tier_gold">Gold</string>
+    <string name="achievements_tier_platinum">Platinum</string>
+    <string name="achievements_tier_diamond">Diamond</string>
+    <string name="achievements_tier_label">Tier</string>
+    <string name="achievements_points_label">Points</string>
+    <string name="achievements_points_short">+%1$d</string>
+    <string name="achievements_close">Close</string>
+    <string name="achievements_unlocked_on">Unlocked • %1$s</string>
+    <string name="achievements_locked_progress">Locked, %1$d of %2$d</string>
+    <string name="achievements_date_format">%1$s %2$d, %3$d</string>
+    <string name="achievements_max_level">Max level reached</string>
+    <string name="achievements_section_in_progress">In progress</string>
+    <string name="achievements_section_unlocked">Unlocked</string>
+    <string name="achievements_section_locked">Locked</string>
+    <string name="achievements_points_to_level">%1$d pts to level %2$d</string>
+    <string name="achievements_level_progress_description">Progress to level %1$d, %2$d points remaining</string>
+    <string name="achievements_completion_percent">%1$s complete</string>
+    <string name="achievements_welcome_hint">Add titles to your list to start unlocking achievements</string>
+    <string name="achievements_show_all">Show all</string>
+    <string name="achievements_open_detail">View details</string>
+    <string name="achievements_how_to_title">How to get it</string>
+    <string name="achievements_progress_title">Progress</string>
+    <string name="achievements_rule_total_entries">Any anime or manga on your list counts, in any status, including Planning.</string>
+    <string name="achievements_rule_episodes_watched">Adds up the episodes you marked as watched across all your anime.</string>
+    <string name="achievements_rule_chapters_read">Adds up the chapters you marked as read across all your manga.</string>
+    <string name="achievements_rule_volumes_read">Adds up the volumes you marked as read across all your manga.</string>
+    <string name="achievements_rule_minutes_watched">Estimated from the episodes you marked as watched.</string>
+    <string name="achievements_rule_completed_count">Only titles with the Completed status count. A dropped title does not count even if it has an end date.</string>
+    <string name="achievements_rule_completed_manga_count">Only manga with the Completed status count.</string>
+    <string name="achievements_rule_completed_long_series">An anime with the Completed status and 50 or more episodes counts.</string>
+    <string name="achievements_rule_completed_very_long_series">An anime with the Completed status and 100 or more episodes counts.</string>
+    <string name="achievements_rule_studio_completion">Complete titles from the same main studio. Producers do not count.</string>
+    <string name="achievements_rule_ratings_given">Every title on your list that you gave a score counts.</string>
+    <string name="achievements_rule_perfect_scores">Every title you scored a 10 counts.</string>
+    <string name="achievements_rule_unique_scores_used">Counts how many different scores you used on your list.</string>
+    <string name="achievements_rule_favorite_episodes_count">Mark episodes as favorites from an anime detail screen.</string>
+    <string name="achievements_rule_all_statuses_used">Have at least one title in Watching, Completed, Paused, Dropped and Planning. Rewatching does not count.</string>
+    <string name="achievements_rule_genres_watched">Counts the genres of every title on your list, anime or manga, in any status.</string>
+    <string name="achievements_rule_studios_watched">Counts the main studios of the titles on your list. Producers do not count.</string>
+    <string name="achievements_rule_decades_watched">Counts the release decades of the titles on your list.</string>
+    <string name="achievements_rule_formats_watched">Counts the different formats on your list, such as TV, movie, OVA, ONA or special.</string>
 
     <string name="category_explorer_name">Explorer</string>
     <string name="category_marathon_name">Marathoner</string>
@@ -766,4 +815,27 @@
     <string name="progress_undo_completed">Completed · %1$s %2$d</string>
     <string name="progress_undo_with_title">%1$s: %2$s</string>
     <string name="progress_undo">Undo</string>
+    <string name="next_airing_minutes">%1$d min</string>
+    <string name="next_airing_hours">%1$d h</string>
+    <string name="next_airing_days">%1$d d</string>
+    <plurals name="next_airing_a11y_minutes">
+        <item quantity="one">Episode %1$d airs in %2$d minute</item>
+        <item quantity="other">Episode %1$d airs in %2$d minutes</item>
+    </plurals>
+    <plurals name="next_airing_a11y_hours">
+        <item quantity="one">Episode %1$d airs in %2$d hour</item>
+        <item quantity="other">Episode %1$d airs in %2$d hours</item>
+    </plurals>
+    <plurals name="next_airing_a11y_days">
+        <item quantity="one">Episode %1$d airs in %2$d day</item>
+        <item quantity="other">Episode %1$d airs in %2$d days</item>
+    </plurals>
+    <plurals name="achievements_points_count">
+        <item quantity="one">%1$d point</item>
+        <item quantity="other">%1$d points</item>
+    </plurals>
+    <plurals name="achievements_remaining">
+        <item quantity="one">%1$d more to unlock</item>
+        <item quantity="other">%1$d more to unlock</item>
+    </plurals>
 </resources>

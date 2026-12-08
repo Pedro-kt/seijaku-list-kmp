@@ -16,7 +16,10 @@ import coil3.ImageLoader
 import coil3.compose.setSingletonImageLoaderFactory
 import coil3.network.ktor3.KtorNetworkFetcherFactory
 import coil3.request.crossfade
+import com.yumedev.seijakulistkmp.features.achievements.domain.usecases.AchievementsBootstrapUseCase
 import com.yumedev.seijakulistkmp.features.auth.domain.usecase.CompletePendingAccountCleanupUseCase
+import com.yumedev.seijakulistkmp.features.profile.domain.usecase.UploadPendingProfileInfoUseCase
+import com.yumedev.seijakulistkmp.features.tracking.data.sync.MediaMetadataBackfillScheduler
 import com.yumedev.seijakulistkmp.features.auth.domain.usecase.CompletePendingLogoutCleanupUseCase
 import com.yumedev.seijakulistkmp.features.main.presentation.MainScreen
 import com.yumedev.seijakulistkmp.features.tracking.data.sync.MalIdBackfillScheduler
@@ -29,6 +32,9 @@ import com.yumedev.seijakulistkmp.ui.theme.ProvideResponsiveValues
 import com.yumedev.seijakulistkmp.ui.theme.SeijakuTheme
 import com.yumedev.seijakulistkmp.ui.theme.rememberWindowSizeClass
 import org.koin.compose.KoinContext
+import androidx.compose.runtime.CompositionLocalProvider
+import com.yumedev.seijakulistkmp.core.utils.LocalReduceMotion
+import com.yumedev.seijakulistkmp.core.utils.rememberReduceMotion
 import org.koin.compose.koinInject
 
 @Composable
@@ -50,15 +56,31 @@ fun App() {
         val malIdBackfillScheduler: MalIdBackfillScheduler = koinInject()
         val completePendingLogoutCleanup: CompletePendingLogoutCleanupUseCase = koinInject()
         val completePendingAccountCleanup: CompletePendingAccountCleanupUseCase = koinInject()
+        val achievementsBootstrap: AchievementsBootstrapUseCase = koinInject()
+        val mediaMetadataBackfillScheduler: MediaMetadataBackfillScheduler = koinInject()
+        val uploadPendingProfileInfo: UploadPendingProfileInfoUseCase = koinInject()
+
+        LaunchedEffect(Unit) {
+            completePendingLogoutCleanup()
+        }
 
         LaunchedEffect(Unit) {
             completePendingAccountCleanup()
-            completePendingLogoutCleanup()
+        }
+
+        LaunchedEffect(Unit) {
+            achievementsBootstrap()
+        }
+
+        LaunchedEffect(Unit) {
+            uploadPendingProfileInfo()
         }
 
         LifecycleEventEffect(Lifecycle.Event.ON_START) {
             mediaListSyncScheduler.flushInBackground()
             malIdBackfillScheduler.runInBackground()
+            mediaMetadataBackfillScheduler.runInBackground()
+            achievementsBootstrap.onAppForeground()
         }
         LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
             mediaListSyncScheduler.flushInBackground()
@@ -86,8 +108,10 @@ fun App() {
                 val windowSizeClass = rememberWindowSizeClass(widthDp)
 
                 ProvideResponsiveValues(windowSizeClass) {
-                    Navigator(MainScreen()) { navigator ->
-                        SlideTransition(navigator)
+                    CompositionLocalProvider(LocalReduceMotion provides rememberReduceMotion()) {
+                        Navigator(MainScreen()) { navigator ->
+                            SlideTransition(navigator)
+                        }
                     }
                 }
             }

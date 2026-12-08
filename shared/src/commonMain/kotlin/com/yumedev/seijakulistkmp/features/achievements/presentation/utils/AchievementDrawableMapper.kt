@@ -35,7 +35,7 @@ object AchievementDrawableMapper {
             "completion_master" -> if (isUnlocked) Res.drawable.ic_achievement_completion_master else Res.drawable.ic_achievement_completion_master_locked
             "completion_long" -> if (isUnlocked) Res.drawable.ic_achievement_completion_long else Res.drawable.ic_achievement_completion_long_locked
             "completion_very_long" -> if (isUnlocked) Res.drawable.ic_achievement_completion_very_long else Res.drawable.ic_achievement_completion_very_long_locked
-            "completion_franchise" -> if (isUnlocked) Res.drawable.ic_achievement_completion_franchise else Res.drawable.ic_achievement_completion_franchise_locked
+            "completion_studio_marathoner" -> if (isUnlocked) Res.drawable.ic_achievement_completion_studio_marathoner else Res.drawable.ic_achievement_completion_studio_marathoner_locked
             "completion_manga_first" -> if (isUnlocked) Res.drawable.ic_achievement_completion_manga_first else Res.drawable.ic_achievement_completion_manga_first_locked
             "completion_manga_10" -> if (isUnlocked) Res.drawable.ic_achievement_completion_manga_10 else Res.drawable.ic_achievement_completion_manga_10_locked
 

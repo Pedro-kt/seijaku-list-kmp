@@ -13,13 +13,19 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.seyfarth.tablericons.TablerIcons
 import dev.seyfarth.tablericons.outlined.Trophy
 import org.jetbrains.compose.resources.stringResource
 import seijakulistkmp.shared.generated.resources.Res
-import seijakulistkmp.shared.generated.resources.achievements_title
+import seijakulistkmp.shared.generated.resources.achievements_badge_description
+import seijakulistkmp.shared.generated.resources.achievements_count
+import seijakulistkmp.shared.generated.resources.achievements_level_short
 
 @Composable
 fun AchievementsBadge(
@@ -29,9 +35,14 @@ fun AchievementsBadge(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val description = stringResource(Res.string.achievements_badge_description, currentLevel, unlockedCount, totalCount)
+
     Card(
         onClick = onClick,
-        modifier = modifier,
+        modifier = modifier.clearAndSetSemantics {
+            contentDescription = description
+            role = Role.Button
+        },
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.primaryContainer
         ),
@@ -50,15 +61,7 @@ fun AchievementsBadge(
             )
 
             Text(
-                text = stringResource(Res.string.achievements_title),
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onPrimaryContainer
-            )
-
-            /* v1.3.8 - Mostrar nivel y progreso de logros
-            Text(
-                text = "Nv $currentLevel",
+                text = stringResource(Res.string.achievements_level_short, currentLevel),
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onPrimaryContainer
@@ -67,15 +70,14 @@ fun AchievementsBadge(
             Text(
                 text = "•",
                 style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.5f)
+                color = MaterialTheme.colorScheme.onPrimaryContainer
             )
 
             Text(
-                text = "$unlockedCount/$totalCount",
+                text = stringResource(Res.string.achievements_count, unlockedCount, totalCount),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onPrimaryContainer
             )
-            */
         }
     }
 }

@@ -197,3 +197,11 @@ val MIGRATION_14_15 = object : Migration(14, 15) {
         connection.execSQL("CREATE INDEX IF NOT EXISTS index_media_list_entries_id_mal ON media_list_entries(id_mal)")
     }
 }
+
+val MIGRATION_15_16 = object : Migration(15, 16) {
+    override suspend fun migrate(connection: SQLiteConnection) {
+        connection.execSQL(
+            "CREATE TABLE IF NOT EXISTS `media_next_airing` (`media_id` INTEGER NOT NULL, `next_episode` INTEGER, `next_airing_at` INTEGER, `fetched_at` INTEGER NOT NULL, PRIMARY KEY(`media_id`))"
+        )
+    }
+}

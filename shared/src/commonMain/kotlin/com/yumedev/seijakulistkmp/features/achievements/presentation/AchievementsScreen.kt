@@ -1,46 +1,104 @@
 package com.yumedev.seijakulistkmp.features.achievements.presentation
 
-import cafe.adriel.voyager.core.screen.Screen
-import cafe.adriel.voyager.navigator.LocalNavigator
-import cafe.adriel.voyager.navigator.currentOrThrow
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.VisibilityThreshold
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyGridState
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import cafe.adriel.voyager.core.screen.Screen
+import cafe.adriel.voyager.navigator.LocalNavigator
+import cafe.adriel.voyager.navigator.currentOrThrow
+import com.yumedev.seijakulistkmp.core.utils.LocalReduceMotion
 import com.yumedev.seijakulistkmp.features.achievements.presentation.components.AchievementCard
-import com.yumedev.seijakulistkmp.features.achievements.presentation.components.AchievementDetailDialog
-import com.yumedev.seijakulistkmp.features.achievements.presentation.components.CategoryTabs
+import com.yumedev.seijakulistkmp.features.achievements.presentation.components.AchievementDetailSheet
+import com.yumedev.seijakulistkmp.features.achievements.presentation.components.AchievementsLoadingSkeleton
+import com.yumedev.seijakulistkmp.features.achievements.presentation.components.AchievementsSectionHeader
+import com.yumedev.seijakulistkmp.features.achievements.presentation.components.CategoryFilterChips
 import com.yumedev.seijakulistkmp.features.achievements.presentation.components.LevelIndicator
+import com.yumedev.seijakulistkmp.features.achievements.presentation.utils.ACHIEVEMENTS_INTRO_DURATION_MS
+import com.yumedev.seijakulistkmp.features.achievements.presentation.utils.CategoryProgress
+import com.yumedev.seijakulistkmp.features.achievements.presentation.utils.entrance
+import com.yumedev.seijakulistkmp.features.achievements.presentation.utils.staggerDelay
+import com.yumedev.seijakulistkmp.ui.theme.ResponsiveTheme
 import dev.seyfarth.tablericons.TablerIcons
+import dev.seyfarth.tablericons.outlined.AlertCircle
 import dev.seyfarth.tablericons.outlined.ArrowLeft
+import dev.seyfarth.tablericons.outlined.Trophy
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import seijakulistkmp.shared.generated.resources.Res
-import seijakulistkmp.shared.generated.resources.*
+import seijakulistkmp.shared.generated.resources.achievements_back
+import seijakulistkmp.shared.generated.resources.achievements_empty_category
+import seijakulistkmp.shared.generated.resources.achievements_empty_message
+import seijakulistkmp.shared.generated.resources.achievements_error_message
+import seijakulistkmp.shared.generated.resources.achievements_retry
+import seijakulistkmp.shared.generated.resources.achievements_show_all
+import seijakulistkmp.shared.generated.resources.achievements_title
+
+private enum class ContentKind { LOADING, ERROR, EMPTY, READY }
+
+private class LastReadyState {
+    var value: AchievementsState? = null
+}
+
+private val MAX_CONTENT_WIDTH: Dp = 1040.dp
+private val MIN_CELL_WIDTH: Dp = 320.dp
+private const val MAX_CELL_FONT_SCALE = 1.5f
 
 class AchievementsScreen : Screen {
     @OptIn(ExperimentalMaterial3Api::class)
@@ -49,126 +107,307 @@ class AchievementsScreen : Screen {
         val navigator = LocalNavigator.currentOrThrow
         val viewModel = koinViewModel<AchievementsViewModel>()
         val state by viewModel.state.collectAsState()
-        var selectedAchievement by remember { mutableStateOf<com.yumedev.seijakulistkmp.features.achievements.domain.models.UserAchievement?>(null) }
+        var selectedAchievementId by rememberSaveable { mutableStateOf<String?>(null) }
+        var introPlayed by rememberSaveable { mutableStateOf(false) }
+        val reduceMotion = LocalReduceMotion.current
+        val layoutDirection = LocalLayoutDirection.current
+        val lastReady = remember { LastReadyState() }
+        if (state.content is AchievementsContent.Ready) lastReady.value = state
+
+        LaunchedEffect(state.isEnabled) {
+            if (!state.isEnabled) navigator.pop()
+        }
 
         Scaffold(
-        topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = stringResource(Res.string.achievements_title),
-                        fontWeight = FontWeight.Bold
-                    )
-                },
-                navigationIcon = {
-                    IconButton(onClick = { navigator.pop() }) {
-                        Icon(
-                            imageVector = TablerIcons.Outlined.ArrowLeft,
-                            contentDescription = stringResource(Res.string.achievements_back)
+            topBar = {
+                TopAppBar(
+                    title = {
+                        Text(
+                            text = stringResource(Res.string.achievements_title),
+                            fontWeight = FontWeight.Bold
                         )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background,
-                    titleContentColor = MaterialTheme.colorScheme.onBackground
-                )
-            )
-        }
-    ) { paddingValues ->
-        when {
-            state.isLoading -> {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(paddingValues),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CircularProgressIndicator()
-                }
-            }
-
-            state.error != null -> {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(paddingValues),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = state.error ?: stringResource(Res.string.achievements_error_unknown),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.error,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(16.dp)
-                    )
-                }
-            }
-
-            else -> {
-                LazyColumn(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(paddingValues),
-                    contentPadding = PaddingValues(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
-                    state.userLevel?.let { userLevel ->
-                        item {
-                            LevelIndicator(
-                                userLevel = userLevel,
-                                unlockedCount = state.unlockedCount,
-                                totalCount = state.totalCount,
-                                levelProgress = state.levelProgress
+                    },
+                    navigationIcon = {
+                        IconButton(onClick = { navigator.pop() }) {
+                            Icon(
+                                imageVector = TablerIcons.Outlined.ArrowLeft,
+                                contentDescription = stringResource(Res.string.achievements_back)
                             )
                         }
-                    }
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.background,
+                        titleContentColor = MaterialTheme.colorScheme.onBackground
+                    )
+                )
+            }
+        ) { paddingValues ->
+            val kind = when (state.content) {
+                AchievementsContent.Loading -> ContentKind.LOADING
+                AchievementsContent.Error -> ContentKind.ERROR
+                AchievementsContent.Empty -> ContentKind.EMPTY
+                is AchievementsContent.Ready -> ContentKind.READY
+            }
 
-                    item {
-                        CategoryTabs(
-                            categories = state.categories,
-                            selectedCategoryId = state.selectedCategoryId,
-                            onCategorySelected = viewModel::selectCategory,
-                            modifier = Modifier.fillMaxWidth()
+            AnimatedContent(
+                targetState = kind,
+                transitionSpec = {
+                    fadeIn(tween(if (reduceMotion) 150 else 300)) togetherWith fadeOut(tween(150))
+                },
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(
+                        start = paddingValues.calculateStartPadding(layoutDirection),
+                        top = paddingValues.calculateTopPadding(),
+                        end = paddingValues.calculateEndPadding(layoutDirection)
+                    ),
+                label = "achievementsContent"
+            ) { target ->
+                when (target) {
+                    ContentKind.LOADING -> Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.TopCenter
+                    ) {
+                        AchievementsLoadingSkeleton(
+                            horizontalPadding = maxOf(16.dp, ResponsiveTheme.values.horizontalPadding),
+                            modifier = Modifier.widthIn(max = MAX_CONTENT_WIDTH)
                         )
                     }
 
-                    items(
-                        items = state.filteredAchievements,
-                        key = { it.achievement.id }
-                    ) { userAchievement ->
-                        AchievementCard(
-                            userAchievement = userAchievement,
-                            onClick = { selectedAchievement = userAchievement }
-                        )
-                    }
+                    ContentKind.ERROR -> MessageWithRetry(
+                        icon = TablerIcons.Outlined.AlertCircle,
+                        message = Res.string.achievements_error_message,
+                        isError = true,
+                        onRetry = viewModel::retry
+                    )
 
-                    if (state.filteredAchievements.isEmpty() && !state.isLoading) {
-                        item {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(32.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(
-                                    text = stringResource(Res.string.achievements_empty_category),
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    textAlign = TextAlign.Center
-                                )
-                            }
-                        }
-                    }
+                    ContentKind.EMPTY -> MessageWithRetry(
+                        icon = TablerIcons.Outlined.Trophy,
+                        message = Res.string.achievements_empty_message,
+                        isError = false,
+                        onRetry = viewModel::retry
+                    )
+
+                    ContentKind.READY -> AchievementsGrid(
+                        state = lastReady.value ?: state,
+                        playIntro = !introPlayed,
+                        onIntroFinished = { introPlayed = true },
+                        bottomPadding = paddingValues.calculateBottomPadding(),
+                        onCategorySelected = viewModel::selectCategory,
+                        onAchievementClick = { selectedAchievementId = it }
+                    )
+                }
+            }
+        }
+
+        val selectedAchievement = selectedAchievementId?.let { id ->
+            state.achievements.firstOrNull { it.achievement.id == id }
+        }
+        selectedAchievement?.let { achievement ->
+            AchievementDetailSheet(
+                userAchievement = achievement,
+                onDismiss = { selectedAchievementId = null }
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun AchievementsGrid(
+    state: AchievementsState,
+    playIntro: Boolean,
+    onIntroFinished: () -> Unit,
+    bottomPadding: Dp,
+    onCategorySelected: (String?) -> Unit,
+    onAchievementClick: (String) -> Unit
+) {
+    val reduceMotion = LocalReduceMotion.current
+    val horizontalPadding = maxOf(16.dp, ResponsiveTheme.values.horizontalPadding)
+    val fontScale = LocalDensity.current.fontScale
+    val minCellWidth = MIN_CELL_WIDTH * fontScale.coerceIn(1f, MAX_CELL_FONT_SCALE)
+    val gridState = rememberLazyGridState()
+    val scope = rememberCoroutineScope()
+    val filtersIndex = if (state.userLevel != null) 1 else 0
+
+    LaunchedEffect(Unit) {
+        if (playIntro) {
+            delay(ACHIEVEMENTS_INTRO_DURATION_MS)
+            onIntroFinished()
+        }
+    }
+
+    val selectCategory: (String?) -> Unit = { categoryId ->
+        onCategorySelected(categoryId)
+        scope.launch { gridState.revealFilters(filtersIndex, animate = !reduceMotion) }
+    }
+
+    val fadeInSpec = if (reduceMotion) null else tween<Float>(220)
+    val fadeOutSpec = if (reduceMotion) null else tween<Float>(150)
+    val placementSpec = if (reduceMotion) {
+        null
+    } else {
+        spring(
+            stiffness = Spring.StiffnessMediumLow,
+            visibilityThreshold = IntOffset.VisibilityThreshold
+        )
+    }
+
+    Box(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.TopCenter
+    ) {
+        LazyVerticalGrid(
+            columns = GridCells.Adaptive(minCellWidth),
+            state = gridState,
+            modifier = Modifier
+                .fillMaxSize()
+                .widthIn(max = MAX_CONTENT_WIDTH),
+            contentPadding = PaddingValues(
+                start = horizontalPadding,
+                end = horizontalPadding,
+                top = 8.dp,
+                bottom = bottomPadding + 24.dp
+            ),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            state.userLevel?.let { userLevel ->
+                item(key = "level", span = { GridItemSpan(maxLineSpan) }, contentType = "level") {
+                    LevelIndicator(
+                        userLevel = userLevel,
+                        unlockedCount = state.unlockedCount,
+                        totalCount = state.totalCount,
+                        completionPercent = state.completionPercent,
+                        showWelcome = !state.hasAnyProgress,
+                        playIntro = playIntro
+                    )
+                }
+            }
+
+            stickyHeader(key = "filters", contentType = "filters") {
+                CategoryFilterChips(
+                    categories = state.categories,
+                    progressByCategory = state.progressByCategory,
+                    totalProgress = CategoryProgress(state.unlockedCount, state.totalCount),
+                    selectedCategoryId = state.selectedCategoryId,
+                    onCategorySelected = selectCategory,
+                    contentPadding = PaddingValues(horizontal = horizontalPadding),
+                    modifier = Modifier
+                        .bleedHorizontally(horizontalPadding)
+                        .background(MaterialTheme.colorScheme.background)
+                        .padding(vertical = 8.dp)
+                )
+            }
+
+            if (state.filteredAchievements.isEmpty()) {
+                item(key = "empty_category", span = { GridItemSpan(maxLineSpan) }, contentType = "empty") {
+                    EmptyCategory(onShowAll = { selectCategory(null) })
+                }
+            }
+
+            var staggerBase = 0
+            state.sections.forEach { section ->
+                val base = staggerBase
+                staggerBase += section.items.size + 1
+
+                item(
+                    key = "section_${section.type.name}",
+                    span = { GridItemSpan(maxLineSpan) },
+                    contentType = "section"
+                ) {
+                    AchievementsSectionHeader(
+                        type = section.type,
+                        count = section.items.size,
+                        modifier = Modifier
+                            .animateItem(fadeInSpec = fadeInSpec, placementSpec = placementSpec, fadeOutSpec = fadeOutSpec)
+                            .entrance(play = playIntro, delayMillis = staggerDelay(base))
+                    )
+                }
+
+                itemsIndexed(
+                    items = section.items,
+                    key = { _, item -> item.achievement.id },
+                    contentType = { _, _ -> "achievement" }
+                ) { index, userAchievement ->
+                    AchievementCard(
+                        userAchievement = userAchievement,
+                        onClick = { onAchievementClick(userAchievement.achievement.id) },
+                        modifier = Modifier
+                            .animateItem(fadeInSpec = fadeInSpec, placementSpec = placementSpec, fadeOutSpec = fadeOutSpec)
+                            .entrance(play = playIntro, delayMillis = staggerDelay(base + index + 1))
+                    )
                 }
             }
         }
     }
+}
 
-        selectedAchievement?.let { achievement ->
-            AchievementDetailDialog(
-                userAchievement = achievement,
-                onDismiss = { selectedAchievement = null }
+private suspend fun LazyGridState.revealFilters(filtersIndex: Int, animate: Boolean) {
+    if (firstVisibleItemIndex <= filtersIndex) return
+    if (animate) animateScrollToItem(filtersIndex) else scrollToItem(filtersIndex)
+}
+
+private fun Modifier.bleedHorizontally(amount: Dp): Modifier = layout { measurable, constraints ->
+    val extra = amount.roundToPx() * 2
+    val width = constraints.maxWidth + extra
+    val placeable = measurable.measure(constraints.copy(minWidth = width, maxWidth = width))
+    layout(constraints.maxWidth, placeable.height) {
+        placeable.place(-extra / 2, 0)
+    }
+}
+
+@Composable
+private fun EmptyCategory(onShowAll: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 32.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Text(
+            text = stringResource(Res.string.achievements_empty_category),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center
+        )
+        TextButton(onClick = onShowAll) {
+            Text(stringResource(Res.string.achievements_show_all))
+        }
+    }
+}
+
+@Composable
+private fun MessageWithRetry(
+    icon: ImageVector,
+    message: StringResource,
+    isError: Boolean,
+    onRetry: () -> Unit
+) {
+    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Column(
+            modifier = Modifier
+                .widthIn(max = 480.dp)
+                .padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(48.dp)
             )
+            Text(
+                text = stringResource(message),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+                textAlign = TextAlign.Center
+            )
+            FilledTonalButton(onClick = onRetry) {
+                Text(stringResource(Res.string.achievements_retry))
+            }
         }
     }
 }

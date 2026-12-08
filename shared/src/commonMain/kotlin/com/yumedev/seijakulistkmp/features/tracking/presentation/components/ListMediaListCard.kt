@@ -8,7 +8,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -319,14 +318,7 @@ private fun ListStatusChip(
         }
     }
 
-    val statusColor = when (status) {
-        MediaListStatus.CURRENT -> Color(0xFF2196F3)
-        MediaListStatus.COMPLETED -> Color(0xFF4CAF50)
-        MediaListStatus.PLANNING -> Color(0xFF9E9E9E)
-        MediaListStatus.PAUSED -> Color(0xFFFFA726)
-        MediaListStatus.DROPPED -> Color(0xFFEF5350)
-        MediaListStatus.REPEATING -> MaterialTheme.colorScheme.tertiary
-    }
+    val statusColor = status.statusColor()
 
     Surface(
         shape = RoundedCornerShape(responsive.smallPadding),

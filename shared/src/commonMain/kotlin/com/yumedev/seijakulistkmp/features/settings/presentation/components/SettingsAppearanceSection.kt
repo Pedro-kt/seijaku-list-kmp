@@ -126,6 +126,13 @@ fun SettingsAppearanceSection(
                         onClick = { onThemeVariantSelected(ThemeVariant.AIZOME) }
                     )
                 }
+                item {
+                    ThemeChip(
+                        label = stringResource(Res.string.settings_theme_variant_lavender),
+                        selected = selectedThemeVariant == ThemeVariant.LAVENDER,
+                        onClick = { onThemeVariantSelected(ThemeVariant.LAVENDER) }
+                    )
+                }
             }
         }
 

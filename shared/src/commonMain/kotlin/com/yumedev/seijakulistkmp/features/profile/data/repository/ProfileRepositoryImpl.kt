@@ -1,5 +1,6 @@
 package com.yumedev.seijakulistkmp.features.profile.data.repository
 
+import com.yumedev.seijakulistkmp.core.common.ApplicationScope
 import com.yumedev.seijakulistkmp.core.domain.model.Result
 import com.yumedev.seijakulistkmp.core.domain.model.resultOf
 import com.yumedev.seijakulistkmp.core.utils.ImageReader
@@ -8,14 +9,17 @@ import com.yumedev.seijakulistkmp.features.profile.data.local.entity.UserProfile
 import com.yumedev.seijakulistkmp.features.profile.data.remote.FirebaseStorageDataSource
 import com.yumedev.seijakulistkmp.features.profile.data.remote.FirestoreProfileDataSource
 import com.yumedev.seijakulistkmp.features.profile.data.remote.dto.ProfileImageDto
+import com.yumedev.seijakulistkmp.features.profile.data.statistics.ListStatistics
 import com.yumedev.seijakulistkmp.features.profile.domain.model.ProfileImage
 import com.yumedev.seijakulistkmp.features.profile.domain.model.UserProfile
 import com.yumedev.seijakulistkmp.features.profile.domain.repository.ProfileRepository
 import com.yumedev.seijakulistkmp.features.tracking.data.local.dao.MediaListDao
 import dev.gitlive.firebase.Firebase
 import dev.gitlive.firebase.auth.auth
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock
 
 class ProfileRepositoryImpl(
@@ -24,6 +28,7 @@ class ProfileRepositoryImpl(
     private val firebaseStorageDataSource: FirebaseStorageDataSource,
     private val firestoreProfileDataSource: FirestoreProfileDataSource,
     private val imageReader: ImageReader,
+    private val applicationScope: ApplicationScope,
 ) : ProfileRepository {
 
     override fun getCurrentProfile(): Flow<UserProfile?> {
@@ -39,6 +44,46 @@ class ProfileRepositoryImpl(
     override suspend fun updateProfile(profile: UserProfile): Result<Unit> = resultOf {
         val entity = UserProfileEntity.fromDomain(profile)
         userProfileDao.updateProfile(entity)
+    }
+
+    override suspend fun updateProfileInfo(name: String, about: String?): Result<UserProfile> {
+        val existing = userProfileDao.getCurrentProfileSync()
+        val result = if (existing == null) {
+            createOrUpdateLocalProfile(name = name, about = about)
+        } else {
+            resultOf {
+                val updated = existing.copy(
+                    name = name,
+                    about = about,
+                    updatedAt = Clock.System.now().toEpochMilliseconds(),
+                )
+                userProfileDao.upsertProfile(updated)
+                updated.toDomain()
+            }
+        }
+        if (result is Result.Success) {
+            uploadProfileInfo(result.data)
+        }
+        return result
+    }
+
+    private fun uploadProfileInfo(profile: UserProfile) {
+        val user = Firebase.auth.currentUser ?: return
+        if (user.isAnonymous) return
+        val updates = mapOf(
+            "name" to profile.name,
+            "about" to profile.about,
+            "updatedAt" to profile.updatedAt.toEpochMilliseconds(),
+        )
+        applicationScope.launch {
+            try {
+                firestoreProfileDataSource.updateProfile(user.uid, updates)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Unit
+            }
+        }
     }
 
     override suspend fun createOrUpdateLocalProfile(
@@ -87,54 +132,20 @@ class ProfileRepositoryImpl(
         val profile = userProfileDao.getCurrentProfileSync()
             ?: throw IllegalStateException("No profile exists")
 
-        val allEntries = mediaListDao.getAllEntries()
-        val animeEntries = allEntries.filter { it.mediaType == "ANIME" }
-        val mangaEntries = allEntries.filter { it.mediaType == "MANGA" }
-
-        val animeCount = animeEntries.size
-        val animeScores = animeEntries.mapNotNull { it.score?.toDouble() }
-        val animeMeanScore = if (animeScores.isNotEmpty()) {
-            animeScores.average()
-        } else {
-            0.0
-        }
-        val episodesWatched = animeEntries.sumOf { it.progress }
-        val minutesWatched = animeEntries.sumOf { it.progress * 24 }
-
-        val mangaCount = mangaEntries.size
-        val mangaScores = mangaEntries.mapNotNull { it.score?.toDouble() }
-        val mangaMeanScore = if (mangaScores.isNotEmpty()) {
-            mangaScores.average()
-        } else {
-            0.0
-        }
-        val chaptersRead = mangaEntries.sumOf { it.progress }
-
-        val volumesRead = mangaEntries.sumOf { entry ->
-            entry.progressVolumes ?: run {
-                val totalChapters = entry.mediaTotalChapters ?: 0
-                val totalVolumes = entry.mediaTotalVolumes ?: 0
-
-                if (totalChapters > 0 && totalVolumes > 0 && entry.progress > 0) {
-                    ((entry.progress.toFloat() / totalChapters) * totalVolumes).toInt()
-                } else {
-                    0
-                }
-            }
-        }
+        val stats = ListStatistics.from(mediaListDao.getAllEntries())
 
         val now = Clock.System.now().toEpochMilliseconds()
 
         userProfileDao.updateStatistics(
             profileId = profile.id,
-            animeCount = animeCount,
-            animeMeanScore = animeMeanScore,
-            minutesWatched = minutesWatched,
-            episodesWatched = episodesWatched,
-            mangaCount = mangaCount,
-            mangaMeanScore = mangaMeanScore,
-            chaptersRead = chaptersRead,
-            volumesRead = volumesRead,
+            animeCount = stats.animeCount,
+            animeMeanScore = stats.animeMeanScore,
+            minutesWatched = stats.minutesWatched,
+            episodesWatched = stats.episodesWatched,
+            mangaCount = stats.mangaCount,
+            mangaMeanScore = stats.mangaMeanScore,
+            chaptersRead = stats.chaptersRead,
+            volumesRead = stats.volumesRead,
             updatedAt = now,
         )
     }

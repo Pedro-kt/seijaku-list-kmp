@@ -10,6 +10,7 @@ import com.yumedev.seijakulistkmp.features.auth.domain.repository.UserSessionDat
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
 class CompletePendingAccountCleanupUseCase(
     private val authRepository: AuthRepository,
@@ -29,7 +30,8 @@ class CompletePendingAccountCleanupUseCase(
         return withContext(NonCancellable) {
             try {
                 if (accountStillExists) {
-                    if (cloudDataRestorer.restore()) {
+                    val restored = withTimeoutOrNull(RESTORE_TIMEOUT_MS) { cloudDataRestorer.restore() } == true
+                    if (restored) {
                         accountDeletionRepository.setResidualWipePending(false)
                     }
                 } else {
@@ -57,5 +59,9 @@ class CompletePendingAccountCleanupUseCase(
         sessionDataRepository.withSyncPaused {
             accountDeletionRepository.clearDeviceResidualData()
         }
+    }
+
+    private companion object {
+        const val RESTORE_TIMEOUT_MS = 60_000L
     }
 }

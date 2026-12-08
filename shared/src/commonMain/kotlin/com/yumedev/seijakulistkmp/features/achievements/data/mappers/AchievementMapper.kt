@@ -32,6 +32,10 @@ fun AchievementEntity.toDomain(): Achievement {
     )
 }
 
+fun AchievementEntity.toDomainOrNull(): Achievement? = runCatching { toDomain() }.getOrNull()
+
+fun List<AchievementEntity>.toDomainList(): List<Achievement> = mapNotNull { it.toDomainOrNull() }
+
 fun Achievement.toEntity(): AchievementEntity {
     return AchievementEntity(
         id = id,

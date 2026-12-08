@@ -7,5 +7,6 @@ enum class ThemeVariant {
     YOZORA,
     MOMIJI,
     MATCHA,
-    AIZOME
+    AIZOME,
+    LAVENDER
 }

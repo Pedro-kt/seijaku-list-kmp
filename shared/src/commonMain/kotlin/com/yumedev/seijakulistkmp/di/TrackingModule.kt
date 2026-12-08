@@ -11,6 +11,7 @@ import com.yumedev.seijakulistkmp.features.profile.domain.usecase.EnsureLocalPro
 import com.yumedev.seijakulistkmp.features.profile.domain.usecase.GetCurrentProfileUseCase
 import com.yumedev.seijakulistkmp.features.profile.domain.usecase.UpdateProfileStatisticsUseCase
 import com.yumedev.seijakulistkmp.features.profile.domain.usecase.UpdateProfileUseCase
+import com.yumedev.seijakulistkmp.features.profile.domain.usecase.UploadPendingProfileInfoUseCase
 import com.yumedev.seijakulistkmp.features.profile.presentation.ProfileViewModel
 import com.yumedev.seijakulistkmp.features.tracking.data.export.MALXmlMapper
 import com.yumedev.seijakulistkmp.features.tracking.data.local.MIGRATION_5_6
@@ -22,6 +23,7 @@ import com.yumedev.seijakulistkmp.features.tracking.data.remote.AniListMediaLook
 import com.yumedev.seijakulistkmp.features.tracking.data.repository.MalImportExportRepositoryImpl
 import com.yumedev.seijakulistkmp.features.tracking.data.repository.MediaListRepositoryImpl
 import com.yumedev.seijakulistkmp.features.tracking.data.sync.MalIdBackfillScheduler
+import com.yumedev.seijakulistkmp.features.tracking.data.sync.MediaMetadataBackfillScheduler
 import com.yumedev.seijakulistkmp.features.tracking.data.sync.MediaListSyncScheduler
 import com.yumedev.seijakulistkmp.features.tracking.domain.repository.MalImportExportRepository
 import com.yumedev.seijakulistkmp.features.tracking.domain.repository.MediaListRepository
@@ -60,17 +62,20 @@ val trackingModule = module {
     single { get<TrackingDatabase>().mediaListDao() }
     single { get<TrackingDatabase>().userProfileDao() }
     single { get<TrackingDatabase>().airingScheduleDao() }
+    single { get<TrackingDatabase>().mediaNextAiringDao() }
     single { get<TrackingDatabase>().favoriteEpisodeDao() }
 
     singleOf(::MALXmlMapper)
     singleOf(::MediaListSyncScheduler)
     singleOf(::AniListMediaLookupDataSource)
     singleOf(::MalIdBackfillScheduler)
+    singleOf(::MediaMetadataBackfillScheduler)
     singleOf(::MalImportExportRepositoryImpl) bind MalImportExportRepository::class
     single<MediaListRepository> {
         MediaListRepositoryImpl(
             mediaListDao = get(),
-            syncScheduler = get()
+            syncScheduler = get(),
+            metadataBackfillScheduler = get()
         )
     }
     singleOf(::FirebaseStorageDataSource)
@@ -81,12 +86,14 @@ val trackingModule = module {
             mediaListDao = get(),
             firebaseStorageDataSource = get(),
             firestoreProfileDataSource = get(),
-            imageReader = get()
+            imageReader = get(),
+            applicationScope = get()
         )
     }
 
     factoryOf(::GetCurrentProfileUseCase)
     factoryOf(::UpdateProfileUseCase)
+    factoryOf(::UploadPendingProfileInfoUseCase)
     factoryOf(::UpdateProfileStatisticsUseCase)
     factoryOf(::EnsureLocalProfileExistsUseCase)
 

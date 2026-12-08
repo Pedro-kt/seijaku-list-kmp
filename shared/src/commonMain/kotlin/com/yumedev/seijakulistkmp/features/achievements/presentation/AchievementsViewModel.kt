@@ -2,122 +2,107 @@ package com.yumedev.seijakulistkmp.features.achievements.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.yumedev.seijakulistkmp.core.analytics.AnalyticsEvents
+import com.yumedev.seijakulistkmp.core.analytics.AnalyticsManager
+import com.yumedev.seijakulistkmp.core.featureflags.AchievementsFeatureFlag
+import com.yumedev.seijakulistkmp.features.achievements.domain.AchievementsEvaluator
+import com.yumedev.seijakulistkmp.features.achievements.domain.AchievementsUserIdProvider
+import com.yumedev.seijakulistkmp.features.achievements.domain.models.UserAchievement
 import com.yumedev.seijakulistkmp.features.achievements.domain.repository.AchievementsRepository
-import com.yumedev.seijakulistkmp.features.achievements.domain.usecases.GetUserAchievementsWithProgressUseCase
-import com.yumedev.seijakulistkmp.features.achievements.domain.usecases.GetUserLevelUseCase
-import com.yumedev.seijakulistkmp.features.auth.domain.usecase.GetCurrentUserUseCase
-import com.yumedev.seijakulistkmp.features.profile.domain.usecase.GetCurrentProfileUseCase
-import kotlinx.coroutines.channels.Channel
+import com.yumedev.seijakulistkmp.features.achievements.domain.usecases.AchievementsBootstrapUseCase
+import com.yumedev.seijakulistkmp.features.achievements.domain.usecases.ObserveAchievementsSummaryUseCase
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.firstOrNull
-import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.coroutines.cancellation.CancellationException
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class AchievementsViewModel(
     private val repository: AchievementsRepository,
-    private val getUserAchievementsWithProgressUseCase: GetUserAchievementsWithProgressUseCase,
-    private val getUserLevelUseCase: GetUserLevelUseCase,
-    private val getCurrentUserUseCase: GetCurrentUserUseCase,
-    private val getCurrentProfileUseCase: GetCurrentProfileUseCase
+    private val userIdProvider: AchievementsUserIdProvider,
+    private val featureFlag: AchievementsFeatureFlag,
+    private val bootstrap: AchievementsBootstrapUseCase,
+    private val evaluator: AchievementsEvaluator,
+    analytics: AnalyticsManager
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow(AchievementsState())
-    val state: StateFlow<AchievementsState> = _state.asStateFlow()
+    private val reloadTrigger = MutableStateFlow(0)
+    private val selectedCategoryId = MutableStateFlow<String?>(null)
 
-    private val _events = Channel<AchievementsEvent>()
-    val events: Flow<AchievementsEvent> = _events.receiveAsFlow()
-
-    init {
-        loadAchievements()
-    }
-
-    private suspend fun getUserId(): String {
-        val firebaseUser = getCurrentUserUseCase().first()
-        return if (firebaseUser != null) {
-            firebaseUser.uid
-        } else {
-            val profile = getCurrentProfileUseCase().first()
-            profile?.id?.toString() ?: "1"
-        }
-    }
-
-    fun loadAchievements() {
-        viewModelScope.launch {
-            _state.update { it.copy(isLoading = true, error = null) }
-
-            try {
-                // NOTE: seedAchievementsIfNeeded() is already called during Firestore sync on login
-                // Calling it here every time causes the achievements table to be reininserted,
-                // which breaks the user_achievements join
-
-                val userId = getUserId()
-                // NOTE: initializeUserAchievements() is called only during Firestore sync, not every time the screen loads
-                // This prevents race conditions and overwriting achievements with incorrect state
-
-                // Load achievements
-                val categories = repository.getAllCategories().first()
-
-                val userLevel = getUserLevelUseCase(userId).firstOrNull()
-
-                val achievements = withTimeoutOrNull(5000L) {
-                    getUserAchievementsWithProgressUseCase(userId).firstOrNull()
-                } ?: emptyList()
-
-                val unlockedCount = achievements.count { it.isUnlocked }
-
-                val sorted = achievements.sortedWith(
-                    compareBy<com.yumedev.seijakulistkmp.features.achievements.domain.models.UserAchievement>(
-                        { !it.isUnlocked },
-                        { it.achievement.categoryId },
-                        { it.achievement.order }
-                    )
-                )
-
-                _state.update { currentState ->
-                    currentState.copy(
-                        isLoading = false,
-                        userLevel = userLevel,
-                        categories = categories,
-                        achievements = sorted,
-                        filteredAchievements = sorted
-                    )
-                }
-            } catch (e: Exception) {
-                _state.update {
-                    it.copy(
-                        isLoading = false,
-                        error = e.message ?: "Error loading achievements"
+    private val content: Flow<AchievementsContent> = reloadTrigger.flatMapLatest {
+        userIdProvider.userId.flatMapLatest { userId ->
+            combine(
+                repository.getUserLevel(userId),
+                repository.getUserAchievements(userId),
+                repository.getAllCategories()
+            ) { level, achievements, categories ->
+                if (achievements.isEmpty()) {
+                    AchievementsContent.Empty
+                } else {
+                    AchievementsContent.Ready(
+                        userLevel = level ?: ObserveAchievementsSummaryUseCase.emptyLevel(userId, achievements.size),
+                        categories = categories.filter { it.id !in HIDDEN_CATEGORIES },
+                        achievements = achievements.sortedWith(DISPLAY_ORDER)
                     )
                 }
             }
         }
+            .onStart<AchievementsContent> { emit(AchievementsContent.Loading) }
+            .catch { error ->
+                if (error is CancellationException) throw error
+                emit(AchievementsContent.Error)
+            }
+    }
+
+    val state: StateFlow<AchievementsState> = combine(
+        content,
+        selectedCategoryId,
+        featureFlag.enabled
+    ) { content, categoryId, enabled ->
+        val visibleCategory = categoryId?.takeIf { id ->
+            content !is AchievementsContent.Ready || content.categories.any { it.id == id }
+        }
+        AchievementsState(content = content, selectedCategoryId = visibleCategory, isEnabled = enabled)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), AchievementsState())
+
+    init {
+        analytics.logEvent(AnalyticsEvents.ACHIEVEMENTS_SCREEN_VIEW)
     }
 
     fun selectCategory(categoryId: String?) {
-        _state.update { currentState ->
-            val filtered = if (categoryId == null) {
-                currentState.achievements
-            } else {
-                currentState.achievements.filter { userAchievement ->
-                    userAchievement.achievement.categoryId == categoryId
-                }
-            }
-
-            currentState.copy(
-                selectedCategoryId = categoryId,
-                filteredAchievements = filtered
-            )
-        }
+        selectedCategoryId.update { categoryId }
     }
 
     fun retry() {
-        loadAchievements()
+        viewModelScope.launch {
+            try {
+                bootstrap()
+                evaluator.evaluateNow(userIdProvider.current())
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Unit
+            }
+            reloadTrigger.update { it + 1 }
+        }
+    }
+
+    private companion object {
+        const val STOP_TIMEOUT_MS = 5_000L
+        val HIDDEN_CATEGORIES = setOf("especiales")
+        val DISPLAY_ORDER = compareBy<UserAchievement>(
+            { !it.isUnlocked },
+            { it.achievement.categoryId },
+            { it.achievement.order }
+        )
     }
 }

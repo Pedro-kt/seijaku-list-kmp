@@ -5,13 +5,15 @@ import com.yumedev.seijakulistkmp.features.achievements.domain.calculator.UserLe
 import com.yumedev.seijakulistkmp.features.achievements.domain.models.UserLevel
 
 fun UserLevelEntity.toDomain(): UserLevel {
-    val pointsToNextLevel = UserLevelCalculator.calculatePointsToNextLevel(currentLevel, totalPoints)
+    val level = UserLevelCalculator.calculateLevel(totalPoints)
 
     return UserLevel(
         userId = userId,
-        currentLevel = currentLevel,
+        currentLevel = level,
         totalPoints = totalPoints,
-        pointsToNextLevel = pointsToNextLevel,
+        pointsToNextLevel = UserLevelCalculator.calculatePointsToNextLevel(totalPoints),
+        progressToNextLevel = UserLevelCalculator.calculateProgressToNextLevel(totalPoints),
+        isMaxLevel = UserLevelCalculator.isMaxLevel(level),
         achievementsUnlocked = achievementsUnlocked,
         totalAchievements = totalAchievements
     )

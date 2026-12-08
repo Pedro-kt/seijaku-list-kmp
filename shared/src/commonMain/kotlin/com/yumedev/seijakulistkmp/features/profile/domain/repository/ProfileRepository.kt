@@ -11,6 +11,8 @@ interface ProfileRepository {
 
     suspend fun updateProfile(profile: UserProfile): Result<Unit>
 
+    suspend fun updateProfileInfo(name: String, about: String?): Result<UserProfile>
+
     suspend fun createOrUpdateLocalProfile(
         name: String,
         about: String? = null,

@@ -3,6 +3,8 @@ package com.yumedev.seijakulistkmp.features.auth.data.repository
 import com.russhwolf.settings.Settings
 import com.yumedev.seijakulistkmp.core.domain.model.Result
 import com.yumedev.seijakulistkmp.core.sync.CloudPendingWritesMonitor
+import com.yumedev.seijakulistkmp.features.achievements.data.local.AchievementsWriteLock
+import com.yumedev.seijakulistkmp.features.achievements.data.remote.AchievementsCloudSync
 import com.yumedev.seijakulistkmp.features.auth.data.local.UserDataCleanupLocalDataSource
 import com.yumedev.seijakulistkmp.features.auth.domain.repository.AuthRepository
 import com.yumedev.seijakulistkmp.features.auth.domain.repository.UserSessionDataRepository
@@ -29,7 +31,9 @@ class UserSessionDataRepositoryImpl(
     private val cleanupLocalDataSource: UserDataCleanupLocalDataSource,
     private val profileRepository: ProfileRepository,
     private val cloudPendingWritesMonitor: CloudPendingWritesMonitor,
-    private val settings: Settings
+    private val settings: Settings,
+    private val achievementsCloudSync: AchievementsCloudSync,
+    private val achievementsWriteLock: AchievementsWriteLock
 ) : UserSessionDataRepository {
 
     override suspend fun uploadPendingChanges(): Int {
@@ -39,18 +43,23 @@ class UserSessionDataRepositoryImpl(
             coroutineScope {
                 launch { syncScheduler.flush() }
                 launch { uploadPendingFavorites(user.uid) }
+                launch { uploadPendingAchievements(user.uid) }
             }
             awaitCloudPendingWrites()
             true
         } ?: false
 
-        val localPending = syncScheduler.pendingCount() + favoriteEpisodeDao.getUnsyncedByUser(user.uid).size
+        val localPending = syncScheduler.pendingCount() +
+            favoriteEpisodeDao.getUnsyncedByUser(user.uid).size +
+            achievementsCloudSync.pendingCount(user.uid)
         return if (allWritesConfirmed) localPending else maxOf(localPending, 1)
     }
 
     override suspend fun clearLocalUserData() {
         syncScheduler.withSyncLocked {
-            cleanupLocalDataSource.clearUserData()
+            achievementsWriteLock.withLock {
+                cleanupLocalDataSource.clearUserData()
+            }
         }
         profileRepository.ensureLocalProfileExists().getOrThrow()
     }
@@ -78,6 +87,16 @@ class UserSessionDataRepositoryImpl(
         favoriteEpisodeDao.getUnsyncedByUser(uid)
             .map { entity -> async { uploadFavorite(uid, entity) } }
             .awaitAll()
+    }
+
+    private suspend fun uploadPendingAchievements(uid: String) {
+        try {
+            achievementsCloudSync.sync(uid)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            return
+        }
     }
 
     private suspend fun uploadFavorite(uid: String, entity: FavoriteEpisodeEntity) {
