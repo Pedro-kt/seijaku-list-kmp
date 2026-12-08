@@ -3,6 +3,10 @@ package com.yumedev.seijakulistkmp.features.achievements.presentation
 import com.yumedev.seijakulistkmp.features.achievements.domain.models.AchievementCategory
 import com.yumedev.seijakulistkmp.features.achievements.domain.models.UserAchievement
 import com.yumedev.seijakulistkmp.features.achievements.domain.models.UserLevel
+import com.yumedev.seijakulistkmp.features.achievements.presentation.utils.AchievementSection
+import com.yumedev.seijakulistkmp.features.achievements.presentation.utils.CategoryProgress
+import com.yumedev.seijakulistkmp.features.achievements.presentation.utils.buildAchievementSections
+import com.yumedev.seijakulistkmp.features.achievements.presentation.utils.categoryProgress
 
 sealed interface AchievementsContent {
     data object Loading : AchievementsContent
@@ -44,4 +48,21 @@ data class AchievementsState(
 
     val levelProgress: Float
         get() = userLevel?.progressToNextLevel ?: 0f
+
+    val completionPercent: Int
+        get() = if (totalCount > 0) unlockedCount * 100 / totalCount else 0
+
+    val hasAnyProgress: Boolean
+        get() = achievements.any { it.isUnlocked || it.progress > 0f }
+
+    val sections: List<AchievementSection> by lazy {
+        buildAchievementSections(
+            achievements = filteredAchievements,
+            categoryOrder = categories.associate { it.id to it.order }
+        )
+    }
+
+    val progressByCategory: Map<String, CategoryProgress> by lazy {
+        categoryProgress(achievements)
+    }
 }
