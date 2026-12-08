@@ -1,0 +1,66 @@
+fragment SearchMediaFields on Media {
+    id
+    idMal
+    type
+    title {
+        romaji
+        english
+        native
+    }
+    coverImage {
+        large
+        medium
+    }
+    averageScore
+    status
+    format
+    episodes
+    chapters
+    volumes
+    seasonYear
+    startDate {
+        year
+    }
+    genres
+    isAdult
+}
+
+query SearchMedia(
+    $page: Int,
+    $perPage: Int,
+    $type: MediaType,
+    $search: String,
+    $genres: [String],
+    $tags: [String],
+    $minEpisodes: Int,
+    $season: MediaSeason,
+    $seasonYear: Int,
+    $status: MediaStatus,
+    $format: MediaFormat,
+    $minScore: Int,
+    $sort: [MediaSort],
+    $isAdult: Boolean
+) {
+    Page(page: $page, perPage: $perPage) {
+        pageInfo {
+            currentPage
+            hasNextPage
+        }
+        media(
+            type: $type,
+            search: $search,
+            genre_in: $genres,
+            tag_in: $tags,
+            episodes_greater: $minEpisodes,
+            season: $season,
+            seasonYear: $seasonYear,
+            status: $status,
+            format: $format,
+            averageScore_greater: $minScore,
+            sort: $sort,
+            isAdult: $isAdult
+        ) {
+            ...SearchMediaFields
+        }
+    }
+}
