@@ -11,6 +11,7 @@ import com.yumedev.seijakulistkmp.features.profile.domain.usecase.EnsureLocalPro
 import com.yumedev.seijakulistkmp.features.profile.domain.usecase.GetCurrentProfileUseCase
 import com.yumedev.seijakulistkmp.features.profile.domain.usecase.UpdateProfileStatisticsUseCase
 import com.yumedev.seijakulistkmp.features.profile.domain.usecase.UpdateProfileUseCase
+import com.yumedev.seijakulistkmp.features.profile.domain.usecase.UploadPendingProfileInfoUseCase
 import com.yumedev.seijakulistkmp.features.profile.presentation.ProfileViewModel
 import com.yumedev.seijakulistkmp.features.tracking.data.export.MALXmlMapper
 import com.yumedev.seijakulistkmp.features.tracking.data.local.MIGRATION_5_6
@@ -85,12 +86,14 @@ val trackingModule = module {
             mediaListDao = get(),
             firebaseStorageDataSource = get(),
             firestoreProfileDataSource = get(),
-            imageReader = get()
+            imageReader = get(),
+            applicationScope = get()
         )
     }
 
     factoryOf(::GetCurrentProfileUseCase)
     factoryOf(::UpdateProfileUseCase)
+    factoryOf(::UploadPendingProfileInfoUseCase)
     factoryOf(::UpdateProfileStatisticsUseCase)
     factoryOf(::EnsureLocalProfileExistsUseCase)
 

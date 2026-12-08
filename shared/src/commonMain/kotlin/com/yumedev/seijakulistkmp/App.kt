@@ -18,6 +18,7 @@ import coil3.network.ktor3.KtorNetworkFetcherFactory
 import coil3.request.crossfade
 import com.yumedev.seijakulistkmp.features.achievements.domain.usecases.AchievementsBootstrapUseCase
 import com.yumedev.seijakulistkmp.features.auth.domain.usecase.CompletePendingAccountCleanupUseCase
+import com.yumedev.seijakulistkmp.features.profile.domain.usecase.UploadPendingProfileInfoUseCase
 import com.yumedev.seijakulistkmp.features.tracking.data.sync.MediaMetadataBackfillScheduler
 import com.yumedev.seijakulistkmp.features.auth.domain.usecase.CompletePendingLogoutCleanupUseCase
 import com.yumedev.seijakulistkmp.features.main.presentation.MainScreen
@@ -57,6 +58,7 @@ fun App() {
         val completePendingAccountCleanup: CompletePendingAccountCleanupUseCase = koinInject()
         val achievementsBootstrap: AchievementsBootstrapUseCase = koinInject()
         val mediaMetadataBackfillScheduler: MediaMetadataBackfillScheduler = koinInject()
+        val uploadPendingProfileInfo: UploadPendingProfileInfoUseCase = koinInject()
 
         LaunchedEffect(Unit) {
             completePendingLogoutCleanup()
@@ -68,6 +70,10 @@ fun App() {
 
         LaunchedEffect(Unit) {
             achievementsBootstrap()
+        }
+
+        LaunchedEffect(Unit) {
+            uploadPendingProfileInfo()
         }
 
         LifecycleEventEffect(Lifecycle.Event.ON_START) {

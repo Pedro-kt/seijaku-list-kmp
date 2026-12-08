@@ -203,7 +203,7 @@ class ProfileViewModel(
     }
 
     fun onSaveProfileInfo(name: String, about: String?) {
-        val currentProfile = _uiState.value.profile ?: return
+        if (_uiState.value.profile == null) return
 
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
@@ -212,8 +212,6 @@ class ProfileViewModel(
                 updateProfile(
                     name = name,
                     about = about,
-                    avatarUrl = currentProfile.avatar?.large,
-                    bannerUrl = currentProfile.banner,
                 )
             ) {
                 is Result.Success -> {
