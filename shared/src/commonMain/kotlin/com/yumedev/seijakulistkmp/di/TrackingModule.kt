@@ -22,6 +22,7 @@ import com.yumedev.seijakulistkmp.features.tracking.data.remote.AniListMediaLook
 import com.yumedev.seijakulistkmp.features.tracking.data.repository.MalImportExportRepositoryImpl
 import com.yumedev.seijakulistkmp.features.tracking.data.repository.MediaListRepositoryImpl
 import com.yumedev.seijakulistkmp.features.tracking.data.sync.MalIdBackfillScheduler
+import com.yumedev.seijakulistkmp.features.tracking.data.sync.MediaMetadataBackfillScheduler
 import com.yumedev.seijakulistkmp.features.tracking.data.sync.MediaListSyncScheduler
 import com.yumedev.seijakulistkmp.features.tracking.domain.repository.MalImportExportRepository
 import com.yumedev.seijakulistkmp.features.tracking.domain.repository.MediaListRepository
@@ -67,11 +68,13 @@ val trackingModule = module {
     singleOf(::MediaListSyncScheduler)
     singleOf(::AniListMediaLookupDataSource)
     singleOf(::MalIdBackfillScheduler)
+    singleOf(::MediaMetadataBackfillScheduler)
     singleOf(::MalImportExportRepositoryImpl) bind MalImportExportRepository::class
     single<MediaListRepository> {
         MediaListRepositoryImpl(
             mediaListDao = get(),
-            syncScheduler = get()
+            syncScheduler = get(),
+            metadataBackfillScheduler = get()
         )
     }
     singleOf(::FirebaseStorageDataSource)

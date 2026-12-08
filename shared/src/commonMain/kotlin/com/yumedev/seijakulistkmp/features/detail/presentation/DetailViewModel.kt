@@ -12,8 +12,6 @@ import com.yumedev.seijakulistkmp.features.detail.domain.usecase.GetMangaDetailU
 import com.yumedev.seijakulistkmp.features.detail.domain.usecase.ObserveFavoriteEpisodesByMediaUseCase
 import com.yumedev.seijakulistkmp.features.detail.domain.usecase.ToggleFavoriteEpisodeUseCase
 import com.yumedev.seijakulistkmp.features.auth.domain.usecase.GetCurrentUserUseCase
-import com.yumedev.seijakulistkmp.features.achievements.domain.usecases.CheckAchievementsUseCase
-import com.yumedev.seijakulistkmp.features.achievements.domain.models.AchievementTrigger
 import com.yumedev.seijakulistkmp.features.detail.presentation.utils.toCore
 import com.yumedev.seijakulistkmp.features.profile.domain.usecase.GetCurrentProfileUseCase
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.CachedMediaInfo
@@ -62,7 +60,6 @@ class DetailViewModel(
     private val observeFavoriteEpisodesByMediaUseCase: ObserveFavoriteEpisodesByMediaUseCase,
     private val getCurrentProfileUseCase: GetCurrentProfileUseCase,
     private val getCurrentUserUseCase: GetCurrentUserUseCase,
-    private val checkAchievementsUseCase: CheckAchievementsUseCase,
     private val restoreListEntryUseCase: RestoreListEntryUseCase,
     private val applicationScope: ApplicationScope
 ) : ViewModel() {
@@ -216,8 +213,6 @@ class DetailViewModel(
                 episodeTitle = episodeTitle,
                 thumbnailUrl = thumbnailUrl
             )
-
-            checkAchievementsUseCase(userId, AchievementTrigger.FavoriteEpisodeAdded(0))
         }
     }
 
@@ -280,7 +275,7 @@ class DetailViewModel(
                 format = currentDetail.format,
                 startYear = currentDetail.year,
                 genres = currentDetail.genres,
-                studios = currentDetail.studios
+                studios = currentDetail.mainStudios.takeIf { currentDetail.type == MediaType.ANIME }
             )
 
             discardPendingProgress()

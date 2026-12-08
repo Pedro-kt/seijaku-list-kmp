@@ -14,11 +14,7 @@ internal fun GetMediaBatchQuery.Medium.toLookupMedia(type: MediaType): LookupMed
     val isAnime = type == MediaType.ANIME
     val displayTitle = title?.english ?: title?.romaji ?: title?.native ?: "Unknown"
     val coverUrl = coverImage?.extraLarge ?: coverImage?.large ?: coverImage?.medium
-    val allStudios = if (isAnime) {
-        studios?.edges?.mapNotNull { it?.node?.name } ?: emptyList()
-    } else {
-        emptyList()
-    }
+    val mainStudios = if (isAnime) mainStudioNames(studios?.edges) else emptyList()
 
     return LookupMedia(
         id = id,
@@ -33,7 +29,13 @@ internal fun GetMediaBatchQuery.Medium.toLookupMedia(type: MediaType): LookupMed
             format = format?.rawValue,
             startYear = if (isAnime) seasonYear ?: startDate?.year else startDate?.year,
             genres = genres?.filterNotNull() ?: emptyList(),
-            studios = allStudios
+            studios = mainStudios
         )
     )
 }
+
+internal fun mainStudioNames(edges: List<GetMediaBatchQuery.Edge?>?): List<String> =
+    edges.orEmpty()
+        .filter { it?.isMain == true }
+        .mapNotNull { it?.node?.name }
+        .distinct()

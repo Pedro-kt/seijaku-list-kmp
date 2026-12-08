@@ -24,6 +24,10 @@ object AnalyticsEvents {
     const val LOGOUT = "logout"
     const val DELETE_ACCOUNT = "delete_account"
 
+    const val ACHIEVEMENT_UNLOCKED = "achievement_unlocked"
+    const val ACHIEVEMENTS_SCREEN_VIEW = "achievements_screen_view"
+    const val ACHIEVEMENT_SYNC_ERROR = "achievement_sync_error"
+
     const val ADD_TO_LIST = "add_to_list"
     const val UPDATE_PROGRESS = "update_progress"
     const val CHANGE_STATUS = "change_status"

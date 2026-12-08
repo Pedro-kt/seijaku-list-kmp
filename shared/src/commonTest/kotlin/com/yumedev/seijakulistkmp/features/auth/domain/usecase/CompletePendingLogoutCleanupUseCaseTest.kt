@@ -22,18 +22,18 @@ class CompletePendingLogoutCleanupUseCaseTest {
 
     @Test
     fun `clears data and resets flag when wipe is pending and no user is signed in`() = runTest {
-        sessionRepository.wipePending = true
+        sessionRepository.wipePendingFlag = true
 
         useCase()
 
         assertEquals(listOf("clear", "wipePending=false"), log.calls)
         assertTrue(sessionRepository.cleared)
-        assertFalse(sessionRepository.wipePending)
+        assertFalse(sessionRepository.wipePendingFlag)
     }
 
     @Test
     fun `keeps data and resets flag when wipe is pending but user is still signed in`() = runTest {
-        sessionRepository.wipePending = true
+        sessionRepository.wipePendingFlag = true
         authRepository.currentUser = testUser
 
         useCase()

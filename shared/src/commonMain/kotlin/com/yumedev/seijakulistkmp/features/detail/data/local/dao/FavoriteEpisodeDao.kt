@@ -64,4 +64,7 @@ interface FavoriteEpisodeDao {
 
     @Query("UPDATE favorite_episodes SET user_id = :newUserId WHERE user_id != :newUserId")
     suspend fun migrateAllEpisodesToUser(newUserId: String)
+
+    @Query("SELECT COUNT(*) FROM favorite_episodes")
+    fun observeTableChanges(): Flow<Int>
 }

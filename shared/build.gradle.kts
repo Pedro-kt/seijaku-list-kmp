@@ -146,6 +146,7 @@ kotlin {
             implementation("com.google.firebase:firebase-analytics:22.1.2")
             implementation("com.google.firebase:firebase-crashlytics:19.2.1")
             implementation("com.google.firebase:firebase-storage:21.0.1")
+            implementation("com.google.firebase:firebase-config:22.0.1")
 
             // Google Credential Manager for Google Sign-In
             implementation("androidx.credentials:credentials:1.3.0")

@@ -8,6 +8,7 @@ import com.yumedev.seijakulistkmp.features.profile.data.local.entity.UserProfile
 import com.yumedev.seijakulistkmp.features.profile.data.remote.FirebaseStorageDataSource
 import com.yumedev.seijakulistkmp.features.profile.data.remote.FirestoreProfileDataSource
 import com.yumedev.seijakulistkmp.features.profile.data.remote.dto.ProfileImageDto
+import com.yumedev.seijakulistkmp.features.profile.data.statistics.ListStatistics
 import com.yumedev.seijakulistkmp.features.profile.domain.model.ProfileImage
 import com.yumedev.seijakulistkmp.features.profile.domain.model.UserProfile
 import com.yumedev.seijakulistkmp.features.profile.domain.repository.ProfileRepository
@@ -87,54 +88,20 @@ class ProfileRepositoryImpl(
         val profile = userProfileDao.getCurrentProfileSync()
             ?: throw IllegalStateException("No profile exists")
 
-        val allEntries = mediaListDao.getAllEntries()
-        val animeEntries = allEntries.filter { it.mediaType == "ANIME" }
-        val mangaEntries = allEntries.filter { it.mediaType == "MANGA" }
-
-        val animeCount = animeEntries.size
-        val animeScores = animeEntries.mapNotNull { it.score?.toDouble() }
-        val animeMeanScore = if (animeScores.isNotEmpty()) {
-            animeScores.average()
-        } else {
-            0.0
-        }
-        val episodesWatched = animeEntries.sumOf { it.progress }
-        val minutesWatched = animeEntries.sumOf { it.progress * 24 }
-
-        val mangaCount = mangaEntries.size
-        val mangaScores = mangaEntries.mapNotNull { it.score?.toDouble() }
-        val mangaMeanScore = if (mangaScores.isNotEmpty()) {
-            mangaScores.average()
-        } else {
-            0.0
-        }
-        val chaptersRead = mangaEntries.sumOf { it.progress }
-
-        val volumesRead = mangaEntries.sumOf { entry ->
-            entry.progressVolumes ?: run {
-                val totalChapters = entry.mediaTotalChapters ?: 0
-                val totalVolumes = entry.mediaTotalVolumes ?: 0
-
-                if (totalChapters > 0 && totalVolumes > 0 && entry.progress > 0) {
-                    ((entry.progress.toFloat() / totalChapters) * totalVolumes).toInt()
-                } else {
-                    0
-                }
-            }
-        }
+        val stats = ListStatistics.from(mediaListDao.getAllEntries())
 
         val now = Clock.System.now().toEpochMilliseconds()
 
         userProfileDao.updateStatistics(
             profileId = profile.id,
-            animeCount = animeCount,
-            animeMeanScore = animeMeanScore,
-            minutesWatched = minutesWatched,
-            episodesWatched = episodesWatched,
-            mangaCount = mangaCount,
-            mangaMeanScore = mangaMeanScore,
-            chaptersRead = chaptersRead,
-            volumesRead = volumesRead,
+            animeCount = stats.animeCount,
+            animeMeanScore = stats.animeMeanScore,
+            minutesWatched = stats.minutesWatched,
+            episodesWatched = stats.episodesWatched,
+            mangaCount = stats.mangaCount,
+            mangaMeanScore = stats.mangaMeanScore,
+            chaptersRead = stats.chaptersRead,
+            volumesRead = stats.volumesRead,
             updatedAt = now,
         )
     }

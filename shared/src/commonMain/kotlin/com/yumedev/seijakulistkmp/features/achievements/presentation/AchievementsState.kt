@@ -3,7 +3,6 @@ package com.yumedev.seijakulistkmp.features.achievements.presentation
 import com.yumedev.seijakulistkmp.features.achievements.domain.models.AchievementCategory
 import com.yumedev.seijakulistkmp.features.achievements.domain.models.UserAchievement
 import com.yumedev.seijakulistkmp.features.achievements.domain.models.UserLevel
-import kotlin.math.pow
 
 data class AchievementsState(
     val isLoading: Boolean = true,
@@ -15,17 +14,7 @@ data class AchievementsState(
     val filteredAchievements: List<UserAchievement> = emptyList()
 ) {
     val levelProgress: Float
-        get() = if (userLevel != null && userLevel.pointsToNextLevel > 0) {
-            val currentLevelPoints = userLevel.totalPoints - userLevel.pointsToNextLevel
-            val levelRange = calculatePointsForLevel(userLevel.currentLevel + 1) - calculatePointsForLevel(userLevel.currentLevel)
-            if (levelRange > 0) {
-                (userLevel.totalPoints - calculatePointsForLevel(userLevel.currentLevel)).toFloat() / levelRange.toFloat()
-            } else {
-                1f
-            }
-        } else {
-            0f
-        }
+        get() = userLevel?.progressToNextLevel ?: 0f
 
     val unlockedCount: Int
         get() = achievements.count { it.isUnlocked }
@@ -39,13 +28,4 @@ data class AchievementsState(
         } else {
             0
         }
-
-    private fun calculatePointsForLevel(level: Int): Int {
-        if (level <= 1) return 0
-        var total = 0
-        for (i in 2..level) {
-            total += (100 * i.toDouble().pow(1.5)).toInt()
-        }
-        return total
-    }
 }

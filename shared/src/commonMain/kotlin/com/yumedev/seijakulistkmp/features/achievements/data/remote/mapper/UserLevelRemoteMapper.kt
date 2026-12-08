@@ -13,14 +13,3 @@ fun UserLevelEntity.toDto(): UserLevelDto {
         updatedAt = updatedAt
     )
 }
-
-fun UserLevelDto.toEntity(): UserLevelEntity {
-    return UserLevelEntity(
-        userId = userId,
-        currentLevel = currentLevel,
-        totalPoints = totalPoints,
-        achievementsUnlocked = achievementsUnlocked,
-        totalAchievements = totalAchievements,
-        updatedAt = updatedAt
-    )
-}
