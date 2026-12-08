@@ -253,7 +253,9 @@ class AnimeHomeViewModel(
                 totalVolumes = null,
                 mediaStatus = currentDetail.status,
                 format = currentDetail.format,
-                startYear = currentDetail.year
+                startYear = currentDetail.year,
+                genres = currentDetail.genres,
+                studios = currentDetail.mainStudios
             )
 
             val result = if (existingEntry != null) {

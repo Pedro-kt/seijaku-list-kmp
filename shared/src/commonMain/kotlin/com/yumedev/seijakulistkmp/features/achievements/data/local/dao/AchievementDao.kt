@@ -23,4 +23,10 @@ interface AchievementDao {
 
     @Query("SELECT COUNT(*) FROM achievements")
     suspend fun getAchievementsCount(): Int
+
+    @Query("SELECT * FROM achievements ORDER BY `order` ASC")
+    suspend fun getAllSync(): List<AchievementEntity>
+
+    @Query("DELETE FROM achievements WHERE id NOT IN (:ids)")
+    suspend fun deleteNotIn(ids: List<String>)
 }

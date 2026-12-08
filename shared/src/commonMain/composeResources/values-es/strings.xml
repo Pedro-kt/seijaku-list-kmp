@@ -650,9 +650,27 @@
     <string name="achievements_category_especiales">Especiales</string>
     <string name="achievements_empty_category">No hay logros en esta categoría</string>
     <string name="achievements_error_unknown">Error desconocido</string>
-    <string name="achievements_coming_soon_title">Logros en camino</string>
-    <string name="achievements_coming_soon_description">Pronto podrás desbloquear y seguir tu progreso en logros</string>
-    <string name="achievements_coming_soon_dismiss">Entendido</string>
+    <string name="achievements_level_short">Nv %1$d</string>
+    <string name="achievements_badge_description">Logros, nivel %1$d, %2$d de %3$d desbloqueados</string>
+    <string name="achievements_empty_message">Tus logros todavía no están listos</string>
+    <string name="achievements_error_message">No pudimos cargar tus logros</string>
+    <string name="achievements_retry">Reintentar</string>
+    <string name="achievements_secret_name">Logro secreto</string>
+    <string name="achievements_secret_description">Sigue usando la app para descubrirlo</string>
+    <string name="achievements_tier_none">Sin rango</string>
+    <string name="achievements_tier_bronze">Bronce</string>
+    <string name="achievements_tier_silver">Plata</string>
+    <string name="achievements_tier_gold">Oro</string>
+    <string name="achievements_tier_platinum">Platino</string>
+    <string name="achievements_tier_diamond">Diamante</string>
+    <string name="achievements_tier_label">Rango</string>
+    <string name="achievements_points_label">Puntos</string>
+    <string name="achievements_points_short">+%1$d</string>
+    <string name="achievements_close">Cerrar</string>
+    <string name="achievements_unlocked_on">Desbloqueado • %1$s</string>
+    <string name="achievements_locked_progress">Bloqueado, %1$d de %2$d</string>
+    <string name="achievements_date_format">%2$d de %1$s de %3$d</string>
+    <string name="achievements_max_level">Nivel máximo alcanzado</string>
 
     <string name="category_explorer_name">Explorador</string>
     <string name="category_marathon_name">Maratonista</string>
@@ -688,7 +706,7 @@
     <string name="achievement_marathon_enthusiast_name">Maratonista Entusiasta</string>
     <string name="achievement_marathon_enthusiast_description">Mira 500 episodios</string>
     <string name="achievement_marathon_dedicated_name">Maratonista Dedicado</string>
-    <string name="achievement_marathon_dedicated_description">Mira 1,000 episodios</string>
+    <string name="achievement_marathon_dedicated_description">Mira 1.000 episodios</string>
     <string name="achievement_marathon_veteran_name">Maratonista Veterano</string>
     <string name="achievement_marathon_veteran_description">Mira 5,000 episodios</string>
     <string name="achievement_marathon_legend_name">Leyenda Maratonista</string>
@@ -698,9 +716,9 @@
     <string name="achievement_marathon_manga_volumes_name">Coleccionista de Tomos</string>
     <string name="achievement_marathon_manga_volumes_description">Lee 50 tomos</string>
     <string name="achievement_marathon_manga_dedicated_name">Lector Ávido</string>
-    <string name="achievement_marathon_manga_dedicated_description">Lee 1,000 capítulos</string>
+    <string name="achievement_marathon_manga_dedicated_description">Lee 1.000 capítulos</string>
     <string name="achievement_marathon_minutes_1k_name">Tiempo Bien Invertido</string>
-    <string name="achievement_marathon_minutes_1k_description">Mira 1,000 minutos de anime</string>
+    <string name="achievement_marathon_minutes_1k_description">Mira 1.000 minutos de anime</string>
 
     <string name="achievement_completion_first_name">Primer Final</string>
     <string name="achievement_completion_first_description">Completa tu primer anime o manga</string>
@@ -713,12 +731,12 @@
     <string name="achievement_completion_master_name">Maestro Completista</string>
     <string name="achievement_completion_master_description">Completa 500 anime o manga</string>
     <string name="achievement_completion_long_name">Viaje Largo</string>
-    <string name="achievement_completion_long_description">Completa un anime con más de 50 episodios</string>
+    <string name="achievement_completion_long_description">Completa un anime de 50 episodios o más</string>
     <string name="achievement_completion_very_long_name">Viaje Épico</string>
-    <string name="achievement_completion_very_long_description">Completa un anime con más de 100 episodios</string>
+    <string name="achievement_completion_very_long_description">Completa un anime de 100 episodios o más</string>
     <string name="achievement_completion_studio_marathoner_name">Maratonista de Estudio</string>
     <string name="achievement_completion_studio_marathoner_description">Completa 3 obras del mismo estudio</string>
-    <string name="achievement_completion_manga_first_name">Primera Manga</string>
+    <string name="achievement_completion_manga_first_name">Primer manga</string>
     <string name="achievement_completion_manga_first_description">Completa tu primer manga</string>
     <string name="achievement_completion_manga_10_name">Estante de Manga</string>
     <string name="achievement_completion_manga_10_description">Completa 10 manga</string>

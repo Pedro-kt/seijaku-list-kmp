@@ -10,6 +10,7 @@ import com.yumedev.seijakulistkmp.features.auth.domain.repository.AccountDeletio
 import com.yumedev.seijakulistkmp.features.auth.domain.repository.AuthRepository
 import com.yumedev.seijakulistkmp.features.auth.domain.repository.CloudUserDataRestorer
 import com.yumedev.seijakulistkmp.features.auth.domain.repository.UserSessionDataRepository
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 
@@ -79,7 +80,7 @@ internal class FakeLogoutAuthRepository(
 internal class FakeUserSessionDataRepository(
     private val log: CallLog,
     var pendingAfterUpload: Int = 0,
-    var wipePending: Boolean = false,
+    var wipePendingFlag: Boolean = false,
     var clearError: Exception? = null
 ) : UserSessionDataRepository {
     var cleared = false
@@ -100,11 +101,11 @@ internal class FakeUserSessionDataRepository(
         return block()
     }
 
-    override fun isWipePending(): Boolean = wipePending
+    override fun isWipePending(): Boolean = wipePendingFlag
 
     override fun setWipePending(pending: Boolean) {
         log.calls += "wipePending=$pending"
-        wipePending = pending
+        wipePendingFlag = pending
     }
 }
 
@@ -124,7 +125,7 @@ internal class FakeAccountDeletionRepository(
     private val log: CallLog,
     var remoteResult: Result<Unit> = Result.Success(Unit),
     var remoteDelayMillis: Long = 0,
-    var residualWipePending: Boolean = false,
+    var residualWipePendingFlag: Boolean = false,
     var residualClearError: Exception? = null
 ) : AccountDeletionRepository {
     var residualCleared = false
@@ -141,20 +142,22 @@ internal class FakeAccountDeletionRepository(
         residualCleared = true
     }
 
-    override fun isResidualWipePending(): Boolean = residualWipePending
+    override fun isResidualWipePending(): Boolean = residualWipePendingFlag
 
     override fun setResidualWipePending(pending: Boolean) {
         log.calls += "residualPending=$pending"
-        residualWipePending = pending
+        residualWipePendingFlag = pending
     }
 }
 
 internal class FakeCloudUserDataRestorer(
     private val log: CallLog,
-    var restoreResult: Boolean = true
+    var restoreResult: Boolean = true,
+    var hangForever: Boolean = false
 ) : CloudUserDataRestorer {
     override suspend fun restore(): Boolean {
         log.calls += "restore"
+        if (hangForever) awaitCancellation()
         return restoreResult
     }
 }

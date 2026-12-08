@@ -26,6 +26,7 @@ data class MediaDetail(
     val artist: String?,
     val studio: String?,
     val studios: List<String> = emptyList(),
+    val mainStudios: List<String> = emptyList(),
     val license: String?,
     val genres: List<String>,
     val mainCharacters: List<Character>,

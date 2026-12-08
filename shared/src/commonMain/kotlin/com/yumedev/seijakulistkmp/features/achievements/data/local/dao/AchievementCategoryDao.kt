@@ -14,4 +14,7 @@ interface AchievementCategoryDao {
 
     @Upsert
     suspend fun insertCategories(categories: List<AchievementCategoryEntity>)
+
+    @Query("DELETE FROM achievement_categories WHERE id NOT IN (:ids)")
+    suspend fun deleteNotIn(ids: List<String>)
 }

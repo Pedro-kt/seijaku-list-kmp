@@ -24,5 +24,6 @@ data class UserMetrics(
     val usedStatuses: Set<String> = emptySet(),
     val completedLongSeries: Int = 0,
     val completedVeryLongSeries: Int = 0,
-    val studioCompletions: Map<String, Int> = emptyMap()
+    val studioCompletions: Map<String, Int> = emptyMap(),
+    val mediaIds: Set<Int> = emptySet()
 )

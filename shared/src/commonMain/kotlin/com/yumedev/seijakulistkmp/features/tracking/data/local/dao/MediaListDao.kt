@@ -203,4 +203,27 @@ interface MediaListDao {
 
     @Query("SELECT * FROM media_list_entries WHERE media_type = :mediaType AND id_mal IS NULL")
     suspend fun getEntriesWithoutMalId(mediaType: String): List<MediaListEntryEntity>
+
+    @Query("SELECT COUNT(*) FROM media_list_entries")
+    fun observeTableChanges(): Flow<Int>
+
+    @Query("SELECT * FROM media_list_entries WHERE media_type = :mediaType")
+    suspend fun getEntriesByType(mediaType: String): List<MediaListEntryEntity>
+
+    @Query("""
+        UPDATE media_list_entries
+        SET media_genres = :genres,
+            media_studios = :studios,
+            media_format = :format,
+            media_total_episodes = COALESCE(:totalEpisodes, media_total_episodes)
+        WHERE media_id = :mediaId AND media_type = :mediaType
+    """)
+    suspend fun updateMetadata(
+        mediaId: Int,
+        mediaType: String,
+        genres: String?,
+        studios: String?,
+        format: String?,
+        totalEpisodes: Int?
+    )
 }

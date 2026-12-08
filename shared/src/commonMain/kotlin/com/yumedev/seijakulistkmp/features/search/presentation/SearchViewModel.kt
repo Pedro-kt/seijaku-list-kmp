@@ -747,8 +747,9 @@ class SearchViewModel(
                 totalChapters = selectedItem.chapters,
                 totalVolumes = null,
                 mediaStatus = selectedItem.status,
-                format = selectedItem.type,
-                startYear = selectedItem.year
+                format = null,
+                startYear = selectedItem.year,
+                genres = selectedItem.genres.takeIf { it.isNotEmpty() }
             )
 
             val result = if (isInList) {

@@ -18,6 +18,7 @@ import kotlinx.datetime.toLocalDateTime
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListStatus
 import com.yumedev.seijakulistkmp.features.tracking.domain.repository.MediaListRepository
 import com.yumedev.seijakulistkmp.features.tracking.data.sync.MediaListSyncScheduler
+import com.yumedev.seijakulistkmp.features.tracking.data.sync.MediaMetadataBackfillScheduler
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.datetime.Clock
@@ -26,7 +27,8 @@ import kotlinx.serialization.json.Json
 
 class MediaListRepositoryImpl(
     private val mediaListDao: MediaListDao,
-    private val syncScheduler: MediaListSyncScheduler
+    private val syncScheduler: MediaListSyncScheduler,
+    private val metadataBackfillScheduler: MediaMetadataBackfillScheduler
 ) : MediaListRepository {
 
     override suspend fun addToList(
@@ -90,6 +92,7 @@ class MediaListRepositoryImpl(
         val domainEntry = entity.copy(id = id).toDomain()
 
         syncScheduler.requestSync()
+        metadataBackfillScheduler.requestFor(mediaId, mediaType)
 
         domainEntry
     }

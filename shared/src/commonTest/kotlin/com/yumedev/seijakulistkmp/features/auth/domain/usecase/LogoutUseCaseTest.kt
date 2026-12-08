@@ -30,7 +30,7 @@ class LogoutUseCaseTest {
             log.calls
         )
         assertTrue(sessionRepository.cleared)
-        assertFalse(sessionRepository.wipePending)
+        assertFalse(sessionRepository.wipePendingFlag)
     }
 
     @Test
@@ -66,7 +66,7 @@ class LogoutUseCaseTest {
         assertEquals(Result.Failure(error), result)
         assertFalse("clear" in log.calls)
         assertFalse(sessionRepository.cleared)
-        assertFalse(sessionRepository.wipePending)
+        assertFalse(sessionRepository.wipePendingFlag)
     }
 
     @Test
@@ -77,6 +77,6 @@ class LogoutUseCaseTest {
         val result = useCase()
 
         assertEquals(Result.Failure(error), result)
-        assertTrue(sessionRepository.wipePending)
+        assertTrue(sessionRepository.wipePendingFlag)
     }
 }

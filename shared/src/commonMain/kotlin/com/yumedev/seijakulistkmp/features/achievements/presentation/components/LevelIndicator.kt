@@ -38,7 +38,7 @@ fun LevelIndicator(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(16.dp),
+            .padding(vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Row(
@@ -57,7 +57,7 @@ fun LevelIndicator(
                 Text(
                     text = stringResource(Res.string.achievements_total_points, userLevel.totalPoints),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f)
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
 
@@ -74,7 +74,7 @@ fun LevelIndicator(
                 Text(
                     text = stringResource(Res.string.achievements_label),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
@@ -82,22 +82,31 @@ fun LevelIndicator(
         Column(
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
+            if (userLevel.isMaxLevel) {
                 Text(
-                    text = stringResource(Res.string.achievements_progress_to_next, userLevel.currentLevel + 1),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.9f)
-                )
-
-                Text(
-                    text = stringResource(Res.string.achievements_points_remaining, userLevel.pointsToNextLevel),
+                    text = stringResource(Res.string.achievements_max_level),
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
+            } else {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = stringResource(Res.string.achievements_progress_to_next, userLevel.currentLevel + 1),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+
+                    Text(
+                        text = stringResource(Res.string.achievements_points_remaining, userLevel.pointsToNextLevel),
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
             }
 
             LinearProgressIndicator(

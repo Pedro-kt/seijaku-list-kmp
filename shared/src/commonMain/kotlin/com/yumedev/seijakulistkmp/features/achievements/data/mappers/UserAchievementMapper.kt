@@ -6,17 +6,23 @@ import com.yumedev.seijakulistkmp.features.achievements.domain.models.UserAchiev
 import kotlinx.datetime.Instant
 
 fun UserAchievementEntity.toDomain(achievement: Achievement): UserAchievement {
-    val progress = if (targetValue > 0) {
-        (currentValue.toFloat() / targetValue.toFloat()).coerceIn(0f, 1f)
-    } else {
-        0f
+    val progress = when {
+        isUnlocked -> 1f
+        targetValue > 0 -> (currentValue.toFloat() / targetValue.toFloat()).coerceIn(0f, 1f)
+        else -> 0f
+    }
+
+    val displayedValue = when {
+        isUnlocked -> targetValue
+        targetValue > 0 -> currentValue.coerceIn(0, targetValue)
+        else -> currentValue.coerceAtLeast(0)
     }
 
     return UserAchievement(
         id = id,
         userId = userId,
         achievement = achievement,
-        currentValue = currentValue,
+        currentValue = displayedValue,
         targetValue = targetValue,
         isUnlocked = isUnlocked,
         unlockedAt = unlockedAt?.let { Instant.fromEpochMilliseconds(it) },

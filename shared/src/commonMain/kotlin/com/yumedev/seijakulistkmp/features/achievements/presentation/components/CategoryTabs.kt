@@ -58,7 +58,6 @@ fun CategoryTabs(
                         "maratonista" -> stringResource(Res.string.achievements_category_maratonista)
                         "completista" -> stringResource(Res.string.achievements_category_completista)
                         "critico" -> stringResource(Res.string.achievements_category_critico)
-                        "especiales" -> stringResource(Res.string.achievements_category_especiales)
                         else -> category.id
                     }
                     Text(
