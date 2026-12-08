@@ -166,7 +166,7 @@ internal class FakeSettingsRepository : SettingsRepository {
     override suspend fun setLanguageMode(languageMode: LanguageMode) = Unit
     override fun getSfwMode(): Flow<Boolean> = flowOf(true)
     override suspend fun setSfwMode(enabled: Boolean) = Unit
-    override fun getCardType(): Flow<MediaListCardType> = flowOf(MediaListCardType.entries.first())
+    override fun getCardType(): Flow<MediaListCardType> = flowOf(MediaListCardType.Compact)
     override suspend fun setCardType(cardType: MediaListCardType) = Unit
     override fun getAiringNotifications(): Flow<Boolean> = flowOf(false)
     override suspend fun setAiringNotifications(enabled: Boolean) = Unit
