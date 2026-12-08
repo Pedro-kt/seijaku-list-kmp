@@ -681,6 +681,36 @@
     <string name="achievements_locked_progress">Locked, %1$d of %2$d</string>
     <string name="achievements_date_format">%1$s %2$d, %3$d</string>
     <string name="achievements_max_level">Max level reached</string>
+    <string name="achievements_section_in_progress">In progress</string>
+    <string name="achievements_section_unlocked">Unlocked</string>
+    <string name="achievements_section_locked">Locked</string>
+    <string name="achievements_points_to_level">%1$d pts to level %2$d</string>
+    <string name="achievements_level_progress_description">Progress to level %1$d, %2$d points remaining</string>
+    <string name="achievements_completion_percent">%1$s complete</string>
+    <string name="achievements_welcome_hint">Add titles to your list to start unlocking achievements</string>
+    <string name="achievements_show_all">Show all</string>
+    <string name="achievements_open_detail">View details</string>
+    <string name="achievements_how_to_title">How to get it</string>
+    <string name="achievements_progress_title">Progress</string>
+    <string name="achievements_rule_total_entries">Any anime or manga on your list counts, in any status, including Planning.</string>
+    <string name="achievements_rule_episodes_watched">Adds up the episodes you marked as watched across all your anime.</string>
+    <string name="achievements_rule_chapters_read">Adds up the chapters you marked as read across all your manga.</string>
+    <string name="achievements_rule_volumes_read">Adds up the volumes you marked as read across all your manga.</string>
+    <string name="achievements_rule_minutes_watched">Estimated from the episodes you marked as watched.</string>
+    <string name="achievements_rule_completed_count">Only titles with the Completed status count. A dropped title does not count even if it has an end date.</string>
+    <string name="achievements_rule_completed_manga_count">Only manga with the Completed status count.</string>
+    <string name="achievements_rule_completed_long_series">An anime with the Completed status and 50 or more episodes counts.</string>
+    <string name="achievements_rule_completed_very_long_series">An anime with the Completed status and 100 or more episodes counts.</string>
+    <string name="achievements_rule_studio_completion">Complete titles from the same main studio. Producers do not count.</string>
+    <string name="achievements_rule_ratings_given">Every title on your list that you gave a score counts.</string>
+    <string name="achievements_rule_perfect_scores">Every title you scored a 10 counts.</string>
+    <string name="achievements_rule_unique_scores_used">Counts how many different scores you used on your list.</string>
+    <string name="achievements_rule_favorite_episodes_count">Mark episodes as favorites from an anime detail screen.</string>
+    <string name="achievements_rule_all_statuses_used">Have at least one title in Watching, Completed, Paused, Dropped and Planning. Rewatching does not count.</string>
+    <string name="achievements_rule_genres_watched">Counts the genres of every title on your list, anime or manga, in any status.</string>
+    <string name="achievements_rule_studios_watched">Counts the main studios of the titles on your list. Producers do not count.</string>
+    <string name="achievements_rule_decades_watched">Counts the release decades of the titles on your list.</string>
+    <string name="achievements_rule_formats_watched">Counts the different formats on your list, such as TV, movie, OVA, ONA or special.</string>
 
     <string name="category_explorer_name">Explorer</string>
     <string name="category_marathon_name">Marathoner</string>
@@ -799,5 +829,13 @@
     <plurals name="next_airing_a11y_days">
         <item quantity="one">Episode %1$d airs in %2$d day</item>
         <item quantity="other">Episode %1$d airs in %2$d days</item>
+    </plurals>
+    <plurals name="achievements_points_count">
+        <item quantity="one">%1$d point</item>
+        <item quantity="other">%1$d points</item>
+    </plurals>
+    <plurals name="achievements_remaining">
+        <item quantity="one">%1$d more to unlock</item>
+        <item quantity="other">%1$d more to unlock</item>
     </plurals>
 </resources>

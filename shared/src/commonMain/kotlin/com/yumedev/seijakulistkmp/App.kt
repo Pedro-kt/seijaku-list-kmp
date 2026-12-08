@@ -31,6 +31,9 @@ import com.yumedev.seijakulistkmp.ui.theme.ProvideResponsiveValues
 import com.yumedev.seijakulistkmp.ui.theme.SeijakuTheme
 import com.yumedev.seijakulistkmp.ui.theme.rememberWindowSizeClass
 import org.koin.compose.KoinContext
+import androidx.compose.runtime.CompositionLocalProvider
+import com.yumedev.seijakulistkmp.core.utils.LocalReduceMotion
+import com.yumedev.seijakulistkmp.core.utils.rememberReduceMotion
 import org.koin.compose.koinInject
 
 @Composable
@@ -99,8 +102,10 @@ fun App() {
                 val windowSizeClass = rememberWindowSizeClass(widthDp)
 
                 ProvideResponsiveValues(windowSizeClass) {
-                    Navigator(MainScreen()) { navigator ->
-                        SlideTransition(navigator)
+                    CompositionLocalProvider(LocalReduceMotion provides rememberReduceMotion()) {
+                        Navigator(MainScreen()) { navigator ->
+                            SlideTransition(navigator)
+                        }
                     }
                 }
             }

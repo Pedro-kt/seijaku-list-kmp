@@ -8,6 +8,11 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
 import seijakulistkmp.shared.generated.resources.Res
+import seijakulistkmp.shared.generated.resources.achievements_category_completista
+import seijakulistkmp.shared.generated.resources.achievements_category_critico
+import seijakulistkmp.shared.generated.resources.achievements_category_especiales
+import seijakulistkmp.shared.generated.resources.achievements_category_explorador
+import seijakulistkmp.shared.generated.resources.achievements_category_maratonista
 import seijakulistkmp.shared.generated.resources.achievements_date_format
 import seijakulistkmp.shared.generated.resources.achievements_secret_description
 import seijakulistkmp.shared.generated.resources.achievements_secret_name
@@ -81,4 +86,14 @@ fun formatUnlockDate(instant: Instant): String {
         }
     )
     return stringResource(Res.string.achievements_date_format, month, date.dayOfMonth, date.year)
+}
+
+@Composable
+fun categoryLabel(categoryId: String): String = when (categoryId) {
+    "explorador" -> stringResource(Res.string.achievements_category_explorador)
+    "maratonista" -> stringResource(Res.string.achievements_category_maratonista)
+    "completista" -> stringResource(Res.string.achievements_category_completista)
+    "critico" -> stringResource(Res.string.achievements_category_critico)
+    "especiales" -> stringResource(Res.string.achievements_category_especiales)
+    else -> categoryId
 }
