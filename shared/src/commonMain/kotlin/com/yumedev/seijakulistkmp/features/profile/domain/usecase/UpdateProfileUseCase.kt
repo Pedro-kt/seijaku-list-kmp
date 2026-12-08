@@ -7,17 +7,7 @@ import com.yumedev.seijakulistkmp.features.profile.domain.repository.ProfileRepo
 class UpdateProfileUseCase(
     private val profileRepository: ProfileRepository,
 ) {
-    suspend operator fun invoke(
-        name: String,
-        about: String? = null,
-        avatarUrl: String? = null,
-        bannerUrl: String? = null,
-    ): Result<UserProfile> {
-        return profileRepository.createOrUpdateLocalProfile(
-            name = name,
-            about = about,
-            avatarUrl = avatarUrl,
-            bannerUrl = bannerUrl,
-        )
+    suspend operator fun invoke(name: String, about: String?): Result<UserProfile> {
+        return profileRepository.updateProfileInfo(name = name, about = about)
     }
 }

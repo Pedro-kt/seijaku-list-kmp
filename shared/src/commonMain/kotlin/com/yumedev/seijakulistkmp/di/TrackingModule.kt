@@ -85,7 +85,8 @@ val trackingModule = module {
             mediaListDao = get(),
             firebaseStorageDataSource = get(),
             firestoreProfileDataSource = get(),
-            imageReader = get()
+            imageReader = get(),
+            applicationScope = get()
         )
     }
 
