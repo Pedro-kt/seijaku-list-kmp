@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
+import com.yumedev.seijakulistkmp.core.utils.contrastingContentColor
 import com.yumedev.seijakulistkmp.core.utils.rememberImageColors
 import com.yumedev.seijakulistkmp.features.home.presentation.model.FeaturedMediaItem
 import com.yumedev.seijakulistkmp.ui.theme.ExpressiveMotion
@@ -209,7 +210,7 @@ private fun FeaturedCarouselItem(
                         text = statusText.uppercase(),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Medium,
-                        color = imageColors.value.dominant.getContrastColor().copy(alpha = 0.7f),
+                        color = imageColors.value.dominant.contrastingContentColor().copy(alpha = 0.7f),
                         letterSpacing = 1.2.sp
                     )
                 }
@@ -218,7 +219,7 @@ private fun FeaturedCarouselItem(
                     text = item.title,
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Normal,
-                    color = imageColors.value.dominant.getContrastColor(),
+                    color = imageColors.value.dominant.contrastingContentColor(),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -228,7 +229,7 @@ private fun FeaturedCarouselItem(
                         text = item.metadata,
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Normal,
-                        color = imageColors.value.dominant.getContrastColor().copy(alpha = 0.8f),
+                        color = imageColors.value.dominant.contrastingContentColor().copy(alpha = 0.8f),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -236,11 +237,6 @@ private fun FeaturedCarouselItem(
             }
         }
     }
-}
-
-private fun Color.getContrastColor(): Color {
-    val luminance = (0.299 * red + 0.587 * green + 0.114 * blue)
-    return if (luminance > 0.5f) Color.Black else Color.White
 }
 
 @Composable

@@ -1,6 +1,8 @@
 package com.yumedev.seijakulistkmp.features.search.presentation.model
 
 import androidx.compose.ui.graphics.vector.ImageVector
+import com.yumedev.seijakulistkmp.core.domain.model.MediaType
+import com.yumedev.seijakulistkmp.features.search.domain.model.SearchRequest
 import dev.seyfarth.tablericons.TablerIcons
 import dev.seyfarth.tablericons.outlined.*
 import org.jetbrains.compose.resources.StringResource
@@ -10,7 +12,9 @@ enum class MoodFilter(
     val titleRes: StringResource,
     val descriptionRes: StringResource,
     val icon: ImageVector,
-    val genres: List<String>
+    val genres: List<String>,
+    val tags: List<String> = emptyList(),
+    val minEpisodes: Int? = null
 ) {
     CRY(
         titleRes = Res.string.mood_cry_title,
@@ -28,7 +32,8 @@ enum class MoodFilter(
         titleRes = Res.string.mood_calm_title,
         descriptionRes = Res.string.mood_calm_description,
         icon = TablerIcons.Outlined.Plant,
-        genres = listOf("Slice of Life", "Iyashikei")
+        genres = listOf(),
+        tags = listOf("Iyashikei")
     ),
     LAUGH(
         titleRes = Res.string.mood_laugh_title,
@@ -46,6 +51,21 @@ enum class MoodFilter(
         titleRes = Res.string.mood_marathon_title,
         descriptionRes = Res.string.mood_marathon_description,
         icon = TablerIcons.Outlined.Infinity,
-        genres = listOf()
-    )
+        genres = listOf(),
+        minEpisodes = 75
+    );
+
+    val isAnimeOnly: Boolean
+        get() = minEpisodes != null
+
+    fun toRequest(mediaType: MediaType): SearchRequest = if (minEpisodes != null) {
+        SearchRequest.MinEpisodes(minEpisodes)
+    } else {
+        SearchRequest.Genres(genres = genres, tags = tags, mediaType = mediaType)
+    }
+
+    companion object {
+        fun available(mediaType: MediaType): List<MoodFilter> =
+            entries.filter { mediaType == MediaType.ANIME || !it.isAnimeOnly }
+    }
 }

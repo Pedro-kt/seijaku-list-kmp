@@ -59,6 +59,7 @@ kotlin {
             // Lifecycle
             implementation(libs.androidx.lifecycle.viewmodelCompose)
             implementation(libs.androidx.lifecycle.runtimeCompose)
+            implementation(libs.androidx.lifecycle.viewmodelSavedstate)
 
             // Kotlinx Libraries
             implementation(libs.kotlinx.coroutines.core)

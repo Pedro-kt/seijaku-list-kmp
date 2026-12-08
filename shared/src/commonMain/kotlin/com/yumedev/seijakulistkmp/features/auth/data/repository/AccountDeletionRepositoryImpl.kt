@@ -7,7 +7,7 @@ import com.yumedev.seijakulistkmp.core.sync.CloudPendingWritesMonitor
 import com.yumedev.seijakulistkmp.features.auth.data.remote.UserRemoteDataDeletionDataSource
 import com.yumedev.seijakulistkmp.features.auth.domain.model.AuthError
 import com.yumedev.seijakulistkmp.features.auth.domain.repository.AccountDeletionRepository
-import com.yumedev.seijakulistkmp.features.search.data.RecentSearchRepository
+import com.yumedev.seijakulistkmp.features.search.domain.repository.RecentSearchRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withTimeoutOrNull
 

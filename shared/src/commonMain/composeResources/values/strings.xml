@@ -47,6 +47,18 @@
     <string name="quick_filter_airing_today">Airing today</string>
     <string name="quick_filter_top_100">Top 100</string>
     <string name="quick_filter_random">Random</string>
+    <string name="quick_filter_publishing">Publishing</string>
+    <string name="quick_filter_popular">Popular</string>
+    <string name="quick_filter_airing_today_subtitle">Today's episodes</string>
+    <string name="quick_filter_top_100_subtitle">Highest rated</string>
+    <string name="quick_filter_random_subtitle">Discover something new</string>
+    <string name="quick_filter_publishing_subtitle">Ongoing series</string>
+    <string name="quick_filter_popular_manga_subtitle">Most read</string>
+    <string name="quick_filter_popular_anime_subtitle">Most watched</string>
+    <string name="season_winter">Winter</string>
+    <string name="season_spring">Spring</string>
+    <string name="season_summer">Summer</string>
+    <string name="season_fall">Fall</string>
 
     <!-- Mood Filters -->
     <string name="mood_cry_title">To cry</string>
@@ -838,4 +850,36 @@
         <item quantity="one">%1$d more to unlock</item>
         <item quantity="other">%1$d more to unlock</item>
     </plurals>
+
+    <!-- Search redesign -->
+    <string name="search_scope_all">All</string>
+    <string name="search_view_all">See all</string>
+    <string name="search_view_all_section">See all %1$s results</string>
+    <string name="search_clear_all">Clear all</string>
+    <string name="search_remove_recent">Remove %1$s from history</string>
+    <string name="search_back">Back</string>
+    <string name="search_cached_notice">You're offline. Showing saved results that may be outdated.</string>
+    <string name="search_no_results_for">No results for %1$s</string>
+    <string name="search_no_results_scope_hint">Try another search type or remove filters.</string>
+    <string name="search_load_more_error">Couldn't load more results</string>
+    <string name="search_filters_active">Filters, %1$d active</string>
+    <string name="search_trending">Trending</string>
+    <string name="search_trending_error">Couldn't load trending</string>
+    <string name="search_type_selector">Content type</string>
+    <string name="search_results_pane">Search results</string>
+    <string name="search_expanded_pane">Search</string>
+    <string name="search_add_to_list">Add %1$s to my list</string>
+    <string name="search_edit_in_list">Edit %1$s in my list</string>
+    <string name="search_open_detail">open details</string>
+    <string name="search_in_list">In your list: %1$s</string>
+    <string name="search_score">Score %1$s</string>
+    <string name="search_more_appearances">+%1$d more</string>
+    <string name="search_status_cancelled">Cancelled</string>
+    <string name="search_status_hiatus">On hiatus</string>
+    <string name="search_role_main">Main</string>
+    <string name="search_role_supporting">Supporting</string>
+    <string name="search_role_background">Background</string>
+    <string name="search_loading_results">Searching results</string>
+    <string name="search_recent_scope">%1$s, %2$s search</string>
+    <string name="search_quick_actions">Quick actions</string>
 </resources>

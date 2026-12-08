@@ -240,7 +240,7 @@ fun MediaSectionSkeleton(modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun QuickFilterChipsSkeleton(modifier: Modifier = Modifier) {
+fun QuickActionCardsSkeleton(modifier: Modifier = Modifier) {
     val shimmerColors = getShimmerColors()
     val transition = rememberInfiniteTransition(label = "shimmer")
     val translateAnim by transition.animateFloat(
@@ -253,25 +253,32 @@ fun QuickFilterChipsSkeleton(modifier: Modifier = Modifier) {
         label = "shimmer"
     )
 
-    LazyRow(
-        modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        contentPadding = PaddingValues(horizontal = 16.dp)
+    val brush = Brush.linearGradient(
+        colors = shimmerColors,
+        start = androidx.compose.ui.geometry.Offset(translateAnim - 1000f, 0f),
+        end = androidx.compose.ui.geometry.Offset(translateAnim, 0f)
+    )
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        items(4) {
-            Box(
-                modifier = Modifier
-                    .width(130.dp)
-                    .height(32.dp)
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(
-                        brush = Brush.linearGradient(
-                            colors = shimmerColors,
-                            start = androidx.compose.ui.geometry.Offset(translateAnim - 1000f, 0f),
-                            end = androidx.compose.ui.geometry.Offset(translateAnim, 0f)
-                        )
+        repeat(2) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                repeat(2) {
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(64.dp)
+                            .clip(MaterialTheme.shapes.large)
+                            .background(brush = brush)
                     )
-            )
+                }
+            }
         }
     }
 }
@@ -286,7 +293,7 @@ fun HomeLoadingSkeleton(modifier: Modifier = Modifier) {
     ) {
         FeaturedCarouselSkeleton(modifier = Modifier.padding(top = 16.dp))
 
-        QuickFilterChipsSkeleton()
+        QuickActionCardsSkeleton()
 
         repeat(3) {
             MediaSectionSkeleton()
