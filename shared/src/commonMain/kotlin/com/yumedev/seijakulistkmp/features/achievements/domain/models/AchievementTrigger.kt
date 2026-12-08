@@ -22,6 +22,10 @@ sealed class AchievementTrigger {
         val score: Float
     ) : AchievementTrigger()
 
+    data class EntryUpdated(
+        val entryId: Long
+    ) : AchievementTrigger()
+
     data class FavoriteEpisodeAdded(
         val episodeId: Long
     ) : AchievementTrigger()

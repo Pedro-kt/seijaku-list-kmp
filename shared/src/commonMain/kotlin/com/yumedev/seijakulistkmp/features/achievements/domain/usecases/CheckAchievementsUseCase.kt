@@ -12,6 +12,7 @@ import com.yumedev.seijakulistkmp.features.achievements.domain.models.Achievemen
 import com.yumedev.seijakulistkmp.features.achievements.domain.notifier.AchievementNotifier
 import com.yumedev.seijakulistkmp.features.auth.domain.usecase.GetCurrentUserUseCase
 import kotlinx.coroutines.flow.firstOrNull
+import kotlin.coroutines.cancellation.CancellationException
 
 class CheckAchievementsUseCase(
     private val achievementChecker: AchievementChecker,
@@ -25,10 +26,22 @@ class CheckAchievementsUseCase(
     private val getCurrentUser: GetCurrentUserUseCase
 ) {
     suspend operator fun invoke(userId: String, trigger: AchievementTrigger): List<Achievement> {
+        return try {
+            checkAndUnlock(userId, trigger)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            println("Error checking achievements: ${e.message}")
+            emptyList()
+        }
+    }
+
+    private suspend fun checkAndUnlock(userId: String, trigger: AchievementTrigger): List<Achievement> {
         // Asegurar que todos los logros están inicializados
         ensureUserAchievementsInitialized(userId)
 
-        val achievementsToUnlock = achievementChecker.check(userId, trigger)
+        val metrics = metricsCalculator.calculateMetrics(userId)
+        val achievementsToUnlock = achievementChecker.check(userId, trigger, metrics)
 
         val unlockedAchievements = mutableListOf<Achievement>()
         for (achievement in achievementsToUnlock) {
@@ -37,7 +50,6 @@ class CheckAchievementsUseCase(
             achievementNotifier.notifyUnlocked(unlocked)
         }
 
-        val metrics = metricsCalculator.calculateMetrics(userId)
         val allAchievements = achievementDao.getAllAchievements().firstOrNull() ?: emptyList()
         val userAchievements = userAchievementDao.getUserAchievements(userId).firstOrNull() ?: emptyList()
         val unlockedIds = achievementsToUnlock.map { it.id }.toSet()

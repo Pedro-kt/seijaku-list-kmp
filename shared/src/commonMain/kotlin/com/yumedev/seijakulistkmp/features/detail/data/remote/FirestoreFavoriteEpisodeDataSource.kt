@@ -8,6 +8,7 @@ import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
+import kotlinx.datetime.Clock
 
 class FirestoreFavoriteEpisodeDataSource {
 
@@ -26,7 +27,7 @@ class FirestoreFavoriteEpisodeDataSource {
             val docRef = getFavoriteEpisodesCollection(uid).document(docId)
 
             val episodeToSave = episode.copy(
-                syncedAt = System.currentTimeMillis()
+                syncedAt = Clock.System.now().toEpochMilliseconds()
             )
 
             docRef.set(episodeToSave)

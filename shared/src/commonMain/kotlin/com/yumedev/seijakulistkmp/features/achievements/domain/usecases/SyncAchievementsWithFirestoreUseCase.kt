@@ -11,6 +11,7 @@ import com.yumedev.seijakulistkmp.features.auth.domain.usecase.GetCurrentUserUse
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.datetime.Clock
 
 class SyncAchievementsWithFirestoreUseCase(
     private val getCurrentUser: GetCurrentUserUseCase,
@@ -53,7 +54,13 @@ class SyncAchievementsWithFirestoreUseCase(
             println("Error migrating achievements: ${e.message}")
         }
 
-        achievementsRepository.seedAchievementsIfNeeded()
+        try {
+            achievementsRepository.seedAchievementsIfNeeded()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            println("Error seeding achievements: ${e.message}")
+        }
 
         val allAchievementsInDb = achievementsRepository.getAllAchievements().firstOrNull() ?: emptyList()
         val validAchievementIds = allAchievementsInDb.map { it.id }.toSet()
@@ -121,7 +128,7 @@ class SyncAchievementsWithFirestoreUseCase(
                         val updatedEntity = localAchievement.copy(
                             isSynced = true,
                             needsSync = false,
-                            updatedAt = System.currentTimeMillis()
+                            updatedAt = Clock.System.now().toEpochMilliseconds()
                         )
                         userAchievementDao.updateUserAchievement(updatedEntity)
                         uploaded++
@@ -136,7 +143,7 @@ class SyncAchievementsWithFirestoreUseCase(
                         val updatedEntity = localAchievement.copy(
                             isSynced = true,
                             needsSync = false,
-                            updatedAt = System.currentTimeMillis()
+                            updatedAt = Clock.System.now().toEpochMilliseconds()
                         )
                         userAchievementDao.updateUserAchievement(updatedEntity)
                         merged++

@@ -5,18 +5,16 @@ import com.yumedev.seijakulistkmp.features.achievements.data.local.dao.UserAchie
 import com.yumedev.seijakulistkmp.features.achievements.data.mappers.toDomain
 import com.yumedev.seijakulistkmp.features.achievements.domain.models.Achievement
 import com.yumedev.seijakulistkmp.features.achievements.domain.models.AchievementTrigger
+import com.yumedev.seijakulistkmp.features.achievements.domain.models.UserMetrics
 import kotlinx.coroutines.flow.firstOrNull
 
 class AchievementChecker(
     private val achievementDao: AchievementDao,
     private val userAchievementDao: UserAchievementDao,
-    private val metricsCalculator: MetricsCalculator,
     private val requirementEngine: RequirementEngine
 ) {
 
-    suspend fun check(userId: String, trigger: AchievementTrigger): List<Achievement> {
-        val metrics = metricsCalculator.calculateMetrics(userId)
-
+    suspend fun check(userId: String, trigger: AchievementTrigger, metrics: UserMetrics): List<Achievement> {
         val allAchievements = achievementDao.getAllAchievements().firstOrNull() ?: emptyList()
         val userAchievements = userAchievementDao.getUserAchievements(userId).firstOrNull() ?: emptyList()
 

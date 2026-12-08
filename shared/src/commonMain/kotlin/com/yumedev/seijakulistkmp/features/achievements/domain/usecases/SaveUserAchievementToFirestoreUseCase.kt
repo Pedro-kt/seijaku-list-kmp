@@ -6,6 +6,7 @@ import com.yumedev.seijakulistkmp.features.achievements.data.remote.FirestoreAch
 import com.yumedev.seijakulistkmp.features.achievements.data.remote.mapper.toDto
 import com.yumedev.seijakulistkmp.features.auth.domain.usecase.GetCurrentUserUseCase
 import kotlinx.coroutines.flow.first
+import kotlinx.datetime.Clock
 
 class SaveUserAchievementToFirestoreUseCase(
     private val getCurrentUser: GetCurrentUserUseCase,
@@ -28,7 +29,7 @@ class SaveUserAchievementToFirestoreUseCase(
             val updatedEntity = userAchievement.copy(
                 isSynced = true,
                 needsSync = false,
-                updatedAt = System.currentTimeMillis()
+                updatedAt = Clock.System.now().toEpochMilliseconds()
             )
             userAchievementDao.updateUserAchievement(updatedEntity)
         }

@@ -4,7 +4,9 @@ import com.yumedev.seijakulistkmp.features.achievements.domain.models.UserMetric
 import com.yumedev.seijakulistkmp.features.detail.data.local.dao.FavoriteEpisodeDao
 import com.yumedev.seijakulistkmp.features.profile.data.local.dao.UserProfileDao
 import com.yumedev.seijakulistkmp.features.tracking.data.local.dao.MediaListDao
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.withContext
 
 class MetricsCalculator(
     private val userProfileDao: UserProfileDao,
@@ -12,7 +14,7 @@ class MetricsCalculator(
     private val favoriteEpisodeDao: FavoriteEpisodeDao
 ) {
 
-    suspend fun calculateMetrics(userId: String): UserMetrics {
+    suspend fun calculateMetrics(userId: String): UserMetrics = withContext(Dispatchers.Default) {
         val userProfile = userProfileDao.getCurrentProfileSync()
 
         val allEntries = mediaListDao.getAllEntries()
@@ -83,7 +85,7 @@ class MetricsCalculator(
             .groupingBy { it }
             .eachCount()
 
-        return UserMetrics(
+        UserMetrics(
             userId = userId,
             episodesWatched = userProfile?.episodesWatched ?: 0,
             chaptersRead = userProfile?.chaptersRead ?: 0,

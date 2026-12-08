@@ -5,6 +5,7 @@ import dev.gitlive.firebase.Firebase
 import dev.gitlive.firebase.storage.Data
 import dev.gitlive.firebase.storage.storage
 import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.datetime.Clock
 
 class FirebaseStorageDataSource {
     private val storage = Firebase.storage
@@ -12,7 +13,7 @@ class FirebaseStorageDataSource {
 
     suspend fun uploadAvatar(userId: String, imageData: ByteArray): Result<String> {
         return try {
-            val fileName = "avatar_${userId}_${System.currentTimeMillis()}.jpg"
+            val fileName = "avatar_${userId}_${Clock.System.now().toEpochMilliseconds()}.jpg"
             val avatarRef = profileImagesRef.child(userId).child(fileName)
 
             avatarRef.putData(Data(imageData))
@@ -28,7 +29,7 @@ class FirebaseStorageDataSource {
 
     suspend fun uploadBanner(userId: String, imageData: ByteArray): Result<String> {
         return try {
-            val fileName = "banner_${userId}_${System.currentTimeMillis()}.jpg"
+            val fileName = "banner_${userId}_${Clock.System.now().toEpochMilliseconds()}.jpg"
             val bannerRef = profileImagesRef.child(userId).child(fileName)
 
             bannerRef.putData(Data(imageData))

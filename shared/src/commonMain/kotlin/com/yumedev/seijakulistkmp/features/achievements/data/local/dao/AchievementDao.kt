@@ -1,9 +1,8 @@
 package com.yumedev.seijakulistkmp.features.achievements.data.local.dao
 
 import androidx.room3.Dao
-import androidx.room3.Insert
-import androidx.room3.OnConflictStrategy
 import androidx.room3.Query
+import androidx.room3.Upsert
 import com.yumedev.seijakulistkmp.features.achievements.data.local.entities.AchievementEntity
 import kotlinx.coroutines.flow.Flow
 
@@ -19,7 +18,7 @@ interface AchievementDao {
     @Query("SELECT * FROM achievements WHERE id = :id")
     suspend fun getAchievementById(id: String): AchievementEntity?
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Upsert
     suspend fun insertAchievements(achievements: List<AchievementEntity>)
 
     @Query("SELECT COUNT(*) FROM achievements")

@@ -3,6 +3,7 @@ package com.yumedev.seijakulistkmp.features.achievements.presentation
 import com.yumedev.seijakulistkmp.features.achievements.domain.models.AchievementCategory
 import com.yumedev.seijakulistkmp.features.achievements.domain.models.UserAchievement
 import com.yumedev.seijakulistkmp.features.achievements.domain.models.UserLevel
+import kotlin.math.pow
 
 data class AchievementsState(
     val isLoading: Boolean = true,
@@ -43,7 +44,7 @@ data class AchievementsState(
         if (level <= 1) return 0
         var total = 0
         for (i in 2..level) {
-            total += (100 * Math.pow(i.toDouble(), 1.5)).toInt()
+            total += (100 * i.toDouble().pow(1.5)).toInt()
         }
         return total
     }

@@ -56,32 +56,20 @@ class UpdateListEntryUseCase(
             val userId = getUserId()
             val entryId = result.data.id.toLong()
 
-            if (progress != null) {
-                checkAchievementsUseCase(
-                    userId = userId,
-                    trigger = AchievementTrigger.ProgressUpdated(
-                        entryId = entryId,
-                        newProgress = progress
-                    )
+            val trigger = when {
+                status == MediaListStatus.COMPLETED -> AchievementTrigger.MediaCompleted(entryId = entryId)
+                progress != null -> AchievementTrigger.ProgressUpdated(
+                    entryId = entryId,
+                    newProgress = progress
                 )
+                score != null && score > 0f -> AchievementTrigger.RatingGiven(
+                    entryId = entryId,
+                    score = score
+                )
+                else -> AchievementTrigger.EntryUpdated(entryId = entryId)
             }
 
-            if (status == MediaListStatus.COMPLETED) {
-                checkAchievementsUseCase(
-                    userId = userId,
-                    trigger = AchievementTrigger.MediaCompleted(entryId = entryId)
-                )
-            }
-
-            if (score != null && score > 0f) {
-                checkAchievementsUseCase(
-                    userId = userId,
-                    trigger = AchievementTrigger.RatingGiven(
-                        entryId = entryId,
-                        score = score
-                    )
-                )
-            }
+            checkAchievementsUseCase(userId = userId, trigger = trigger)
         }
 
         return result

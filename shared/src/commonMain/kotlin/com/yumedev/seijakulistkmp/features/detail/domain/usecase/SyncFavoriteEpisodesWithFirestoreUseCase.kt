@@ -10,6 +10,7 @@ import com.yumedev.seijakulistkmp.features.detail.data.remote.mapper.toDomain as
 import com.yumedev.seijakulistkmp.features.detail.data.remote.mapper.toDto
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.flow.first
+import kotlinx.datetime.Clock
 
 class SyncFavoriteEpisodesWithFirestoreUseCase(
     private val getCurrentUser: GetCurrentUserUseCase,
@@ -101,7 +102,7 @@ class SyncFavoriteEpisodesWithFirestoreUseCase(
 
                     if (saveResult is Result.Success) {
                         val updatedEntity = localEpisode.copy(
-                            syncedAt = System.currentTimeMillis()
+                            syncedAt = Clock.System.now().toEpochMilliseconds()
                         ).toEntity()
                         favoriteEpisodeDao.insert(updatedEntity)
                         uploaded++
@@ -114,7 +115,7 @@ class SyncFavoriteEpisodesWithFirestoreUseCase(
 
                     if (saveResult is Result.Success) {
                         val updatedEntity = localEpisode.copy(
-                            syncedAt = System.currentTimeMillis()
+                            syncedAt = Clock.System.now().toEpochMilliseconds()
                         ).toEntity()
                         favoriteEpisodeDao.insert(updatedEntity)
                         merged++
