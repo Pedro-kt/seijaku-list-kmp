@@ -12,6 +12,7 @@ actual val platformNetworkModule = module {
                     .serverUrl("https://graphql.anilist.co")
                     .build()
             )
+            .withOptInNormalizedCache()
             .build()
     }
 }
