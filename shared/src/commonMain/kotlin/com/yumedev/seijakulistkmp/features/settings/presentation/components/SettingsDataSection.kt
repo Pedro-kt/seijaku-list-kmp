@@ -28,6 +28,7 @@ fun SettingsDataSection(
     // onClearCacheClick: () -> Unit,
     onAboutClick: () -> Unit,
     modifier: Modifier = Modifier,
+    onRateAppClick: (() -> Unit)? = null,
     isExporting: Boolean = false,
     dataActionsEnabled: Boolean = true
 ) {
@@ -112,6 +113,17 @@ fun SettingsDataSection(
         //     description = stringResource(Res.string.settings_clear_cache_desc, cacheSize),
         //     onClick = onClearCacheClick
         // )
+
+        if (onRateAppClick != null) {
+            HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f))
+
+            SettingsNavigationItem(
+                icon = TablerIcons.Outlined.Star,
+                title = stringResource(Res.string.settings_rate_app),
+                description = stringResource(Res.string.settings_rate_app_desc),
+                onClick = onRateAppClick
+            )
+        }
 
         HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f))
 
