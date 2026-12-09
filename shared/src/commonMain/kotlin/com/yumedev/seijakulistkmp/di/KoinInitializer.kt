@@ -21,7 +21,8 @@ fun initKoin(googleWebClientId: String, appDeclaration: KoinAppDeclaration = {})
             characterModule,
             settingsModule,
             trackingModule,
-            scheduleModule
+            scheduleModule,
+            reviewModule
         )
     }
 }
