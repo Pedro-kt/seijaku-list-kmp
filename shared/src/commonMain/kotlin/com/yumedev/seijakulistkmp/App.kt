@@ -1,5 +1,9 @@
 package com.yumedev.seijakulistkmp
 
+import com.yumedev.seijakulistkmp.core.review.InAppReviewHost
+import com.yumedev.seijakulistkmp.core.review.MarkReviewPromptedUseCase
+import com.yumedev.seijakulistkmp.core.review.RecordAppLaunchUseCase
+import com.yumedev.seijakulistkmp.core.review.ReviewRequests
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.runtime.Composable
@@ -59,6 +63,9 @@ fun App() {
         val achievementsBootstrap: AchievementsBootstrapUseCase = koinInject()
         val mediaMetadataBackfillScheduler: MediaMetadataBackfillScheduler = koinInject()
         val uploadPendingProfileInfo: UploadPendingProfileInfoUseCase = koinInject()
+        val recordAppLaunch: RecordAppLaunchUseCase = koinInject()
+        val markReviewPrompted: MarkReviewPromptedUseCase = koinInject()
+        val reviewRequests: ReviewRequests = koinInject()
 
         LaunchedEffect(Unit) {
             completePendingLogoutCleanup()
@@ -75,6 +82,15 @@ fun App() {
         LaunchedEffect(Unit) {
             uploadPendingProfileInfo()
         }
+
+        LaunchedEffect(Unit) {
+            recordAppLaunch()
+        }
+
+        InAppReviewHost(
+            requests = reviewRequests,
+            onPrompted = { markReviewPrompted() }
+        )
 
         LifecycleEventEffect(Lifecycle.Event.ON_START) {
             mediaListSyncScheduler.flushInBackground()

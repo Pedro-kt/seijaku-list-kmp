@@ -38,6 +38,8 @@ import dev.seyfarth.tablericons.outlined.ArrowLeft
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import com.yumedev.seijakulistkmp.core.review.isStoreListingAvailable
+import com.yumedev.seijakulistkmp.core.review.rememberStoreListingOpener
 import seijakulistkmp.shared.generated.resources.*
 import com.yumedev.seijakulistkmp.ui.theme.ResponsiveTheme
 
@@ -50,6 +52,7 @@ class SettingsScreen : Screen {
         val fileExporter = rememberFileExporter()
         val filePicker = rememberFilePicker()
         val toastManager = rememberToastManager()
+        val storeListingOpener = rememberStoreListingOpener()
         val activityRecreator = rememberActivityRecreator()
         val urlOpener = rememberUrlOpener()
         val notificationPermissionRequester = rememberNotificationPermissionRequester()
@@ -170,6 +173,7 @@ class SettingsScreen : Screen {
             onExportMangaClick = viewModel::onExportMangaClick,
             // onClearCacheClick = viewModel::onClearCacheClick,
             onAboutClick = viewModel::onAboutClick,
+            onRateAppClick = if (isStoreListingAvailable) storeListingOpener else null,
             onAniListClick = viewModel::onAniListClick,
             onLogoutClick = viewModel::onLogoutRequested,
             onDeleteAccountClick = viewModel::onDeleteAccountRequested
@@ -270,6 +274,7 @@ fun SettingsScreenContent(
     onExportMangaClick: () -> Unit,
     // onClearCacheClick: () -> Unit,
     onAboutClick: () -> Unit,
+    onRateAppClick: (() -> Unit)?,
     onAniListClick: () -> Unit,
     onLogoutClick: () -> Unit,
     onDeleteAccountClick: () -> Unit,
@@ -339,6 +344,7 @@ fun SettingsScreenContent(
                     onExportMangaClick = onExportMangaClick,
                     // onClearCacheClick = onClearCacheClick,
                     onAboutClick = onAboutClick,
+                    onRateAppClick = onRateAppClick,
                     isExporting = state.isExporting,
                     dataActionsEnabled = !state.isDataOperationInProgress
                 )

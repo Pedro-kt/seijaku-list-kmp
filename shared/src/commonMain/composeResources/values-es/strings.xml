@@ -277,6 +277,8 @@
     <string name="conflict_resolution_status">Estado: %1$s</string>
     <string name="settings_clear_cache">Borrar caché de imágenes</string>
     <string name="settings_clear_cache_desc">%1$s en el dispositivo</string>
+    <string name="settings_rate_app">Calificar la app</string>
+    <string name="settings_rate_app_desc">Deja tu reseña en Google Play</string>
     <string name="settings_about">Acerca de</string>
     <string name="settings_about_desc">Licencias y datos de AniList API</string>
     <string name="settings_external_link_title">Abriendo enlace externo</string>

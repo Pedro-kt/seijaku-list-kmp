@@ -137,6 +137,8 @@ kotlin {
             // Ktor OkHttp Engine
             implementation(libs.ktor.client.okhttp)
 
+            implementation(libs.play.review.ktx)
+
             // Apollo SQLite Cache
             implementation(libs.apollo.normalized.cache.sqlite)
 
