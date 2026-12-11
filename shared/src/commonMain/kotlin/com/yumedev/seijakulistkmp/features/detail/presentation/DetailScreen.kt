@@ -1,5 +1,6 @@
 package com.yumedev.seijakulistkmp.features.detail.presentation
 
+import com.yumedev.seijakulistkmp.ui.theme.SmoothCornerShape
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -17,6 +18,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalDensity
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
@@ -244,7 +246,7 @@ private fun LoadingContent(onBack: () -> Unit) {
                     modifier = Modifier
                         .width(responsive.cardWidth)
                         .height(responsive.cardImageHeight)
-                        .clip(RoundedCornerShape(responsive.cornerRadius))
+                        .clip(SmoothCornerShape(responsive.cornerRadius))
                 )
 
                 Column(
@@ -256,7 +258,7 @@ private fun LoadingContent(onBack: () -> Unit) {
                         modifier = Modifier
                             .fillMaxWidth(0.7f)
                             .height(responsive.largeIconSize / 2)
-                            .clip(RoundedCornerShape(responsive.mediumPadding))
+                            .clip(SmoothCornerShape(responsive.mediumPadding))
                     )
                 }
 
@@ -264,7 +266,7 @@ private fun LoadingContent(onBack: () -> Unit) {
                     modifier = Modifier
                         .fillMaxWidth(0.6f)
                         .height(responsive.largePadding)
-                        .clip(RoundedCornerShape(responsive.mediumPadding))
+                        .clip(SmoothCornerShape(responsive.mediumPadding))
                 )
 
                 Row(
@@ -275,7 +277,7 @@ private fun LoadingContent(onBack: () -> Unit) {
                         Surface(
                             modifier = Modifier.weight(1f),
                             color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
-                            shape = RoundedCornerShape(responsive.cornerRadius)
+                            shape = SmoothCornerShape(responsive.cornerRadius)
                         ) {
                             Column(
                                 modifier = Modifier.padding(vertical = responsive.largePadding),
@@ -285,12 +287,12 @@ private fun LoadingContent(onBack: () -> Unit) {
                                 ShimmerBox(
                                     modifier = Modifier
                                         .size(responsive.minTouchTarget, responsive.iconSize)
-                                        .clip(RoundedCornerShape(responsive.mediumPadding))
+                                        .clip(SmoothCornerShape(responsive.mediumPadding))
                                 )
                                 ShimmerBox(
                                     modifier = Modifier
                                         .size(responsive.minTouchTarget + responsive.mediumPadding, responsive.largePadding)
-                                        .clip(RoundedCornerShape(responsive.mediumPadding))
+                                        .clip(SmoothCornerShape(responsive.mediumPadding))
                                 )
                             }
                         }
@@ -313,14 +315,14 @@ private fun LoadingContent(onBack: () -> Unit) {
                     modifier = Modifier
                         .width(responsive.minTouchTarget * 2.5f)
                         .height(responsive.iconSize)
-                        .clip(RoundedCornerShape(responsive.mediumPadding))
+                        .clip(SmoothCornerShape(responsive.mediumPadding))
                 )
                 repeat(4) {
                     ShimmerBox(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(responsive.largePadding)
-                            .clip(RoundedCornerShape(responsive.mediumPadding))
+                            .clip(SmoothCornerShape(responsive.mediumPadding))
                     )
                 }
             }
@@ -542,9 +544,8 @@ fun DetailScreenContent(
 
     val dominantColor = imageColors.value.dominant
 
-    val showTitleInTopBar = scrollState.value > 300
-
-    val topBarColor = if (showTitleInTopBar) null else dominantColor
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val openAddToList = { showAddToListBottomSheet = true }
 
     Scaffold(
         topBar = {
@@ -553,10 +554,17 @@ fun DetailScreenContent(
                 onFavoriteClick = onFavoriteClick,
                 onShareClick = onShareClick,
                 isFavorite = mediaDetail.isFavorite,
-                title = if (showTitleInTopBar) mediaDetail.title else null,
-                backgroundColor = topBarColor
+                title = mediaDetail.title,
+                backgroundColor = dominantColor,
+                scrollBehavior = scrollBehavior
             )
         },
+        floatingActionButton = {
+            if (!mediaDetail.isInList) {
+                DetailAddToListFab(onClick = openAddToList)
+            }
+        },
+        floatingActionButtonPosition = FabPosition.End,
         snackbarHost = {
             AppSnackbarHost(
                 hostState = snackbarHostState,
@@ -565,7 +573,7 @@ fun DetailScreenContent(
                 )
             )
         },
-        modifier = modifier
+        modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection)
     ) { paddingValues ->
         Box(
             modifier = Modifier
@@ -576,7 +584,7 @@ fun DetailScreenContent(
                 modifier = Modifier
                     .fillMaxSize()
                     .verticalScroll(scrollState)
-                    .padding(bottom = if (listEntry != null) 100.dp else 0.dp),
+                    .padding(bottom = if (listEntry != null || !mediaDetail.isInList) 100.dp else 0.dp),
                 verticalArrangement = Arrangement.spacedBy(responsive.xlargePadding)
             ) {
                 DetailHeader(
@@ -590,9 +598,7 @@ fun DetailScreenContent(
                     formattedVotes = mediaDetail.formattedVotes,
                     rankingText = mediaDetail.rankingText,
                     popularityText = mediaDetail.popularityText,
-                    nextAiringText = mediaDetail.nextAiringText,
-                    isInList = mediaDetail.isInList,
-                    onAddToListClick = { showAddToListBottomSheet = true }
+                    nextAiringText = mediaDetail.nextAiringText
                 )
 
                 DetailSynopsis(

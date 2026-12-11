@@ -1,18 +1,16 @@
 package com.yumedev.seijakulistkmp.features.detail.presentation.components
 
+import com.yumedev.seijakulistkmp.ui.theme.SmoothCornerShape
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -25,7 +23,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.yumedev.seijakulistkmp.core.utils.rememberImageColors
@@ -49,8 +46,6 @@ fun DetailHeader(
     rankingText: String?,
     popularityText: String?,
     nextAiringText: String?,
-    isInList: Boolean,
-    onAddToListClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val responsive = ResponsiveTheme.values
@@ -86,7 +81,7 @@ fun DetailHeader(
             modifier = Modifier
                 .width(responsive.cardWidth)
                 .height(responsive.cardImageHeight)
-                .clip(RoundedCornerShape(responsive.cornerRadius))
+                .clip(SmoothCornerShape(responsive.cornerRadius))
         ) {
             AsyncImage(
                 model = coverImageUrl,
@@ -94,33 +89,6 @@ fun DetailHeader(
                 modifier = Modifier.fillMaxSize(),
                 contentScale = ContentScale.Crop
             )
-        }
-
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(responsive.mediumSpacing),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            /*
-            titleNative?.let {
-                Text(
-                    text = it,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
-
-             */
         }
 
         Row(
@@ -181,13 +149,6 @@ fun DetailHeader(
                 }
             }
         }
-
-        if (!isInList) {
-            ExpressiveAddToListButton(
-                onClick = onAddToListClick,
-                modifier = Modifier.fillMaxWidth()
-            )
-        }
     }
 }
 
@@ -202,19 +163,13 @@ private fun StatCard(
     // Scale animation expresiva
     val scale by animateFloatAsState(
         targetValue = if (isPressed) 0.95f else 1f,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessMedium
-        )
+        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec()
     )
 
     // Elevation animation
     val elevation by animateFloatAsState(
         targetValue = if (isPressed) 6f else 2f,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioLowBouncy,
-            stiffness = Spring.StiffnessMedium
-        )
+        animationSpec = MaterialTheme.motionScheme.fastEffectsSpec()
     )
 
     Surface(
@@ -257,57 +212,6 @@ private fun StatItem(
             text = label,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
-        )
-    }
-}
-
-@Composable
-private fun ExpressiveAddToListButton(
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val responsive = ResponsiveTheme.values
-    val interactionSource = remember { MutableInteractionSource() }
-    val isPressed by interactionSource.collectIsPressedAsState()
-
-    // Scale animation expresiva con bounce
-    val scale by animateFloatAsState(
-        targetValue = if (isPressed) 0.96f else 1f,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessMedium
-        )
-    )
-
-    // Elevation animation
-    val elevation by animateFloatAsState(
-        targetValue = if (isPressed) 8f else 3f,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioLowBouncy,
-            stiffness = Spring.StiffnessMedium
-        )
-    )
-
-    Button(
-        onClick = onClick,
-        modifier = modifier
-            .height(responsive.buttonHeight)
-            .scale(scale),
-        shape = RoundedCornerShape(50),
-        colors = ButtonDefaults.buttonColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer,
-            contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-        ),
-        elevation = ButtonDefaults.buttonElevation(
-            defaultElevation = elevation.dp,
-            pressedElevation = responsive.smallPadding
-        ),
-        interactionSource = interactionSource
-    ) {
-        Text(
-            text = stringResource(Res.string.detail_add_to_list),
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold
         )
     }
 }

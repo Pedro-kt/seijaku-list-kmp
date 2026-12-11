@@ -1,10 +1,10 @@
 package com.yumedev.seijakulistkmp.features.detail.presentation.components
 
+import com.yumedev.seijakulistkmp.ui.theme.SmoothCornerShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -46,7 +46,7 @@ fun DetailTrailer(
             modifier = Modifier
                 .fillMaxWidth()
                 .aspectRatio(16f / 9f)
-                .clip(RoundedCornerShape(responsive.cornerRadius))
+                .clip(SmoothCornerShape(responsive.cornerRadius))
                 .clickable { onTrailerClick(trailer.id, trailer.site) }
         ) {
             trailer.thumbnail?.let { thumbnailUrl ->
@@ -104,7 +104,7 @@ fun DetailTrailer(
                     .padding(responsive.mediumPadding)
             ) {
                 Surface(
-                    shape = RoundedCornerShape(responsive.smallSpacing),
+                    shape = SmoothCornerShape(responsive.smallSpacing),
                     color = Color.Black.copy(alpha = 0.6f)
                 ) {
                     Text(

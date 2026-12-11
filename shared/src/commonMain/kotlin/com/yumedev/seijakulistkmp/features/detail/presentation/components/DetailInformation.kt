@@ -1,7 +1,7 @@
 package com.yumedev.seijakulistkmp.features.detail.presentation.components
 
+import com.yumedev.seijakulistkmp.ui.theme.SmoothCornerShape
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -44,7 +44,7 @@ fun DetailInformation(
                 ) {
                     Surface(
                         modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(responsive.cornerRadius),
+                        shape = SmoothCornerShape(responsive.cornerRadius),
                         color = MaterialTheme.colorScheme.surfaceContainerHighest
                     ) {
                         InfoItemView(
@@ -57,7 +57,7 @@ fun DetailInformation(
                     if (rowItems.size == 2) {
                         Surface(
                             modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(responsive.cornerRadius),
+                            shape = SmoothCornerShape(responsive.cornerRadius),
                             color = MaterialTheme.colorScheme.surfaceContainerHighest
                         ) {
                             InfoItemView(

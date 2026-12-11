@@ -1,9 +1,9 @@
 package com.yumedev.seijakulistkmp.features.detail.presentation.components
 
+import com.yumedev.seijakulistkmp.ui.theme.SmoothCornerShape
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -16,7 +16,6 @@ import com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListPriori
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListStatus
 import com.yumedev.seijakulistkmp.features.tracking.domain.validator.MediaListValidator
 import com.yumedev.seijakulistkmp.features.tracking.presentation.components.ProgressNumberField
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import dev.seyfarth.tablericons.TablerIcons
 import dev.seyfarth.tablericons.filled.Star
@@ -32,6 +31,9 @@ import dev.seyfarth.tablericons.outlined.Trash
 import dev.seyfarth.tablericons.outlined.X
 import org.jetbrains.compose.resources.stringResource
 import seijakulistkmp.shared.generated.resources.*
+import com.yumedev.seijakulistkmp.core.haptics.LocalAppHaptics
+import com.yumedev.seijakulistkmp.ui.components.ExpressiveLinearProgress
+import com.yumedev.seijakulistkmp.ui.components.ExpressiveFilterChip
 import com.yumedev.seijakulistkmp.ui.theme.ResponsiveTheme
 
 private fun shouldShowProgress(status: MediaListStatus): Boolean {
@@ -213,6 +215,7 @@ fun AddToListBottomSheet(
     }
 
     val responsive = ResponsiveTheme.values
+    val haptics = LocalAppHaptics.current
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -276,7 +279,7 @@ fun AddToListBottomSheet(
                 ) {
                     getStatusOptions(mediaType, mediaStatus).forEach { status ->
                         val isEnabled = isStatusEnabled(status, mediaStatus)
-                        FilterChip(
+                        ExpressiveFilterChip(
                             selected = selectedStatus == status,
                             onClick = { if (isEnabled) selectedStatus = status },
                             label = {
@@ -310,7 +313,7 @@ fun AddToListBottomSheet(
                         verticalArrangement = Arrangement.spacedBy(responsive.mediumSpacing)
                     ) {
                         MediaListPriority.entries.forEach { priorityOption ->
-                            FilterChip(
+                            ExpressiveFilterChip(
                                 selected = priority == priorityOption,
                                 onClick = { priority = priorityOption },
                                 label = {
@@ -341,7 +344,12 @@ fun AddToListBottomSheet(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         FilledIconButton(
-                            onClick = { if (progress > 0) progress-- },
+                            onClick = {
+                                if (progress > 0) {
+                                    progress--
+                                    haptics.tick()
+                                }
+                            },
                             enabled = selectedStatus != MediaListStatus.COMPLETED && progress > 0,
                             modifier = Modifier.size(responsive.minTouchTarget),
                             shape = CircleShape,
@@ -381,6 +389,7 @@ fun AddToListBottomSheet(
                             onClick = {
                                 if (progress < maxProgress) {
                                     progress++
+                                    haptics.tick()
                                 }
                             },
                             enabled = selectedStatus != MediaListStatus.COMPLETED && progress < maxProgress,
@@ -402,14 +411,12 @@ fun AddToListBottomSheet(
                         Column(
                             verticalArrangement = Arrangement.spacedBy(responsive.smallSpacing)
                         ) {
-                            LinearProgressIndicator(
-                                progress = { (progress.toFloat() / totalProgress.toFloat()).coerceIn(0f, 1f) },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(responsive.smallSpacing)
-                                    .clip(RoundedCornerShape(responsive.smallPadding)),
+                            ExpressiveLinearProgress(
+                                progress = { progress.toFloat() / totalProgress.toFloat() },
+                                modifier = Modifier.fillMaxWidth(),
                                 color = MaterialTheme.colorScheme.primary,
-                                trackColor = MaterialTheme.colorScheme.surfaceVariant
+                                trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                                thickness = responsive.smallSpacing
                             )
 
                             Row(
@@ -444,7 +451,12 @@ fun AddToListBottomSheet(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         FilledIconButton(
-                            onClick = { if (progressVolumes > 0) progressVolumes-- },
+                            onClick = {
+                                if (progressVolumes > 0) {
+                                    progressVolumes--
+                                    haptics.tick()
+                                }
+                            },
                             enabled = selectedStatus != MediaListStatus.COMPLETED && progressVolumes > 0,
                             modifier = Modifier.size(responsive.minTouchTarget),
                             shape = CircleShape,
@@ -476,7 +488,10 @@ fun AddToListBottomSheet(
 
                         FilledIconButton(
                             onClick = {
-                                if (progressVolumes < maxVolumes) progressVolumes++
+                                if (progressVolumes < maxVolumes) {
+                                    progressVolumes++
+                                    haptics.tick()
+                                }
                             },
                             enabled = selectedStatus != MediaListStatus.COMPLETED && progressVolumes < maxVolumes,
                             modifier = Modifier.size(responsive.minTouchTarget),
@@ -497,14 +512,12 @@ fun AddToListBottomSheet(
                         Column(
                             verticalArrangement = Arrangement.spacedBy(responsive.smallSpacing)
                         ) {
-                            LinearProgressIndicator(
-                                progress = { (progressVolumes.toFloat() / totalVolumes.toFloat()).coerceIn(0f, 1f) },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(responsive.smallSpacing)
-                                    .clip(RoundedCornerShape(responsive.smallPadding)),
+                            ExpressiveLinearProgress(
+                                progress = { progressVolumes.toFloat() / totalVolumes.toFloat() },
+                                modifier = Modifier.fillMaxWidth(),
                                 color = MaterialTheme.colorScheme.primary,
-                                trackColor = MaterialTheme.colorScheme.surfaceVariant
+                                trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                                thickness = responsive.smallSpacing
                             )
 
                             Row(
@@ -601,7 +614,12 @@ fun AddToListBottomSheet(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         FilledIconButton(
-                            onClick = { if (rewatches > 0) rewatches-- },
+                            onClick = {
+                                if (rewatches > 0) {
+                                    rewatches--
+                                    haptics.tick()
+                                }
+                            },
                             modifier = Modifier.size(responsive.minTouchTarget),
                             shape = CircleShape,
                             colors = IconButtonDefaults.filledIconButtonColors(
@@ -625,7 +643,10 @@ fun AddToListBottomSheet(
                         Spacer(modifier = Modifier.width(responsive.xlargePadding))
 
                         FilledIconButton(
-                            onClick = { rewatches++ },
+                            onClick = {
+                                rewatches++
+                                haptics.tick()
+                            },
                             modifier = Modifier.size(responsive.minTouchTarget),
                             shape = CircleShape,
                             colors = IconButtonDefaults.filledIconButtonColors(
@@ -672,7 +693,7 @@ fun AddToListBottomSheet(
                     OutlinedButton(
                         onClick = onDismiss,
                         modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(responsive.xlargePadding)
+                        shape = SmoothCornerShape(responsive.xlargePadding)
                     ) {
                         Text(
                             text = stringResource(Res.string.list_cancel),
@@ -682,6 +703,7 @@ fun AddToListBottomSheet(
 
                     Button(
                         onClick = {
+                            haptics.confirm()
                             onSave(
                                 selectedStatus,
                                 progress,
@@ -697,7 +719,7 @@ fun AddToListBottomSheet(
                         enabled = !shouldShowProgress(selectedStatus) ||
                             (isProgressInputValid && (isAnime || isVolumesInputValid)),
                         modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(responsive.xlargePadding),
+                        shape = SmoothCornerShape(responsive.xlargePadding),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = MaterialTheme.colorScheme.primary
                         )

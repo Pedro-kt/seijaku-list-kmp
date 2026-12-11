@@ -307,7 +307,7 @@
 
     <!-- Detail Screen -->
     <string name="detail">Ver detalle</string>
-    <string name="detail_add_to_list">Añadir a mi lista</string>
+    <string name="detail_add_to_list">Agregar a lista</string>
     <string name="detail_edit_entry">Editar entrada</string>
     <string name="detail_progress">Progreso</string>
     <string name="detail_increment_progress">Incrementar progreso</string>

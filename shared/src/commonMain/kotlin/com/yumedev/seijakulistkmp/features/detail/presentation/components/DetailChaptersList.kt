@@ -1,5 +1,6 @@
 package com.yumedev.seijakulistkmp.features.detail.presentation.components
 
+import com.yumedev.seijakulistkmp.ui.theme.SmoothCornerShape
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -154,7 +155,7 @@ private fun EpisodeItem(
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(responsive.cornerRadius))
+            .clip(SmoothCornerShape(responsive.cornerRadius))
             .clickable(onClick = onClick)
     ) {
         Row(
@@ -167,7 +168,7 @@ private fun EpisodeItem(
                 modifier = Modifier
                     .width(responsive.cardWidth * 0.75f)
                     .height(responsive.minTouchTarget * 1.5f)
-                    .clip(RoundedCornerShape(responsive.mediumSpacing))
+                    .clip(SmoothCornerShape(responsive.mediumSpacing))
             ) {
                 if (!episode.thumbnail.isNullOrBlank()) {
                     AsyncImage(
@@ -180,7 +181,7 @@ private fun EpisodeItem(
                     Surface(
                         modifier = Modifier.fillMaxSize(),
                         color = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f),
-                        shape = RoundedCornerShape(responsive.mediumSpacing)
+                        shape = SmoothCornerShape(responsive.mediumSpacing)
                     ) {
                         Box(
                             modifier = Modifier.fillMaxSize(),
@@ -216,7 +217,7 @@ private fun EpisodeItem(
                 ) {
                     episode.site?.let { site ->
                         Surface(
-                            shape = RoundedCornerShape(responsive.smallPadding),
+                            shape = SmoothCornerShape(responsive.smallPadding),
                             color = MaterialTheme.colorScheme.primaryContainer
                         ) {
                             Text(
@@ -272,7 +273,7 @@ private fun ChapterItem(
         modifier = modifier
             .fillMaxWidth()
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(responsive.mediumSpacing),
+        shape = SmoothCornerShape(responsive.mediumSpacing),
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
     ) {
         Row(
@@ -283,7 +284,7 @@ private fun ChapterItem(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Surface(
-                shape = RoundedCornerShape(responsive.mediumSpacing),
+                shape = SmoothCornerShape(responsive.mediumSpacing),
                 color = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)
             ) {
                 Text(
