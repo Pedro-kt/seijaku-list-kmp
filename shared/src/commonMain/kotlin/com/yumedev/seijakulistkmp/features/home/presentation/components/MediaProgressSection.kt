@@ -92,7 +92,11 @@ internal fun MediaProgressSection(
                         nextAiring = nextAiringByMediaId[entry.mediaId],
                         currentTime = currentTime,
                         modifier = Modifier
-                            .animateItem()
+                            .animateItem(
+                                fadeInSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
+                                placementSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
+                                fadeOutSpec = MaterialTheme.motionScheme.fastEffectsSpec()
+                            )
                             .width(cardWidth)
                     )
                 }

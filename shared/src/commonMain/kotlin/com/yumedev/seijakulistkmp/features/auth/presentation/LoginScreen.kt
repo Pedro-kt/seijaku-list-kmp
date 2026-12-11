@@ -1,8 +1,8 @@
 package com.yumedev.seijakulistkmp.features.auth.presentation
 
+import com.yumedev.seijakulistkmp.ui.theme.SmoothShapes
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -200,7 +200,7 @@ fun LoginScreenContent(
                 keyboardActions = KeyboardActions(
                     onNext = { focusManager.moveFocus(FocusDirection.Down) }
                 ),
-                shape = RoundedCornerShape(12.dp),
+                shape = SmoothShapes.corner12,
                 enabled = !state.isLoading
             )
 
@@ -247,7 +247,7 @@ fun LoginScreenContent(
                         )
                     }
                 },
-                shape = RoundedCornerShape(12.dp),
+                shape = SmoothShapes.corner12,
                 enabled = !state.isLoading
             )
 
@@ -270,7 +270,7 @@ fun LoginScreenContent(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(responsiveValues.buttonHeight),
-                shape = RoundedCornerShape(12.dp),
+                shape = SmoothShapes.corner12,
                 enabled = state.isLoginFormValid && !state.isLoading
             ) {
                 if (state.isLoading) {

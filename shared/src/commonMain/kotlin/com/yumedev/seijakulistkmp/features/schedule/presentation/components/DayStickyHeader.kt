@@ -1,5 +1,6 @@
 package com.yumedev.seijakulistkmp.features.schedule.presentation.components
 
+import com.yumedev.seijakulistkmp.ui.theme.SmoothCornerShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -7,7 +8,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -75,7 +75,7 @@ fun DayStickyHeader(
             if (scheduleDay.isToday) {
                 Surface(
                     color = MaterialTheme.colorScheme.primaryContainer,
-                    shape = RoundedCornerShape(responsive.smallSpacing)
+                    shape = SmoothCornerShape(responsive.smallSpacing)
                 ) {
                     Text(
                         text = stringResource(Res.string.schedule_today),

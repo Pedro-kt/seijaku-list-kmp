@@ -1,5 +1,6 @@
 package com.yumedev.seijakulistkmp.features.home.presentation.components
 
+import com.yumedev.seijakulistkmp.ui.theme.SmoothShapes
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -40,7 +41,7 @@ fun FeaturedCarouselSkeleton(modifier: Modifier = Modifier) {
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp)
                 .height(200.dp)
-                .clip(RoundedCornerShape(24.dp))
+                .clip(SmoothShapes.corner24)
                 .background(
                     brush = Brush.linearGradient(
                         colors = shimmerColors,
@@ -95,7 +96,7 @@ fun MediaCardSkeleton(modifier: Modifier = Modifier) {
             modifier = Modifier
                 .fillMaxWidth()
                 .height(170.dp)
-                .clip(RoundedCornerShape(16.dp))
+                .clip(SmoothShapes.corner16)
                 .background(
                     brush = Brush.linearGradient(
                         colors = shimmerColors,
@@ -122,7 +123,7 @@ fun MediaCardSkeleton(modifier: Modifier = Modifier) {
                     modifier = Modifier
                         .fillMaxWidth(0.85f)
                         .height(14.dp)
-                        .clip(RoundedCornerShape(4.dp))
+                        .clip(SmoothShapes.corner4)
                         .background(
                             brush = Brush.linearGradient(
                                 colors = shimmerColors,
@@ -137,7 +138,7 @@ fun MediaCardSkeleton(modifier: Modifier = Modifier) {
                     modifier = Modifier
                         .fillMaxWidth(0.65f)
                         .height(11.dp)
-                        .clip(RoundedCornerShape(4.dp))
+                        .clip(SmoothShapes.corner4)
                         .background(
                             brush = Brush.linearGradient(
                                 colors = shimmerColors,
@@ -202,7 +203,7 @@ fun MediaSectionSkeleton(modifier: Modifier = Modifier) {
                 modifier = Modifier
                     .width(140.dp)
                     .height(28.dp)
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(SmoothShapes.corner8)
                     .background(
                         brush = Brush.linearGradient(
                             colors = shimmerColors,

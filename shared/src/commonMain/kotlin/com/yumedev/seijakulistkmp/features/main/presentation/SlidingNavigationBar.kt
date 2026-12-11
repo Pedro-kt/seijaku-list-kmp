@@ -1,6 +1,8 @@
 package com.yumedev.seijakulistkmp.features.main.presentation
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationSpec
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -31,7 +33,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
-import com.yumedev.seijakulistkmp.ui.theme.ExpressiveMotion
+import com.yumedev.seijakulistkmp.core.utils.LocalReduceMotion
 import dev.seyfarth.tablericons.TablerIcons
 import dev.seyfarth.tablericons.filled.Book
 import dev.seyfarth.tablericons.filled.DeviceTv
@@ -47,6 +49,16 @@ import org.jetbrains.compose.resources.stringResource
 
 private val IndicatorWidth = 64.dp
 private val IndicatorHeight = 32.dp
+
+private val IndicatorLeadingSpring: AnimationSpec<Float> = spring(
+    dampingRatio = 0.7f,
+    stiffness = 700f
+)
+
+private val IndicatorTrailingSpring: AnimationSpec<Float> = spring(
+    dampingRatio = 0.8f,
+    stiffness = 300f
+)
 
 private data class NavItemIcons(
     val item: BottomNavItem,
@@ -105,6 +117,11 @@ fun SlidingNavigationBar(
     val right = remember { Animatable(0f) }
     var isPlaced by remember { mutableStateOf(false) }
 
+    val reduceMotion = LocalReduceMotion.current
+    val motion = MaterialTheme.motionScheme
+    val leadingSpec: AnimationSpec<Float> = if (reduceMotion) motion.fastSpatialSpec() else IndicatorLeadingSpring
+    val trailingSpec: AnimationSpec<Float> = if (reduceMotion) motion.fastSpatialSpec() else IndicatorTrailingSpring
+
     LaunchedEffect(targetCenter?.x, halfWidthPx) {
         val centerX = targetCenter?.x ?: return@LaunchedEffect
         val targetLeft = centerX - halfWidthPx
@@ -121,21 +138,13 @@ fun SlidingNavigationBar(
         launch {
             left.animateTo(
                 targetValue = targetLeft,
-                animationSpec = if (movingForward) {
-                    ExpressiveMotion.indicatorTrailingSpring
-                } else {
-                    ExpressiveMotion.indicatorLeadingSpring
-                }
+                animationSpec = if (movingForward) trailingSpec else leadingSpec
             )
         }
         launch {
             right.animateTo(
                 targetValue = targetRight,
-                animationSpec = if (movingForward) {
-                    ExpressiveMotion.indicatorLeadingSpring
-                } else {
-                    ExpressiveMotion.indicatorTrailingSpring
-                }
+                animationSpec = if (movingForward) leadingSpec else trailingSpec
             )
         }
     }

@@ -1,9 +1,7 @@
 package com.yumedev.seijakulistkmp.features.search.presentation.components
 
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -130,19 +128,20 @@ private fun MoodCard(
 ) {
     val responsive = ResponsiveTheme.values
     val reduceMotion = LocalReduceMotion.current
+    val motion = MaterialTheme.motionScheme
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     val pressScale by animateFloatAsState(
         targetValue = if (isPressed && !reduceMotion) 0.96f else 1f,
-        animationSpec = if (reduceMotion) snap() else spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMedium)
+        animationSpec = if (reduceMotion) snap() else motion.fastSpatialSpec()
     )
     val iconRotation by animateFloatAsState(
         targetValue = if (isPressed && !reduceMotion) 20f else 0f,
-        animationSpec = if (reduceMotion) snap() else spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessLow)
+        animationSpec = if (reduceMotion) snap() else motion.defaultSpatialSpec()
     )
     val morphProgress by animateFloatAsState(
         targetValue = if (isPressed && !reduceMotion) 1f else 0f,
-        animationSpec = if (reduceMotion) snap() else spring(Spring.DampingRatioNoBouncy, Spring.StiffnessMedium)
+        animationSpec = if (reduceMotion) snap() else motion.defaultSpatialSpec()
     )
     val morph = remember(mood) {
         val (start, end) = mood.shapes()

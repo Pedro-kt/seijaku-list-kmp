@@ -1,6 +1,6 @@
 package com.yumedev.seijakulistkmp.ui.components
 
-import androidx.compose.foundation.shape.RoundedCornerShape
+import com.yumedev.seijakulistkmp.ui.theme.SmoothShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarHost
@@ -9,7 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
-private val SnackbarShape = RoundedCornerShape(16.dp)
+private val SnackbarShape = SmoothShapes.corner16
 
 @Composable
 fun AppSnackbarHost(

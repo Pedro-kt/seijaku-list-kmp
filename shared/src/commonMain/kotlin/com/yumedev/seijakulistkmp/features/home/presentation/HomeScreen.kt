@@ -1,10 +1,8 @@
 package com.yumedev.seijakulistkmp.features.home.presentation
 
+import com.yumedev.seijakulistkmp.ui.theme.SmoothCornerShape
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -16,7 +14,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.*
@@ -315,7 +312,7 @@ private fun AnimeTabContent(
 
                     AnimatedVisibility(
                         visible = true,
-                        enter = fadeIn(animationSpec = tween(400))
+                        enter = fadeIn(animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec())
                     ) {
                         Row(
                             modifier = Modifier
@@ -326,7 +323,7 @@ private fun AnimeTabContent(
                         ) {
                             Surface(
                                 modifier = Modifier.weight(1f),
-                                shape = RoundedCornerShape(responsive.cornerRadius),
+                                shape = SmoothCornerShape(responsive.cornerRadius),
                                 color = MaterialTheme.colorScheme.surfaceVariant
                             ) {
                                 Row(
@@ -540,7 +537,7 @@ private fun MangaTabContent(
 
                     AnimatedVisibility(
                         visible = true,
-                        enter = fadeIn(animationSpec = tween(400))
+                        enter = fadeIn(animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec())
                     ) {
                         Row(
                             modifier = Modifier
@@ -551,7 +548,7 @@ private fun MangaTabContent(
                         ) {
                             Surface(
                                 modifier = Modifier.weight(1f),
-                                shape = RoundedCornerShape(responsive.cornerRadius),
+                                shape = SmoothCornerShape(responsive.cornerRadius),
                                 color = MaterialTheme.colorScheme.surfaceVariant
                             ) {
                                 Row(
@@ -824,18 +821,16 @@ private fun ExpandableSearchChip(
     onClick: () -> Unit
 ) {
     val responsive = ResponsiveTheme.values
+    val motion = MaterialTheme.motionScheme
 
     val chipWidth by animateDpAsState(
         targetValue = if (isExpanded) 100.dp else 40.dp,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessMedium
-        )
+        animationSpec = motion.defaultSpatialSpec()
     )
 
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(responsive.cornerRadius + responsive.smallPadding),
+        shape = SmoothCornerShape(responsive.cornerRadius + responsive.smallPadding),
         color = MaterialTheme.colorScheme.surfaceContainerHighest,
         modifier = Modifier
             .width(chipWidth)
@@ -858,12 +853,11 @@ private fun ExpandableSearchChip(
             AnimatedVisibility(
                 visible = isExpanded,
                 enter = expandHorizontally(
-                    animationSpec = spring(
-                        dampingRatio = Spring.DampingRatioMediumBouncy,
-                        stiffness = Spring.StiffnessMedium
-                    )
-                ) + fadeIn(),
-                exit = shrinkHorizontally() + fadeOut()
+                    animationSpec = motion.defaultSpatialSpec()
+                ) + fadeIn(animationSpec = motion.defaultEffectsSpec()),
+                exit = shrinkHorizontally(
+                    animationSpec = motion.defaultSpatialSpec()
+                ) + fadeOut(animationSpec = motion.defaultEffectsSpec())
             ) {
                 Text(
                     text = stringResource(Res.string.search),

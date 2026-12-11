@@ -1,7 +1,7 @@
 package com.yumedev.seijakulistkmp.features.settings.presentation.components
 
+import com.yumedev.seijakulistkmp.ui.theme.SmoothShapes
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -56,7 +56,7 @@ fun SettingsAccountSection(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 8.dp),
-                shape = RoundedCornerShape(12.dp)
+                shape = SmoothShapes.corner12
             ) {
                 Text(
                     text = stringResource(Res.string.logout),
@@ -70,7 +70,7 @@ fun SettingsAccountSection(
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 48.dp),
-                shape = RoundedCornerShape(12.dp),
+                shape = SmoothShapes.corner12,
                 colors = ButtonDefaults.textButtonColors(
                     contentColor = MaterialTheme.colorScheme.error
                 )
@@ -92,7 +92,7 @@ fun SettingsAccountSection(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 8.dp),
-                shape = RoundedCornerShape(12.dp)
+                shape = SmoothShapes.corner12
             ) {
                 Text(
                     text = stringResource(Res.string.login),

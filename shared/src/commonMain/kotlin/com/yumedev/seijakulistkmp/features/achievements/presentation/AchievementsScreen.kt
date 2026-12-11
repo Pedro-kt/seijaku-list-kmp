@@ -1,10 +1,6 @@
 package com.yumedev.seijakulistkmp.features.achievements.presentation
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.VisibilityThreshold
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
@@ -35,7 +31,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -49,6 +44,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -71,6 +67,7 @@ import com.yumedev.seijakulistkmp.features.achievements.presentation.utils.ACHIE
 import com.yumedev.seijakulistkmp.features.achievements.presentation.utils.CategoryProgress
 import com.yumedev.seijakulistkmp.features.achievements.presentation.utils.entrance
 import com.yumedev.seijakulistkmp.features.achievements.presentation.utils.staggerDelay
+import com.yumedev.seijakulistkmp.ui.components.CollapsingTopBar
 import com.yumedev.seijakulistkmp.ui.theme.ResponsiveTheme
 import dev.seyfarth.tablericons.TablerIcons
 import dev.seyfarth.tablericons.outlined.AlertCircle
@@ -109,7 +106,7 @@ class AchievementsScreen : Screen {
         val state by viewModel.state.collectAsState()
         var selectedAchievementId by rememberSaveable { mutableStateOf<String?>(null) }
         var introPlayed by rememberSaveable { mutableStateOf(false) }
-        val reduceMotion = LocalReduceMotion.current
+        val motion = MaterialTheme.motionScheme
         val layoutDirection = LocalLayoutDirection.current
         val lastReady = remember { LastReadyState() }
         if (state.content is AchievementsContent.Ready) lastReady.value = state
@@ -118,15 +115,14 @@ class AchievementsScreen : Screen {
             if (!state.isEnabled) navigator.pop()
         }
 
+        val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+
         Scaffold(
+            modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
             topBar = {
-                TopAppBar(
-                    title = {
-                        Text(
-                            text = stringResource(Res.string.achievements_title),
-                            fontWeight = FontWeight.Bold
-                        )
-                    },
+                CollapsingTopBar(
+                    title = stringResource(Res.string.achievements_title),
+                    scrollBehavior = scrollBehavior,
                     navigationIcon = {
                         IconButton(onClick = { navigator.pop() }) {
                             Icon(
@@ -135,10 +131,10 @@ class AchievementsScreen : Screen {
                             )
                         }
                     },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.background,
-                        titleContentColor = MaterialTheme.colorScheme.onBackground
-                    )
+                    containerColor = MaterialTheme.colorScheme.background,
+                    contentColor = MaterialTheme.colorScheme.onBackground,
+                    expandedTitleStyle = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
+                    collapsedTitleStyle = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)
                 )
             }
         ) { paddingValues ->
@@ -152,7 +148,7 @@ class AchievementsScreen : Screen {
             AnimatedContent(
                 targetState = kind,
                 transitionSpec = {
-                    fadeIn(tween(if (reduceMotion) 150 else 300)) togetherWith fadeOut(tween(150))
+                    fadeIn(motion.defaultEffectsSpec()) togetherWith fadeOut(motion.fastEffectsSpec())
                 },
                 modifier = Modifier
                     .fillMaxSize()
@@ -242,16 +238,10 @@ private fun AchievementsGrid(
         scope.launch { gridState.revealFilters(filtersIndex, animate = !reduceMotion) }
     }
 
-    val fadeInSpec = if (reduceMotion) null else tween<Float>(220)
-    val fadeOutSpec = if (reduceMotion) null else tween<Float>(150)
-    val placementSpec = if (reduceMotion) {
-        null
-    } else {
-        spring(
-            stiffness = Spring.StiffnessMediumLow,
-            visibilityThreshold = IntOffset.VisibilityThreshold
-        )
-    }
+    val motion = MaterialTheme.motionScheme
+    val fadeInSpec = if (reduceMotion) null else motion.defaultEffectsSpec<Float>()
+    val fadeOutSpec = if (reduceMotion) null else motion.fastEffectsSpec<Float>()
+    val placementSpec = if (reduceMotion) null else motion.defaultSpatialSpec<IntOffset>()
 
     Box(
         modifier = Modifier.fillMaxSize(),

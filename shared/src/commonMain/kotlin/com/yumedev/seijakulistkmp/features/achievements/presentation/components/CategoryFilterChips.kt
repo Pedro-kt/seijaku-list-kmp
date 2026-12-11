@@ -3,12 +3,9 @@ package com.yumedev.seijakulistkmp.features.achievements.presentation.components
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -19,9 +16,7 @@ import androidx.compose.ui.unit.dp
 import com.yumedev.seijakulistkmp.features.achievements.domain.models.AchievementCategory
 import com.yumedev.seijakulistkmp.features.achievements.presentation.utils.CategoryProgress
 import com.yumedev.seijakulistkmp.features.achievements.presentation.utils.categoryLabel
-import com.yumedev.seijakulistkmp.features.tracking.presentation.components.ExpressiveFilterChip
-import dev.seyfarth.tablericons.TablerIcons
-import dev.seyfarth.tablericons.outlined.Check
+import com.yumedev.seijakulistkmp.ui.components.ExpressiveFilterChip
 import org.jetbrains.compose.resources.stringResource
 import seijakulistkmp.shared.generated.resources.Res
 import seijakulistkmp.shared.generated.resources.achievements_category_all
@@ -81,17 +76,6 @@ fun CategoryFilterChips(
                             style = MaterialTheme.typography.labelMedium
                         )
                     }
-                },
-                leadingIcon = if (selected) {
-                    {
-                        Icon(
-                            imageVector = TablerIcons.Outlined.Check,
-                            contentDescription = null,
-                            modifier = Modifier.size(FilterChipDefaults.IconSize)
-                        )
-                    }
-                } else {
-                    null
                 }
             )
         }

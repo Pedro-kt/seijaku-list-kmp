@@ -1,11 +1,11 @@
 package com.yumedev.seijakulistkmp.features.settings.presentation.components
 
+import com.yumedev.seijakulistkmp.ui.theme.SmoothShapes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
@@ -160,7 +160,7 @@ private fun DeleteAccountPasswordDialog(
                     keyboardActions = KeyboardActions(
                         onDone = { if (canSubmit) onSubmit(password) }
                     ),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = SmoothShapes.corner12,
                     singleLine = true
                 )
             }

@@ -1,7 +1,7 @@
 package com.yumedev.seijakulistkmp.features.auth.presentation.components
 
+import com.yumedev.seijakulistkmp.ui.theme.SmoothShapes
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
@@ -38,7 +38,7 @@ fun ForgotPasswordDialog(
     Dialog(onDismissRequest = onDismiss) {
         Surface(
             modifier = modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(28.dp),
+            shape = SmoothShapes.corner28,
             color = MaterialTheme.colorScheme.surface,
             tonalElevation = 6.dp
         ) {
@@ -82,7 +82,7 @@ fun ForgotPasswordDialog(
                             }
                         }
                     ),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = SmoothShapes.corner12,
                     singleLine = true
                 )
 
@@ -109,7 +109,7 @@ fun ForgotPasswordDialog(
                             }
                         },
                         enabled = !isLoading && email.isNotBlank() && emailError == null,
-                        shape = RoundedCornerShape(12.dp)
+                        shape = SmoothShapes.corner12
                     ) {
                         if (isLoading) {
                             CircularProgressIndicator(

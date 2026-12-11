@@ -1,5 +1,6 @@
 package com.yumedev.seijakulistkmp.features.achievements.presentation.components
 
+import com.yumedev.seijakulistkmp.ui.theme.SmoothShapes
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -101,7 +101,7 @@ fun AchievementCard(
                     true
                 }
             },
-        shape = RoundedCornerShape(16.dp),
+        shape = SmoothShapes.corner16,
         colors = CardDefaults.cardColors(
             containerColor = if (isUnlocked) {
                 MaterialTheme.colorScheme.surfaceContainerHigh
@@ -224,7 +224,7 @@ fun TierChip(
 ) {
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(8.dp),
+        shape = SmoothShapes.corner8,
         color = if (highlighted) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.surfaceContainerHighest,
         contentColor = if (highlighted) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
     ) {

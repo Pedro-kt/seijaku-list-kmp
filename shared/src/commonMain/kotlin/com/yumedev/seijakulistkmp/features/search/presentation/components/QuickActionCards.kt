@@ -1,9 +1,8 @@
 package com.yumedev.seijakulistkmp.features.search.presentation.components
 
-import androidx.compose.animation.core.Spring
+import com.yumedev.seijakulistkmp.ui.theme.SmoothCornerShape
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -15,7 +14,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -126,15 +124,16 @@ private fun QuickActionCard(
 ) {
     val responsive = ResponsiveTheme.values
     val reduceMotion = LocalReduceMotion.current
+    val motion = MaterialTheme.motionScheme
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     val pressScale by animateFloatAsState(
         targetValue = if (isPressed && !reduceMotion) 0.96f else 1f,
-        animationSpec = if (reduceMotion) snap() else spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMedium)
+        animationSpec = if (reduceMotion) snap() else motion.fastSpatialSpec()
     )
     val iconCorner by animateFloatAsState(
         targetValue = if (isPressed && !reduceMotion) 50f else 30f,
-        animationSpec = if (reduceMotion) snap() else spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMedium)
+        animationSpec = if (reduceMotion) snap() else motion.fastSpatialSpec()
     )
 
     Surface(
@@ -159,7 +158,7 @@ private fun QuickActionCard(
             Box(contentAlignment = Alignment.Center) {
                 Surface(
                     modifier = Modifier.size(40.dp),
-                    shape = RoundedCornerShape(iconCorner.toInt()),
+                    shape = SmoothCornerShape(iconCorner.toInt()),
                     color = colors.container,
                     contentColor = colors.content
                 ) {}

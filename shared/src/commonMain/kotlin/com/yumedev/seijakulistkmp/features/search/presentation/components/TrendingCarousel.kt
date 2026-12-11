@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.snap
-import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -127,7 +126,7 @@ private fun TrendingCard(
     val reduceMotion = LocalReduceMotion.current
     val dominant by animateColorAsState(
         targetValue = imageColors.dominant,
-        animationSpec = if (reduceMotion) snap() else tween(durationMillis = 400)
+        animationSpec = if (reduceMotion) snap() else MaterialTheme.motionScheme.slowEffectsSpec()
     )
     val contentColor = dominant.contrastingContentColor()
 

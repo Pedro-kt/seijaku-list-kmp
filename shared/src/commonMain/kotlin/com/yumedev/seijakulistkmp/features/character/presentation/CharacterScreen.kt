@@ -1,10 +1,10 @@
 package com.yumedev.seijakulistkmp.features.character.presentation
 
+import com.yumedev.seijakulistkmp.ui.theme.SmoothCornerShape
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -12,6 +12,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
@@ -87,6 +88,7 @@ private fun rememberCharacterDetailUiModel(characterDetail: CharacterDetail): Ch
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun CharacterScreenContent(
     characterDetail: CharacterDetailUiModel,
@@ -97,8 +99,7 @@ private fun CharacterScreenContent(
 ) {
     val responsive = ResponsiveTheme.values
     val scrollState = rememberScrollState()
-
-    val showTitleInTopBar = scrollState.value > 350
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
 
     Scaffold(
         topBar = {
@@ -106,10 +107,11 @@ private fun CharacterScreenContent(
                 onBackClick = onBackClick,
                 onFavoriteClick = onFavoriteClick,
                 isFavorite = characterDetail.isFavorite,
-                title = if (showTitleInTopBar) characterDetail.name else null
+                title = characterDetail.name,
+                scrollBehavior = scrollBehavior
             )
         },
-        modifier = modifier
+        modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection)
     ) { paddingValues ->
         Column(
             modifier = Modifier
@@ -183,21 +185,21 @@ private fun LoadingContent(onBack: () -> Unit) {
                 ShimmerBox(
                     modifier = Modifier
                         .size(responsive.largeIconSize * 3)
-                        .clip(RoundedCornerShape(responsive.largeIconSize * 1.5f))
+                        .clip(SmoothCornerShape(responsive.largeIconSize * 1.5f))
                 )
 
                 ShimmerBox(
                     modifier = Modifier
                         .width(responsive.cardWidth + responsive.largePadding)
                         .height(responsive.mediumIconSize)
-                        .clip(RoundedCornerShape(responsive.mediumSpacing))
+                        .clip(SmoothCornerShape(responsive.mediumSpacing))
                 )
 
                 ShimmerBox(
                     modifier = Modifier
                         .width(responsive.cardWidth - responsive.largePadding)
                         .height(responsive.smallIconSize)
-                        .clip(RoundedCornerShape(responsive.mediumSpacing))
+                        .clip(SmoothCornerShape(responsive.mediumSpacing))
                 )
 
                 Row(
@@ -208,7 +210,7 @@ private fun LoadingContent(onBack: () -> Unit) {
                         Surface(
                             modifier = Modifier.weight(1f),
                             color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
-                            shape = RoundedCornerShape(responsive.cornerRadius)
+                            shape = SmoothCornerShape(responsive.cornerRadius)
                         ) {
                             Column(
                                 modifier = Modifier.padding(vertical = responsive.largePadding),
@@ -218,12 +220,12 @@ private fun LoadingContent(onBack: () -> Unit) {
                                 ShimmerBox(
                                     modifier = Modifier
                                         .size(responsive.minTouchTarget, responsive.smallIconSize)
-                                        .clip(RoundedCornerShape(responsive.mediumSpacing))
+                                        .clip(SmoothCornerShape(responsive.mediumSpacing))
                                 )
                                 ShimmerBox(
                                     modifier = Modifier
                                         .size(responsive.minTouchTarget + responsive.largePadding, responsive.smallIconSize)
-                                        .clip(RoundedCornerShape(responsive.mediumSpacing))
+                                        .clip(SmoothCornerShape(responsive.mediumSpacing))
                                 )
                             }
                         }
@@ -244,13 +246,13 @@ private fun LoadingContent(onBack: () -> Unit) {
                             modifier = Modifier
                                 .width(responsive.cardWidth - responsive.largePadding)
                                 .height(responsive.smallIconSize)
-                                .clip(RoundedCornerShape(responsive.mediumSpacing))
+                                .clip(SmoothCornerShape(responsive.mediumSpacing))
                         )
                         ShimmerBox(
                             modifier = Modifier
                                 .width(responsive.cardWidth)
                                 .height(responsive.smallIconSize)
-                                .clip(RoundedCornerShape(responsive.mediumSpacing))
+                                .clip(SmoothCornerShape(responsive.mediumSpacing))
                         )
                     }
                 }

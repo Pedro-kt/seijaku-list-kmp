@@ -3,9 +3,6 @@ package com.yumedev.seijakulistkmp.features.main.presentation
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -76,6 +73,8 @@ fun MainScreenContent() {
         selectedItem = newItem
     }
 
+    val motion = MaterialTheme.motionScheme
+
     LaunchedEffect(Unit) {
         hasBarEntered = true
     }
@@ -98,19 +97,13 @@ fun MainScreenContent() {
             AnimatedVisibility(
                 visible = hasBarEntered && !isSearchExpanded,
                 enter = expandVertically(
-                    animationSpec = spring(
-                        dampingRatio = Spring.DampingRatioNoBouncy,
-                        stiffness = Spring.StiffnessMediumLow
-                    ),
+                    animationSpec = motion.defaultSpatialSpec(),
                     expandFrom = Alignment.Top
-                ) + fadeIn(animationSpec = tween(durationMillis = 300)),
+                ) + fadeIn(animationSpec = motion.defaultEffectsSpec()),
                 exit = shrinkVertically(
-                    animationSpec = spring(
-                        dampingRatio = Spring.DampingRatioNoBouncy,
-                        stiffness = Spring.StiffnessMediumLow
-                    ),
+                    animationSpec = motion.defaultSpatialSpec(),
                     shrinkTowards = Alignment.Top
-                ) + fadeOut(animationSpec = tween(durationMillis = 200))
+                ) + fadeOut(animationSpec = motion.fastEffectsSpec())
             ) {
                 SlidingNavigationBar(
                     selectedItem = selectedItem,
@@ -135,14 +128,14 @@ fun MainScreenContent() {
 
                 (slideInHorizontally(
                     initialOffsetX = { enterOffset },
-                    animationSpec = tween(durationMillis = 300)
+                    animationSpec = motion.defaultSpatialSpec()
                 ) + fadeIn(
-                    animationSpec = tween(durationMillis = 300)
+                    animationSpec = motion.defaultEffectsSpec()
                 )) togetherWith (slideOutHorizontally(
                     targetOffsetX = { exitOffset },
-                    animationSpec = tween(durationMillis = 300)
+                    animationSpec = motion.defaultSpatialSpec()
                 ) + fadeOut(
-                    animationSpec = tween(durationMillis = 300)
+                    animationSpec = motion.defaultEffectsSpec()
                 ))
             },
             label = "BottomNavTransition"

@@ -114,10 +114,14 @@ fun ExpandedSearchContent(
             AnimatedVisibility(
                 visible = state.scope != SearchScope.CHARACTERS,
                 enter = if (reduceMotion) EnterTransition.None else {
-                    expandHorizontally(expandFrom = Alignment.Start) + fadeIn() + scaleIn(initialScale = 0.6f)
+                    expandHorizontally(MaterialTheme.motionScheme.defaultSpatialSpec(), expandFrom = Alignment.Start) +
+                        fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()) +
+                        scaleIn(MaterialTheme.motionScheme.defaultSpatialSpec(), initialScale = 0.6f)
                 },
                 exit = if (reduceMotion) ExitTransition.None else {
-                    shrinkHorizontally(shrinkTowards = Alignment.Start) + fadeOut() + scaleOut(targetScale = 0.6f)
+                    shrinkHorizontally(MaterialTheme.motionScheme.fastSpatialSpec(), shrinkTowards = Alignment.Start) +
+                        fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()) +
+                        scaleOut(MaterialTheme.motionScheme.fastSpatialSpec(), targetScale = 0.6f)
                 }
             ) {
                 val activeCount = state.filters.activeCount
