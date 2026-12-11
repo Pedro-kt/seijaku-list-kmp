@@ -39,6 +39,7 @@ import com.yumedev.seijakulistkmp.ui.theme.SeijakuTheme
 import com.yumedev.seijakulistkmp.ui.theme.rememberWindowSizeClass
 import org.koin.compose.KoinContext
 import com.yumedev.seijakulistkmp.core.haptics.ProvideAppHaptics
+import com.yumedev.seijakulistkmp.core.utils.SystemBarsAppearance
 import com.yumedev.seijakulistkmp.core.utils.rememberReduceMotion
 import org.koin.compose.koinInject
 
@@ -115,6 +116,8 @@ fun App() {
             ThemeMode.DARK -> true
             ThemeMode.SYSTEM -> isSystemInDark
         }
+
+        SystemBarsAppearance(darkTheme = darkTheme)
 
         SeijakuTheme(
             darkTheme = darkTheme,
