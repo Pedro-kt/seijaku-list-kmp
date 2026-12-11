@@ -31,7 +31,15 @@ import com.yumedev.seijakulistkmp.features.tracking.presentation.components.Anim
 import com.yumedev.seijakulistkmp.features.tracking.presentation.components.MediaListCardType
 import com.yumedev.seijakulistkmp.features.tracking.presentation.components.SortBottomSheet
 import com.yumedev.seijakulistkmp.features.tracking.presentation.components.MediaListCard
-import com.yumedev.seijakulistkmp.features.tracking.presentation.components.ExpressiveFilterChip
+import com.yumedev.seijakulistkmp.ui.components.ExpressiveFilterChip
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import com.yumedev.seijakulistkmp.ui.components.CollapsingTopBar
+import com.yumedev.seijakulistkmp.ui.components.ExpressiveScrollbar
+import com.yumedev.seijakulistkmp.features.tracking.presentation.components.scrollbarLabel
+import com.yumedev.seijakulistkmp.features.tracking.presentation.components.rememberMonthNames
+import com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListSortOption
 import dev.seyfarth.tablericons.TablerIcons
 import dev.seyfarth.tablericons.outlined.AdjustmentsHorizontal
 import dev.seyfarth.tablericons.outlined.LayoutGrid
@@ -72,11 +80,15 @@ fun UserAnimeListScreenContent(
     val snackbarHostState = remember { SnackbarHostState() }
     val focusManager = LocalFocusManager.current
 
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+
     Scaffold(
+        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         snackbarHost = { AppSnackbarHost(snackbarHostState) },
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(Res.string.my_anime_list)) },
+            CollapsingTopBar(
+                title = stringResource(Res.string.my_anime_list),
+                scrollBehavior = scrollBehavior,
                 actions = {
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(responsive.smallPadding),
@@ -198,6 +210,7 @@ fun UserAnimeListScreenContent(
                         AnimeListContent(
                             entries = uiState.filteredEntries,
                             cardType = uiState.cardType,
+                            sortOption = uiState.sortBy,
                             onEvent = onEvent,
                             onNavigateToDetail = onNavigateToDetail
                         )
@@ -452,72 +465,94 @@ private fun EmptyState(
 private fun AnimeListContent(
     entries: List<com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListEntry>,
     cardType: MediaListCardType,
+    sortOption: MediaListSortOption,
     onEvent: (UserAnimeListEvent) -> Unit,
     onNavigateToDetail: (Int) -> Unit
 ) {
     val responsive = ResponsiveTheme.values
+    val monthNames = rememberMonthNames()
     when (cardType) {
         MediaListCardType.Compact -> {
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(top = responsive.largePadding, bottom = 20.dp),
-                verticalArrangement = Arrangement.spacedBy(0.dp)
-            ) {
-                items(entries, key = { it.id }) { entry ->
-                    MediaListCard(
-                        entry = entry,
-                        cardType = cardType,
-                        onIncrementProgress = {
-                            onEvent(UserAnimeListEvent.IncrementProgress(entry.mediaId))
-                        },
-                        onEditClick = {
-                            onEvent(UserAnimeListEvent.EditEntry(entry))
-                        },
-                        onStatusChange = { newStatus ->
-                            onEvent(UserAnimeListEvent.ChangeStatus(entry.mediaId, newStatus))
-                        },
-                        onDeleteClick = {
-                            onEvent(UserAnimeListEvent.RemoveEntry(entry.mediaId))
-                        },
-                        onClick = {
-                            onNavigateToDetail(entry.mediaId)
-                        }
-                    )
-                    HorizontalDivider(
-                        modifier = Modifier.padding(horizontal = responsive.horizontalPadding)
-                    )
+            val listState = rememberLazyListState()
+            Box(modifier = Modifier.fillMaxSize()) {
+                LazyColumn(
+                    state = listState,
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(top = responsive.largePadding, bottom = 20.dp),
+                    verticalArrangement = Arrangement.spacedBy(0.dp)
+                ) {
+                    items(entries, key = { it.id }) { entry ->
+                        MediaListCard(
+                            entry = entry,
+                            cardType = cardType,
+                            onIncrementProgress = {
+                                onEvent(UserAnimeListEvent.IncrementProgress(entry.mediaId))
+                            },
+                            onEditClick = {
+                                onEvent(UserAnimeListEvent.EditEntry(entry))
+                            },
+                            onStatusChange = { newStatus ->
+                                onEvent(UserAnimeListEvent.ChangeStatus(entry.mediaId, newStatus))
+                            },
+                            onDeleteClick = {
+                                onEvent(UserAnimeListEvent.RemoveEntry(entry.mediaId))
+                            },
+                            onClick = {
+                                onNavigateToDetail(entry.mediaId)
+                            }
+                        )
+                        HorizontalDivider(
+                            modifier = Modifier.padding(horizontal = responsive.horizontalPadding)
+                        )
+                    }
                 }
+                ExpressiveScrollbar(
+                    state = listState,
+                    labelFor = { index ->
+                        entries.getOrNull(index)?.let { scrollbarLabel(it, sortOption, monthNames) }
+                    }
+                )
             }
         }
         MediaListCardType.Grid -> {
-            LazyVerticalGrid(
-                columns = GridCells.Fixed(3),
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(start = responsive.horizontalPadding, end = responsive.horizontalPadding, top = responsive.largePadding, bottom = 20.dp),
-                horizontalArrangement = Arrangement.spacedBy(responsive.mediumPadding),
-                verticalArrangement = Arrangement.spacedBy(responsive.mediumPadding)
-            ) {
-                items(entries, key = { it.id }) { entry ->
-                    MediaListCard(
-                        entry = entry,
-                        cardType = cardType,
-                        onIncrementProgress = {
-                            onEvent(UserAnimeListEvent.IncrementProgress(entry.mediaId))
-                        },
-                        onEditClick = {
-                            onEvent(UserAnimeListEvent.EditEntry(entry))
-                        },
-                        onStatusChange = { newStatus ->
-                            onEvent(UserAnimeListEvent.ChangeStatus(entry.mediaId, newStatus))
-                        },
-                        onDeleteClick = {
-                            onEvent(UserAnimeListEvent.RemoveEntry(entry.mediaId))
-                        },
-                        onClick = {
-                            onNavigateToDetail(entry.mediaId)
-                        }
-                    )
+            val gridState = rememberLazyGridState()
+            Box(modifier = Modifier.fillMaxSize()) {
+                LazyVerticalGrid(
+                    state = gridState,
+                    columns = GridCells.Fixed(3),
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(start = responsive.horizontalPadding, end = responsive.horizontalPadding, top = responsive.largePadding, bottom = 20.dp),
+                    horizontalArrangement = Arrangement.spacedBy(responsive.mediumPadding),
+                    verticalArrangement = Arrangement.spacedBy(responsive.mediumPadding)
+                ) {
+                    items(entries, key = { it.id }) { entry ->
+                        MediaListCard(
+                            entry = entry,
+                            cardType = cardType,
+                            onIncrementProgress = {
+                                onEvent(UserAnimeListEvent.IncrementProgress(entry.mediaId))
+                            },
+                            onEditClick = {
+                                onEvent(UserAnimeListEvent.EditEntry(entry))
+                            },
+                            onStatusChange = { newStatus ->
+                                onEvent(UserAnimeListEvent.ChangeStatus(entry.mediaId, newStatus))
+                            },
+                            onDeleteClick = {
+                                onEvent(UserAnimeListEvent.RemoveEntry(entry.mediaId))
+                            },
+                            onClick = {
+                                onNavigateToDetail(entry.mediaId)
+                            }
+                        )
+                    }
                 }
+                ExpressiveScrollbar(
+                    state = gridState,
+                    labelFor = { index ->
+                        entries.getOrNull(index)?.let { scrollbarLabel(it, sortOption, monthNames) }
+                    }
+                )
             }
         }
     }

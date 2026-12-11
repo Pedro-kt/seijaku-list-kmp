@@ -1,5 +1,6 @@
 package com.yumedev.seijakulistkmp.features.tracking.presentation.components
 
+import com.yumedev.seijakulistkmp.ui.theme.SmoothCornerShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -11,7 +12,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -58,7 +58,7 @@ fun ImportResultDialog(
                 verticalArrangement = Arrangement.spacedBy(responsive.mediumPadding)
             ) {
                 Card(
-                    shape = RoundedCornerShape(responsive.mediumSpacing),
+                    shape = SmoothCornerShape(responsive.mediumSpacing),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(
@@ -79,7 +79,7 @@ fun ImportResultDialog(
 
                 if (notFoundErrors.isNotEmpty()) {
                     Card(
-                        shape = RoundedCornerShape(responsive.mediumSpacing),
+                        shape = SmoothCornerShape(responsive.mediumSpacing),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
@@ -111,7 +111,7 @@ fun ImportResultDialog(
 
                 if (otherErrors.isNotEmpty()) {
                     Card(
-                        shape = RoundedCornerShape(responsive.mediumSpacing),
+                        shape = SmoothCornerShape(responsive.mediumSpacing),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(

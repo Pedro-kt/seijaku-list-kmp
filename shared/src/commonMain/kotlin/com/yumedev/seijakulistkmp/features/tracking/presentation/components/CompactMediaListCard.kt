@@ -1,15 +1,14 @@
 package com.yumedev.seijakulistkmp.features.tracking.presentation.components
 
+import com.yumedev.seijakulistkmp.ui.theme.SmoothCornerShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -27,6 +26,8 @@ import dev.seyfarth.tablericons.outlined.Trash
 import org.jetbrains.compose.resources.stringResource
 import seijakulistkmp.shared.generated.resources.*
 import com.yumedev.seijakulistkmp.ui.theme.ResponsiveTheme
+import com.yumedev.seijakulistkmp.core.haptics.LocalAppHaptics
+import com.yumedev.seijakulistkmp.ui.components.ExpressiveLinearProgress
 
 @Composable
 fun CompactMediaListCard(
@@ -39,6 +40,7 @@ fun CompactMediaListCard(
     modifier: Modifier = Modifier
 ) {
     val responsive = ResponsiveTheme.values
+    val haptics = LocalAppHaptics.current
     var showMenu by remember { mutableStateOf(false) }
     var showDeleteDialog by remember { mutableStateOf(false) }
 
@@ -47,7 +49,7 @@ fun CompactMediaListCard(
             .fillMaxWidth()
             .height(responsive.minTouchTarget * 2.5f)
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(responsive.cornerRadius),
+        shape = SmoothCornerShape(responsive.cornerRadius),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceVariant
         )
@@ -186,7 +188,10 @@ fun CompactMediaListCard(
                                        entry.status == MediaListStatus.REPEATING
 
                     FilledIconButton(
-                        onClick = onIncrementProgress,
+                        onClick = {
+                            haptics.tick()
+                            onIncrementProgress()
+                        },
                         enabled = canIncrement,
                         modifier = Modifier.size(40.dp),
                         colors = IconButtonDefaults.filledIconButtonColors(
@@ -306,7 +311,7 @@ private fun ProgressIndicator(
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(responsive.smallPadding)
     ) {
-        LinearProgressIndicator(
+        ExpressiveLinearProgress(
             progress = {
                 if (total != null && total > 0) {
                     (progress.toFloat() / total.toFloat()).coerceIn(0f, 1f)
@@ -314,12 +319,11 @@ private fun ProgressIndicator(
                     0f
                 }
             },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(responsive.smallPadding)
-                .clip(RoundedCornerShape(responsive.smallPadding)),
+            modifier = Modifier.fillMaxWidth(),
             color = MaterialTheme.colorScheme.primary,
-            trackColor = Color.White.copy(alpha = 0.3f)
+            trackColor = Color.White.copy(alpha = 0.3f),
+            thickness = responsive.smallPadding,
+            animated = false
         )
 
         Text(
