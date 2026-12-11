@@ -2,8 +2,10 @@ package com.yumedev.seijakulistkmp.features.tracking.presentation.components
 
 import com.yumedev.seijakulistkmp.ui.theme.SmoothShapes
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -47,14 +49,14 @@ fun AnimatedSearchBar(
 
     AnimatedVisibility(
         visible = visible,
-        enter = slideInVertically(
+        enter = expandVertically(
             animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
-            initialOffsetY = { -it }
-        ),
-        exit = slideOutVertically(
+            expandFrom = Alignment.Top
+        ) + fadeIn(animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec()),
+        exit = shrinkVertically(
             animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
-            targetOffsetY = { -it }
-        ),
+            shrinkTowards = Alignment.Top
+        ) + fadeOut(animationSpec = MaterialTheme.motionScheme.fastEffectsSpec()),
         modifier = modifier
     ) {
         Surface(
