@@ -134,7 +134,12 @@ fun CollapsingTopBar(
     onCollapseRangeChanged: ((Float) -> Unit)? = null,
 ) {
     val fraction = collapsedFraction.coerceIn(0f, 1f)
-    val background = lerp(expandedContainerColor, containerColor, CollapsingTitleMetrics.containerAlpha(fraction))
+    val expandedBackground = if (expandedContainerColor.alpha == 0f) {
+        containerColor.copy(alpha = 0f)
+    } else {
+        expandedContainerColor
+    }
+    val background = lerp(expandedBackground, containerColor, CollapsingTitleMetrics.containerAlpha(fraction))
     val titleStyle = CollapsingTitleMetrics.style(expandedTitleStyle, collapsedTitleStyle, fraction)
     val textMeasurer = rememberTextMeasurer()
     val density = LocalDensity.current
