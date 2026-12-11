@@ -32,7 +32,6 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -46,6 +45,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.yumedev.seijakulistkmp.ui.components.ExpressivePullToRefreshBox
 import com.yumedev.seijakulistkmp.ui.components.TopBarIconButton
 import com.yumedev.seijakulistkmp.core.util.AiringScheduleTimeUtil
 import kotlinx.coroutines.launch
@@ -288,7 +288,7 @@ fun AiringScheduleScreenContent(
                 }
             }
 
-            PullToRefreshBox(
+            ExpressivePullToRefreshBox(
                 isRefreshing = state.isRefreshing,
                 onRefresh = { viewModel.onRefresh() },
                 modifier = Modifier.fillMaxSize()

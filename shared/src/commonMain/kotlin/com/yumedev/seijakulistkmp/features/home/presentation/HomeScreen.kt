@@ -1,5 +1,6 @@
 package com.yumedev.seijakulistkmp.features.home.presentation
 
+import com.yumedev.seijakulistkmp.ui.components.ExpressivePullToRefreshBox
 import com.yumedev.seijakulistkmp.ui.components.TopBarButton
 import com.yumedev.seijakulistkmp.ui.components.TopBarButtonDefaults
 import com.yumedev.seijakulistkmp.ui.components.TopBarButtonGroup
@@ -19,7 +20,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.*
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.*
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -293,7 +293,7 @@ private fun AnimeTabContent(
         }
     }
 
-    PullToRefreshBox(
+    ExpressivePullToRefreshBox(
         isRefreshing = state.isRefreshing,
         onRefresh = onRefresh,
         enabled = !state.isLoadingFeaturedAnime && state.featuredAnimeError == null,
@@ -518,7 +518,7 @@ private fun MangaTabContent(
     val navigator = LocalNavigator.current
     val responsive = ResponsiveTheme.values
 
-    PullToRefreshBox(
+    ExpressivePullToRefreshBox(
         isRefreshing = state.isRefreshing,
         onRefresh = onRefresh,
         enabled = !state.isLoadingFeaturedManga && state.featuredMangaError == null,
