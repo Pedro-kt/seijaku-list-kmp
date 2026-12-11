@@ -224,6 +224,8 @@
     <string name="settings_notification_permission_denied">Permiso de notificaciones denegado. Por favor actívalo en ajustes.</string>
     <string name="settings_sfw_mode">Modo seguro para el trabajo</string>
     <string name="settings_sfw_mode_desc">Oculta contenido NSFW y anime para adultos</string>
+    <string name="settings_haptics">Vibración</string>
+    <string name="settings_haptics_desc">Vibración breve al actualizar tu lista o tocar acciones clave</string>
     <string name="settings_data">DATOS</string>
     <string name="settings_sync_anilist">Sincronizar con AniList</string>
     <string name="settings_sync_anilist_desc">Última vez: %1$s</string>

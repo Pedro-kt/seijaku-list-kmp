@@ -7,6 +7,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.yumedev.seijakulistkmp.core.haptics.supportsHaptics
 import com.yumedev.seijakulistkmp.ui.theme.ResponsiveTheme
 import org.jetbrains.compose.resources.stringResource
 import seijakulistkmp.shared.generated.resources.*
@@ -17,6 +18,8 @@ fun SettingsContentSection(
     sfwModeEnabled: Boolean,
     onAiringNotificationsToggle: (Boolean) -> Unit,
     onSfwModeToggle: (Boolean) -> Unit,
+    hapticsEnabled: Boolean,
+    onHapticsToggle: (Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val responsive = ResponsiveTheme.values
@@ -49,6 +52,17 @@ fun SettingsContentSection(
             checked = sfwModeEnabled,
             onCheckedChange = onSfwModeToggle
         )
+
+        if (supportsHaptics) {
+            HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f))
+
+            SettingsSwitchItem(
+                title = stringResource(Res.string.settings_haptics),
+                description = stringResource(Res.string.settings_haptics_desc),
+                checked = hapticsEnabled,
+                onCheckedChange = onHapticsToggle
+            )
+        }
     }
 }
 

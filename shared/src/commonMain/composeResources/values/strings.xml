@@ -218,6 +218,8 @@
     <string name="settings_notification_permission_denied">Notification permission denied. Please enable it in settings.</string>
     <string name="settings_sfw_mode">Safe for work mode</string>
     <string name="settings_sfw_mode_desc">Hide NSFW content and adult anime</string>
+    <string name="settings_haptics">Vibration</string>
+    <string name="settings_haptics_desc">Short vibration when you update your list or tap key actions</string>
     <string name="settings_data">DATA</string>
     <string name="settings_sync_anilist">Sync with AniList</string>
     <string name="settings_sync_anilist_desc">Last time: %1$s</string>

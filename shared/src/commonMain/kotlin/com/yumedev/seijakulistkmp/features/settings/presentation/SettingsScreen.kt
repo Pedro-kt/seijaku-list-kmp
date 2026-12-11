@@ -10,6 +10,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
@@ -41,6 +42,7 @@ import org.koin.compose.viewmodel.koinViewModel
 import com.yumedev.seijakulistkmp.core.review.isStoreListingAvailable
 import com.yumedev.seijakulistkmp.core.review.rememberStoreListingOpener
 import seijakulistkmp.shared.generated.resources.*
+import com.yumedev.seijakulistkmp.ui.components.CollapsingTopBar
 import com.yumedev.seijakulistkmp.ui.theme.ResponsiveTheme
 
 class SettingsScreen : Screen {
@@ -149,6 +151,7 @@ class SettingsScreen : Screen {
                 }
             },
             onSfwModeToggle = viewModel::onSfwModeToggle,
+            onHapticsToggle = viewModel::onHapticsToggle,
             // onSyncClick = viewModel::onSyncClick,
             onLoginClick = {
                 navigator.push(WelcomeScreen())
@@ -266,6 +269,7 @@ fun SettingsScreenContent(
     onLanguageSelected: (LanguageMode) -> Unit,
     onAiringNotificationsToggle: (Boolean) -> Unit,
     onSfwModeToggle: (Boolean) -> Unit,
+    onHapticsToggle: (Boolean) -> Unit,
     // onSyncClick: () -> Unit, // TODO: Re-habilitar cuando se implemente AniList OAuth
     onLoginClick: () -> Unit,
     onImportAnimeClick: () -> Unit,
@@ -280,15 +284,13 @@ fun SettingsScreenContent(
     onDeleteAccountClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = stringResource(Res.string.settings),
-                        style = MaterialTheme.typography.titleMedium
-                    )
-                },
+            CollapsingTopBar(
+                title = stringResource(Res.string.settings),
+                scrollBehavior = scrollBehavior,
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
                         Icon(
@@ -297,12 +299,10 @@ fun SettingsScreenContent(
                         )
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.95f)
-                )
+                containerColor = MaterialTheme.colorScheme.surface
             )
         },
-        modifier = modifier
+        modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection)
     ) { paddingValues ->
         val responsive = ResponsiveTheme.values
 
@@ -329,7 +329,9 @@ fun SettingsScreenContent(
                     airingNotificationsEnabled = state.airingNotificationsEnabled,
                     sfwModeEnabled = state.sfwModeEnabled,
                     onAiringNotificationsToggle = onAiringNotificationsToggle,
-                    onSfwModeToggle = onSfwModeToggle
+                    onSfwModeToggle = onSfwModeToggle,
+                    hapticsEnabled = state.hapticsEnabled,
+                    onHapticsToggle = onHapticsToggle
                 )
             }
 

@@ -14,6 +14,7 @@ data class SettingsUiState(
     val selectedLanguage: LanguageMode = LanguageMode.SYSTEM,
     val airingNotificationsEnabled: Boolean = false,
     val sfwModeEnabled: Boolean = true,
+    val hapticsEnabled: Boolean = true,
     val lastSyncTime: String? = null,
     val cacheSize: String = "0 MB",
     val username: String = "",
