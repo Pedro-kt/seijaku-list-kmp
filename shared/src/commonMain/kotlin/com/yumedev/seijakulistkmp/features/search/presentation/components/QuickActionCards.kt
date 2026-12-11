@@ -1,8 +1,9 @@
 package com.yumedev.seijakulistkmp.features.search.presentation.components
 
-import com.yumedev.seijakulistkmp.ui.theme.SmoothCornerShape
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
+import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -39,6 +40,7 @@ import com.yumedev.seijakulistkmp.features.search.presentation.model.QuickFilter
 import com.yumedev.seijakulistkmp.features.search.presentation.model.toLabel
 import com.yumedev.seijakulistkmp.features.search.presentation.model.toSubtitle
 import com.yumedev.seijakulistkmp.ui.theme.ResponsiveTheme
+import com.yumedev.seijakulistkmp.ui.theme.SmoothCornerShape
 import dev.seyfarth.tablericons.TablerIcons
 import dev.seyfarth.tablericons.outlined.BookUpload
 import dev.seyfarth.tablericons.outlined.Calendar
@@ -59,15 +61,20 @@ private fun QuickFilter.icon(): ImageVector = when (this) {
     QuickFilter.Popular -> TablerIcons.Outlined.Flame
 }
 
-private data class QuickActionColors(val container: Color, val content: Color)
+private data class QuickActionColors(
+    val container: Color,
+    val content: Color,
+    val accent: Color,
+    val onAccent: Color,
+)
 
 @Composable
 private fun quickActionColors(index: Int): QuickActionColors {
     val scheme = MaterialTheme.colorScheme
     return when (index % 3) {
-        0 -> QuickActionColors(scheme.primaryContainer, scheme.onPrimaryContainer)
-        1 -> QuickActionColors(scheme.secondaryContainer, scheme.onSecondaryContainer)
-        else -> QuickActionColors(scheme.tertiaryContainer, scheme.onTertiaryContainer)
+        0 -> QuickActionColors(scheme.primaryContainer, scheme.onPrimaryContainer, scheme.primary, scheme.onPrimary)
+        1 -> QuickActionColors(scheme.secondaryContainer, scheme.onSecondaryContainer, scheme.secondary, scheme.onSecondary)
+        else -> QuickActionColors(scheme.tertiaryContainer, scheme.onTertiaryContainer, scheme.tertiary, scheme.onTertiary)
     }
 }
 
@@ -97,9 +104,9 @@ fun QuickActionCards(
             ) {
                 rowActions.forEachIndexed { columnIndex, action ->
                     QuickActionCard(
+                        action = action,
                         title = action.toLabel(),
                         subtitle = action.toSubtitle(season, year, mediaType),
-                        icon = action.icon(),
                         colors = quickActionColors(rowIndex * 2 + columnIndex),
                         onClick = { onActionClick(action) },
                         modifier = Modifier.weight(1f)
@@ -115,9 +122,9 @@ fun QuickActionCards(
 
 @Composable
 private fun QuickActionCard(
+    action: QuickFilter,
     title: String,
     subtitle: String,
-    icon: ImageVector,
     colors: QuickActionColors,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -127,20 +134,21 @@ private fun QuickActionCard(
     val motion = MaterialTheme.motionScheme
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
+    val pressed = isPressed && !reduceMotion
     val pressScale by animateFloatAsState(
-        targetValue = if (isPressed && !reduceMotion) 0.96f else 1f,
+        targetValue = if (pressed) 0.96f else 1f,
         animationSpec = if (reduceMotion) snap() else motion.fastSpatialSpec()
     )
-    val iconCorner by animateFloatAsState(
-        targetValue = if (isPressed && !reduceMotion) 50f else 30f,
+    val iconCorner by animateDpAsState(
+        targetValue = if (pressed) IconPressedCorner else IconCorner,
         animationSpec = if (reduceMotion) snap() else motion.fastSpatialSpec()
     )
 
     Surface(
         onClick = onClick,
         shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        contentColor = MaterialTheme.colorScheme.onSurface,
+        color = colors.container,
+        contentColor = colors.content,
         interactionSource = interactionSource,
         modifier = modifier
             .heightIn(min = 64.dp)
@@ -155,17 +163,16 @@ private fun QuickActionCard(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(responsive.mediumPadding)
         ) {
-            Box(contentAlignment = Alignment.Center) {
-                Surface(
-                    modifier = Modifier.size(40.dp),
-                    shape = SmoothCornerShape(iconCorner.toInt()),
-                    color = colors.container,
-                    contentColor = colors.content
-                ) {}
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(IconContainerSize)
+                    .background(color = colors.accent, shape = SmoothCornerShape(iconCorner))
+            ) {
                 Icon(
-                    imageVector = icon,
+                    imageVector = action.icon(),
                     contentDescription = null,
-                    tint = colors.content,
+                    tint = colors.onAccent,
                     modifier = Modifier.size(22.dp)
                 )
             }
@@ -180,7 +187,7 @@ private fun QuickActionCard(
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = colors.content.copy(alpha = SubtitleAlpha),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -188,3 +195,8 @@ private fun QuickActionCard(
         }
     }
 }
+
+private val IconContainerSize = 40.dp
+private val IconCorner = 12.dp
+private val IconPressedCorner = 20.dp
+private const val SubtitleAlpha = 0.8f
