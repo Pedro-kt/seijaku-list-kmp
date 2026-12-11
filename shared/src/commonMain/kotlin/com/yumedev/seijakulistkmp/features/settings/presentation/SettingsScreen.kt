@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
+import com.yumedev.seijakulistkmp.ui.components.TopBarIconButton
 import com.yumedev.seijakulistkmp.core.domain.model.MediaType
 import com.yumedev.seijakulistkmp.core.utils.getPlatformContext
 import com.yumedev.seijakulistkmp.core.utils.rememberActivityRecreator
@@ -292,12 +293,12 @@ fun SettingsScreenContent(
                 title = stringResource(Res.string.settings),
                 scrollBehavior = scrollBehavior,
                 navigationIcon = {
-                    IconButton(onClick = onBackClick) {
-                        Icon(
-                            imageVector = TablerIcons.Outlined.ArrowLeft,
-                            contentDescription = "Back"
-                        )
-                    }
+                    TopBarIconButton(
+                        icon = TablerIcons.Outlined.ArrowLeft,
+                        contentDescription = "Back",
+                        onClick = onBackClick,
+                        modifier = Modifier.padding(start = 4.dp)
+                    )
                 },
                 containerColor = MaterialTheme.colorScheme.surface
             )

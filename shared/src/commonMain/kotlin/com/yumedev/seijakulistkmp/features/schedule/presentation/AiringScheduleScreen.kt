@@ -24,7 +24,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.ScrollableTabRow
@@ -47,6 +46,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.yumedev.seijakulistkmp.ui.components.TopBarIconButton
 import com.yumedev.seijakulistkmp.core.util.AiringScheduleTimeUtil
 import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock
@@ -146,12 +146,12 @@ fun AiringScheduleScreenContent(
                 title = stringResource(Res.string.schedule_title),
                 scrollBehavior = scrollBehavior,
                 navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(
-                            imageVector = TablerIcons.Outlined.ArrowLeft,
-                            contentDescription = stringResource(Res.string.schedule_back)
-                        )
-                    }
+                    TopBarIconButton(
+                        icon = TablerIcons.Outlined.ArrowLeft,
+                        contentDescription = stringResource(Res.string.schedule_back),
+                        onClick = onNavigateBack,
+                        modifier = Modifier.padding(start = 4.dp)
+                    )
                 },
                 containerColor = MaterialTheme.colorScheme.surface,
                 expandedTitleStyle = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),

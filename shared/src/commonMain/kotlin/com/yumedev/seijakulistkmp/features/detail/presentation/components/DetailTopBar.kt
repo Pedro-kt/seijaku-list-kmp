@@ -1,25 +1,18 @@
 package com.yumedev.seijakulistkmp.features.detail.presentation.components
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import com.yumedev.seijakulistkmp.core.haptics.LocalAppHaptics
 import com.yumedev.seijakulistkmp.ui.components.CollapsingTopBar
+import com.yumedev.seijakulistkmp.ui.components.TopBarButtonGroup
+import com.yumedev.seijakulistkmp.ui.components.TopBarButtonPosition
+import com.yumedev.seijakulistkmp.ui.components.TopBarIconButton
 import dev.seyfarth.tablericons.TablerIcons
 import dev.seyfarth.tablericons.outlined.ArrowLeft
 import dev.seyfarth.tablericons.outlined.Share
@@ -42,7 +35,7 @@ fun DetailTopBar(
 ) {
     val expandedColor = backgroundColor?.copy(alpha = EXPANDED_BACKGROUND_ALPHA) ?: Color.Transparent
     val navigationIcon: @Composable () -> Unit = {
-        CircleAction(
+        TopBarIconButton(
             icon = TablerIcons.Outlined.ArrowLeft,
             contentDescription = "Back",
             onClick = onBackClick,
@@ -93,58 +86,22 @@ private fun DetailActions(
 ) {
     val haptics = LocalAppHaptics.current
 
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.padding(end = 4.dp)
-    ) {
-        CircleAction(
+    TopBarButtonGroup(modifier = Modifier.padding(end = 8.dp)) {
+        TopBarIconButton(
             icon = TablerIcons.Outlined.Star,
             contentDescription = "Favorite",
             onClick = {
                 haptics.toggle(!isFavorite)
                 onFavoriteClick()
             },
+            position = TopBarButtonPosition.Leading,
             contentColor = if (isFavorite) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
         )
-
-        CircleAction(
+        TopBarIconButton(
             icon = TablerIcons.Outlined.Share,
             contentDescription = "Share",
-            onClick = onShareClick
+            onClick = onShareClick,
+            position = TopBarButtonPosition.Trailing
         )
-    }
-}
-
-@Composable
-private fun CircleAction(
-    icon: ImageVector,
-    contentDescription: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    containerColor: Color = MaterialTheme.colorScheme.surfaceContainerHighest,
-    contentColor: Color = MaterialTheme.colorScheme.onSurface
-) {
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = modifier.size(48.dp)
-    ) {
-        Surface(
-            onClick = onClick,
-            shape = CircleShape,
-            color = containerColor,
-            modifier = Modifier.size(40.dp)
-        ) {
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier.fillMaxSize()
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = contentDescription,
-                    tint = contentColor
-                )
-            }
-        }
     }
 }

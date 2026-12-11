@@ -1,5 +1,10 @@
 package com.yumedev.seijakulistkmp.features.home.presentation
 
+import com.yumedev.seijakulistkmp.ui.components.TopBarButton
+import com.yumedev.seijakulistkmp.ui.components.TopBarButtonDefaults
+import com.yumedev.seijakulistkmp.ui.components.TopBarButtonGroup
+import com.yumedev.seijakulistkmp.ui.components.TopBarButtonPosition
+import com.yumedev.seijakulistkmp.ui.components.TopBarIconButton
 import com.yumedev.seijakulistkmp.ui.theme.SmoothCornerShape
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateDpAsState
@@ -13,7 +18,6 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.*
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.*
@@ -779,33 +783,17 @@ private fun HomeTopAppBar(
             )
         },
         actions = {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(responsive.smallSpacing),
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(end = responsive.mediumPadding)
-            ) {
+            TopBarButtonGroup(modifier = Modifier.padding(end = responsive.mediumPadding)) {
                 ExpandableSearchChip(
                     isExpanded = isScrolled,
                     onClick = onSearchClick
                 )
-
-                Surface(
+                TopBarIconButton(
+                    icon = TablerIcons.Outlined.Calendar,
+                    contentDescription = "Airing Schedule",
                     onClick = onCalendarClick,
-                    shape = CircleShape,
-                    color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                    modifier = Modifier.size(40.dp)
-                ) {
-                    Box(
-                        contentAlignment = Alignment.Center,
-                        modifier = Modifier.fillMaxSize()
-                    ) {
-                        Icon(
-                            imageVector = TablerIcons.Outlined.Calendar,
-                            contentDescription = "Airing Schedule",
-                            tint = MaterialTheme.colorScheme.onSurface
-                        )
-                    }
-                }
+                    position = TopBarButtonPosition.Trailing
+                )
             }
         },
         colors = TopAppBarDefaults.topAppBarColors(
@@ -824,17 +812,14 @@ private fun ExpandableSearchChip(
     val motion = MaterialTheme.motionScheme
 
     val chipWidth by animateDpAsState(
-        targetValue = if (isExpanded) 100.dp else 40.dp,
+        targetValue = if (isExpanded) 100.dp else TopBarButtonDefaults.GroupItemWidth,
         animationSpec = motion.defaultSpatialSpec()
     )
 
-    Surface(
+    TopBarButton(
         onClick = onClick,
-        shape = SmoothCornerShape(responsive.cornerRadius + responsive.smallPadding),
-        color = MaterialTheme.colorScheme.surfaceContainerHighest,
-        modifier = Modifier
-            .width(chipWidth)
-            .height(40.dp)
+        position = TopBarButtonPosition.Leading,
+        width = chipWidth
     ) {
         Row(
             modifier = Modifier

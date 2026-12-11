@@ -9,7 +9,6 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -38,6 +37,9 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import com.yumedev.seijakulistkmp.ui.components.CollapsingTopBar
 import com.yumedev.seijakulistkmp.ui.components.ExpressiveScrollbar
+import com.yumedev.seijakulistkmp.ui.components.TopBarButtonGroup
+import com.yumedev.seijakulistkmp.ui.components.TopBarButtonPosition
+import com.yumedev.seijakulistkmp.ui.components.TopBarIconButton
 import com.yumedev.seijakulistkmp.ui.components.topFadingEdge
 import com.yumedev.seijakulistkmp.features.tracking.presentation.components.scrollbarLabel
 import com.yumedev.seijakulistkmp.features.tracking.presentation.components.rememberMonthNames
@@ -92,69 +94,30 @@ fun UserAnimeListScreenContent(
                 title = stringResource(Res.string.my_anime_list),
                 scrollBehavior = scrollBehavior,
                 actions = {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(responsive.smallPadding),
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.padding(end = responsive.mediumSpacing)
-                    ) {
-                        Surface(
+                    TopBarButtonGroup(modifier = Modifier.padding(end = responsive.mediumSpacing)) {
+                        TopBarIconButton(
+                            icon = TablerIcons.Outlined.Search,
+                            contentDescription = stringResource(Res.string.search),
                             onClick = { onEvent(UserAnimeListEvent.ToggleSearch) },
-                            enabled = uiState.entries.isNotEmpty(),
-                            shape = CircleShape,
-                            color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                            modifier = Modifier.size(40.dp)
-                        ) {
-                            Box(
-                                contentAlignment = Alignment.Center,
-                                modifier = Modifier.fillMaxSize()
-                            ) {
-                                Icon(
-                                    imageVector = TablerIcons.Outlined.Search,
-                                    contentDescription = stringResource(Res.string.search),
-                                    tint = MaterialTheme.colorScheme.onSurface
-                                )
-                            }
-                        }
-
-                        Surface(
+                            position = TopBarButtonPosition.Leading,
+                            enabled = uiState.entries.isNotEmpty()
+                        )
+                        TopBarIconButton(
+                            icon = when (uiState.cardType) {
+                                MediaListCardType.Compact -> TablerIcons.Outlined.LayoutGrid
+                                MediaListCardType.Grid -> TablerIcons.Outlined.LayoutList
+                            },
+                            contentDescription = stringResource(Res.string.list_change_view),
                             onClick = { onEvent(UserAnimeListEvent.ToggleCardType) },
-                            enabled = uiState.entries.isNotEmpty(),
-                            shape = CircleShape,
-                            color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                            modifier = Modifier.size(40.dp)
-                        ) {
-                            Box(
-                                contentAlignment = Alignment.Center,
-                                modifier = Modifier.fillMaxSize()
-                            ) {
-                                Icon(
-                                    imageVector = when (uiState.cardType) {
-                                        MediaListCardType.Compact -> TablerIcons.Outlined.LayoutGrid
-                                        MediaListCardType.Grid -> TablerIcons.Outlined.LayoutList
-                                    },
-                                    contentDescription = stringResource(Res.string.list_change_view),
-                                    tint = MaterialTheme.colorScheme.onSurface
-                                )
-                            }
-                        }
-
-                        Surface(
+                            position = TopBarButtonPosition.Middle,
+                            enabled = uiState.entries.isNotEmpty()
+                        )
+                        TopBarIconButton(
+                            icon = TablerIcons.Outlined.AdjustmentsHorizontal,
+                            contentDescription = stringResource(Res.string.filter_menu),
                             onClick = { onEvent(UserAnimeListEvent.ShowSortBottomSheet) },
-                            shape = CircleShape,
-                            color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                            modifier = Modifier.size(40.dp)
-                        ) {
-                            Box(
-                                contentAlignment = Alignment.Center,
-                                modifier = Modifier.fillMaxSize()
-                            ) {
-                                Icon(
-                                    imageVector = TablerIcons.Outlined.AdjustmentsHorizontal,
-                                    contentDescription = stringResource(Res.string.filter_menu),
-                                    tint = MaterialTheme.colorScheme.onSurface
-                                )
-                            }
-                        }
+                            position = TopBarButtonPosition.Trailing
+                        )
                     }
                 }
             )

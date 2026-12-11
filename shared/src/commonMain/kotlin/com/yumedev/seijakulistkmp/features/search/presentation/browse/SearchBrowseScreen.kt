@@ -10,7 +10,6 @@ import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -27,7 +26,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -37,6 +35,9 @@ import cafe.adriel.voyager.core.screen.ScreenKey
 import cafe.adriel.voyager.core.screen.uniqueScreenKey
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
+import com.yumedev.seijakulistkmp.ui.components.TopBarButton
+import com.yumedev.seijakulistkmp.ui.components.TopBarButtonPosition
+import com.yumedev.seijakulistkmp.ui.components.TopBarIconButton
 import com.yumedev.seijakulistkmp.core.domain.model.MediaType
 import com.yumedev.seijakulistkmp.core.utils.rememberToastManager
 import com.yumedev.seijakulistkmp.features.character.presentation.CharacterScreen
@@ -173,9 +174,12 @@ class SearchBrowseScreen(
                         title = title,
                         scrollBehavior = scrollBehavior,
                         navigationIcon = {
-                            IconButton(onClick = { navigator.pop() }) {
-                                Icon(TablerIcons.Outlined.ArrowLeft, contentDescription = stringResource(Res.string.search_back))
-                            }
+                            TopBarIconButton(
+                                icon = TablerIcons.Outlined.ArrowLeft,
+                                contentDescription = stringResource(Res.string.search_back),
+                                onClick = { navigator.pop() },
+                                modifier = Modifier.padding(start = 4.dp)
+                            )
                         },
                         actions = {
                             if (supportsFilters) {
@@ -185,12 +189,13 @@ class SearchBrowseScreen(
                                 } else {
                                     stringResource(Res.string.search_filters)
                                 }
-                                IconButton(
+                                TopBarButton(
                                     onClick = { showFilters = true },
-                                    modifier = Modifier.semantics { contentDescription = filtersLabel }
+                                    position = TopBarButtonPosition.Single,
+                                    modifier = Modifier.padding(end = 4.dp)
                                 ) {
                                     BadgedBox(badge = { if (activeCount > 0) Badge { Text("$activeCount") } }) {
-                                        Icon(TablerIcons.Outlined.AdjustmentsHorizontal, contentDescription = null)
+                                        Icon(TablerIcons.Outlined.AdjustmentsHorizontal, contentDescription = filtersLabel)
                                     }
                                 }
                             }

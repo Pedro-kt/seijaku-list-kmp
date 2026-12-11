@@ -14,6 +14,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
+import com.yumedev.seijakulistkmp.ui.components.TopBarIconButton
 import com.yumedev.seijakulistkmp.features.detail.domain.model.MediaType
 import com.yumedev.seijakulistkmp.features.detail.presentation.DetailScreen
 import com.yumedev.seijakulistkmp.features.home.domain.model.SectionType
@@ -87,12 +88,12 @@ fun SectionListScreenContent(
                 title = title,
                 scrollBehavior = scrollBehavior,
                 navigationIcon = {
-                    IconButton(onClick = onBackClick) {
-                        Icon(
-                            imageVector = TablerIcons.Outlined.ArrowLeft,
-                            contentDescription = "Back"
-                        )
-                    }
+                    TopBarIconButton(
+                        icon = TablerIcons.Outlined.ArrowLeft,
+                        contentDescription = "Back",
+                        onClick = onBackClick,
+                        modifier = Modifier.padding(start = 4.dp)
+                    )
                 }
             )
         }

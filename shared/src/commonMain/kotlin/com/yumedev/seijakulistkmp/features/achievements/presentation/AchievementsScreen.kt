@@ -26,7 +26,6 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -56,6 +55,7 @@ import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
+import com.yumedev.seijakulistkmp.ui.components.TopBarIconButton
 import com.yumedev.seijakulistkmp.core.utils.LocalReduceMotion
 import com.yumedev.seijakulistkmp.features.achievements.presentation.components.AchievementCard
 import com.yumedev.seijakulistkmp.features.achievements.presentation.components.AchievementDetailSheet
@@ -124,12 +124,12 @@ class AchievementsScreen : Screen {
                     title = stringResource(Res.string.achievements_title),
                     scrollBehavior = scrollBehavior,
                     navigationIcon = {
-                        IconButton(onClick = { navigator.pop() }) {
-                            Icon(
-                                imageVector = TablerIcons.Outlined.ArrowLeft,
-                                contentDescription = stringResource(Res.string.achievements_back)
-                            )
-                        }
+                        TopBarIconButton(
+                            icon = TablerIcons.Outlined.ArrowLeft,
+                            contentDescription = stringResource(Res.string.achievements_back),
+                            onClick = { navigator.pop() },
+                            modifier = Modifier.padding(start = 4.dp)
+                        )
                     },
                     containerColor = MaterialTheme.colorScheme.background,
                     contentColor = MaterialTheme.colorScheme.onBackground,
