@@ -10,6 +10,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -37,6 +38,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import com.yumedev.seijakulistkmp.ui.components.CollapsingTopBar
 import com.yumedev.seijakulistkmp.ui.components.ExpressiveScrollbar
+import com.yumedev.seijakulistkmp.ui.components.topFadingEdge
 import com.yumedev.seijakulistkmp.features.tracking.presentation.components.scrollbarLabel
 import com.yumedev.seijakulistkmp.features.tracking.presentation.components.rememberMonthNames
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListSortOption
@@ -474,10 +476,16 @@ private fun AnimeListContent(
     when (cardType) {
         MediaListCardType.Compact -> {
             val listState = rememberLazyListState()
+            val edgeFade by animateFloatAsState(
+                targetValue = if (listState.canScrollBackward) 1f else 0f,
+                animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec()
+            )
             Box(modifier = Modifier.fillMaxSize()) {
                 LazyColumn(
                     state = listState,
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .topFadingEdge { edgeFade },
                     contentPadding = PaddingValues(top = responsive.largePadding, bottom = 20.dp),
                     verticalArrangement = Arrangement.spacedBy(0.dp)
                 ) {
@@ -516,11 +524,17 @@ private fun AnimeListContent(
         }
         MediaListCardType.Grid -> {
             val gridState = rememberLazyGridState()
+            val edgeFade by animateFloatAsState(
+                targetValue = if (gridState.canScrollBackward) 1f else 0f,
+                animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec()
+            )
             Box(modifier = Modifier.fillMaxSize()) {
                 LazyVerticalGrid(
                     state = gridState,
                     columns = GridCells.Fixed(3),
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .topFadingEdge { edgeFade },
                     contentPadding = PaddingValues(start = responsive.horizontalPadding, end = responsive.horizontalPadding, top = responsive.largePadding, bottom = 20.dp),
                     horizontalArrangement = Arrangement.spacedBy(responsive.mediumPadding),
                     verticalArrangement = Arrangement.spacedBy(responsive.mediumPadding)
