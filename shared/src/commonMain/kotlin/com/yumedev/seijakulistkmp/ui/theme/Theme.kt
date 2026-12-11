@@ -3,9 +3,11 @@ package com.yumedev.seijakulistkmp.ui.theme
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MotionScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
+import com.yumedev.seijakulistkmp.core.utils.LocalReduceMotion
 import com.yumedev.seijakulistkmp.features.settings.domain.model.ThemeVariant
 import com.yumedev.seijakulistkmp.ui.theme.colors.AizomeColors
 import com.yumedev.seijakulistkmp.ui.theme.colors.LavenderColors
@@ -36,6 +38,7 @@ private fun getThemeColors(variant: ThemeVariant): ThemeColors {
 fun SeijakuTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     themeVariant: ThemeVariant = ThemeVariant.SUMI,
+    reduceMotion: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val themeColors = getThemeColors(themeVariant)
@@ -45,9 +48,11 @@ fun SeijakuTheme(
     CompositionLocalProvider(
         LocalExpressiveShapes provides expressiveShapes,
         LocalStatusColors provides statusColors,
+        LocalReduceMotion provides reduceMotion,
     ) {
         MaterialTheme(
             colorScheme = colorScheme,
+            motionScheme = if (reduceMotion) MotionScheme.standard() else MotionScheme.expressive(),
             typography = SeijakuTypography(),
             shapes = material3Shapes,
             content = content,
