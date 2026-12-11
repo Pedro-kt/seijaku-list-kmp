@@ -1,5 +1,6 @@
 package com.yumedev.seijakulistkmp.features.profile.presentation.components
 
+import com.yumedev.seijakulistkmp.ui.theme.SmoothCornerShape
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,7 +16,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -36,7 +36,7 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListEntry
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListStatus
-import com.yumedev.seijakulistkmp.features.tracking.presentation.components.ExpressiveFilterChip
+import com.yumedev.seijakulistkmp.ui.components.ExpressiveFilterChip
 import org.jetbrains.compose.resources.stringResource
 import seijakulistkmp.shared.generated.resources.Res
 import seijakulistkmp.shared.generated.resources.all
@@ -166,7 +166,7 @@ private fun MediaSelectorItem(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(responsive.mediumSpacing))
+            .clip(SmoothCornerShape(responsive.mediumSpacing))
             .clickable(onClick = onClick)
             .padding(responsive.mediumSpacing),
         horizontalArrangement = Arrangement.spacedBy(responsive.mediumPadding),
@@ -178,7 +178,7 @@ private fun MediaSelectorItem(
                 contentDescription = null,
                 modifier = Modifier
                     .size(width = responsive.cardWidth * 0.5f, height = responsive.cardImageHeight * 0.6f)
-                    .clip(RoundedCornerShape(responsive.smallSpacing)),
+                    .clip(SmoothCornerShape(responsive.smallSpacing)),
                 contentScale = ContentScale.Crop
             )
         } ?: Spacer(modifier = Modifier.size(width = responsive.cardWidth * 0.5f, height = responsive.cardImageHeight * 0.6f))

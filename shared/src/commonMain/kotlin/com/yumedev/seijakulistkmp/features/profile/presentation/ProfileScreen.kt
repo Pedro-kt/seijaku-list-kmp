@@ -1,5 +1,6 @@
 package com.yumedev.seijakulistkmp.features.profile.presentation
 
+import com.yumedev.seijakulistkmp.ui.theme.SmoothCornerShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -21,7 +22,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -59,6 +59,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -134,6 +141,9 @@ import seijakulistkmp.shared.generated.resources.settings
 import kotlin.math.roundToInt
 import com.yumedev.seijakulistkmp.ui.theme.ResponsiveTheme
 import seijakulistkmp.shared.generated.resources.error_image_pick_failed
+
+private val ProfileTopBarHeight = 56.dp
+private val ProfileTitleFadeRange = 24.dp
 
 @Composable
 private fun ProfileError.toStringResource(): String {
@@ -408,6 +418,17 @@ fun ProfileContent(
     val maxScroll = 200f
     val scrollAlpha = (scrollOffset / maxScroll).coerceIn(0f, 1f)
 
+    val density = LocalDensity.current
+    val statusBarTopPx = WindowInsets.statusBars.getTop(density)
+    var bannerHeightPx by remember { mutableIntStateOf(0) }
+    var heroHeightPx by remember { mutableIntStateOf(0) }
+    val titleFadeRangePx = with(density) { ProfileTitleFadeRange.toPx() }
+    val barHeightPx = statusBarTopPx + with(density) { ProfileTopBarHeight.toPx() }
+    val titleThresholdPx = (bannerHeightPx + heroHeightPx - barHeightPx).coerceAtLeast(0f)
+    val titleAlpha = if (heroHeightPx == 0) 0f else {
+        ((scrollOffset - titleThresholdPx + titleFadeRangePx) / titleFadeRangePx).coerceIn(0f, 1f)
+    }
+
     Box(modifier = modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
@@ -418,7 +439,9 @@ fun ProfileContent(
             ProfileBannerBackground(
                 banner = profile.banner,
                 alpha = 1f - scrollAlpha,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .onSizeChanged { bannerHeightPx = it.height }
             )
         ProfileHeroSection(
             profile = profile,
@@ -430,7 +453,9 @@ fun ProfileContent(
             onAvatarClick = onAvatarClick,
             onRemoveAvatar = onRemoveAvatar,
             onAchievementsClick = onAchievementsClick,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .onSizeChanged { heroHeightPx = it.height },
         )
 
         PrimaryTabRow(
@@ -538,6 +563,8 @@ fun ProfileContent(
         }
 
         ProfileTopAppBar(
+            title = profile.name,
+            titleAlpha = titleAlpha,
             onEditClick = onEditProfile,
             onSettingsClick = onSettingsClick,
             backgroundAlpha = scrollAlpha,
@@ -627,6 +654,8 @@ private fun BoxScope.BannerGradientPlaceholder(alpha: Float) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ProfileTopAppBar(
+    title: String,
+    titleAlpha: Float,
     onEditClick: () -> Unit,
     onSettingsClick: () -> Unit,
     backgroundAlpha: Float,
@@ -637,18 +666,33 @@ private fun ProfileTopAppBar(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surface.copy(alpha = backgroundAlpha))
+            .background(MaterialTheme.colorScheme.surfaceContainer.copy(alpha = backgroundAlpha))
     ) {
         Spacer(modifier = Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
 
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(56.dp)
+                .height(ProfileTopBarHeight)
                 .padding(horizontal = responsive.horizontalPadding),
-            horizontalArrangement = Arrangement.End,
             verticalAlignment = Alignment.CenterVertically
         ) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleLarge,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier
+                .weight(1f)
+                .graphicsLayer { alpha = titleAlpha }
+                .then(
+                    if (titleAlpha > 0f) Modifier.semantics { heading() }
+                    else Modifier.clearAndSetSemantics {}
+                )
+        )
+
+        Spacer(modifier = Modifier.width(responsive.smallSpacing))
+
         Surface(
             onClick = onEditClick,
             shape = CircleShape,
@@ -890,7 +934,7 @@ fun ProfileHeroSection(
                     colors = CardDefaults.cardColors(
                         containerColor = MaterialTheme.colorScheme.secondaryContainer,
                     ),
-                    shape = RoundedCornerShape(responsive.smallSpacing),
+                    shape = SmoothCornerShape(responsive.smallSpacing),
                 ) {
                     Text(
                         text = stringResource(Res.string.profile_local_badge),
@@ -972,7 +1016,7 @@ fun StatCard(
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
         ),
-        shape = RoundedCornerShape(responsive.cornerRadius),
+        shape = SmoothCornerShape(responsive.cornerRadius),
     ) {
         Column(
             modifier = Modifier
@@ -1062,7 +1106,7 @@ fun DistributionItem(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(responsive.smallPadding)
-                .clip(RoundedCornerShape(responsive.smallPadding / 2)),
+                .clip(SmoothCornerShape(responsive.smallPadding / 2)),
             color = MaterialTheme.colorScheme.primary,
             trackColor = MaterialTheme.colorScheme.surfaceVariant,
         )
@@ -1118,7 +1162,7 @@ fun EditProfileBottomSheet(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(120.dp)
-                    .clip(RoundedCornerShape(responsive.cornerRadius))
+                    .clip(SmoothCornerShape(responsive.cornerRadius))
                     .clickable {
                         if (profile.banner != null) {
                             showBannerMenu = true
@@ -1213,7 +1257,7 @@ fun EditProfileBottomSheet(
                 },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
-                shape = RoundedCornerShape(responsive.cornerRadius),
+                shape = SmoothCornerShape(responsive.cornerRadius),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = MaterialTheme.colorScheme.primary,
                     unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f),
@@ -1227,7 +1271,7 @@ fun EditProfileBottomSheet(
                 modifier = Modifier.fillMaxWidth(),
                 minLines = 3,
                 maxLines = 5,
-                shape = RoundedCornerShape(responsive.cornerRadius),
+                shape = SmoothCornerShape(responsive.cornerRadius),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = MaterialTheme.colorScheme.primary,
                     unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f),
@@ -1243,7 +1287,7 @@ fun EditProfileBottomSheet(
                 OutlinedButton(
                     onClick = onDismiss,
                     modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(responsive.cornerRadius),
+                    shape = SmoothCornerShape(responsive.cornerRadius),
                 ) {
                     Text(
                         text = stringResource(Res.string.profile_cancel_button),
@@ -1260,7 +1304,7 @@ fun EditProfileBottomSheet(
                     },
                     modifier = Modifier.weight(1f),
                     enabled = name.isNotBlank(),
-                    shape = RoundedCornerShape(responsive.cornerRadius),
+                    shape = SmoothCornerShape(responsive.cornerRadius),
                 ) {
                     Text(
                         text = stringResource(Res.string.profile_save_button),

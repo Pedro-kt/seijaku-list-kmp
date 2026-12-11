@@ -21,13 +21,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import com.yumedev.seijakulistkmp.core.haptics.LocalAppHaptics
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListEntry
 import org.jetbrains.compose.resources.stringResource
 import seijakulistkmp.shared.generated.resources.Res
@@ -46,7 +45,7 @@ fun ProfileTopFavoritesSection(
     modifier: Modifier = Modifier
 ) {
     val responsive = ResponsiveTheme.values
-    val haptic = LocalHapticFeedback.current
+    val haptics = LocalAppHaptics.current
     var draggedPosition by remember { mutableStateOf<Int?>(null) }
     var dragOffset by remember { mutableStateOf(Offset.Zero) }
     var targetPosition by remember { mutableStateOf<Int?>(null) }
@@ -97,10 +96,10 @@ fun ProfileTopFavoritesSection(
                         }
                         .then(
                             if (favoriteAtPosition != null) {
-                                Modifier.pointerInput(position) {
+                                Modifier.pointerInput(position, haptics) {
                                     detectDragGesturesAfterLongPress(
                                         onDragStart = {
-                                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                            haptics.longPress()
                                             draggedPosition = position
                                             dragOffset = Offset.Zero
                                         },
@@ -114,7 +113,7 @@ fun ProfileTopFavoritesSection(
 
                                             if (newTargetPosition != targetPosition) {
                                                 targetPosition = newTargetPosition
-                                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                                haptics.tick()
                                             }
                                         },
                                         onDragEnd = {
