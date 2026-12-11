@@ -21,54 +21,54 @@ data class ExpressiveShapes(
 )
 
 val expressiveShapes = ExpressiveShapes(
-    small = RoundedCornerShape(8.dp),
+    small = SmoothShapes.corner8,
 
-    medium = RoundedCornerShape(
+    medium = SmoothCornerShape(
         topStart = 16.dp,
         topEnd = 4.dp,
         bottomStart = 4.dp,
         bottomEnd = 16.dp
     ),
 
-    large = RoundedCornerShape(
+    large = SmoothCornerShape(
         topStart = 24.dp,
         topEnd = 8.dp,
         bottomStart = 8.dp,
         bottomEnd = 24.dp
     ),
 
-    extraLarge = RoundedCornerShape(
+    extraLarge = SmoothCornerShape(
         topStart = 32.dp,
         topEnd = 12.dp,
         bottomStart = 12.dp,
         bottomEnd = 32.dp
     ),
 
-    cardAsymmetric = RoundedCornerShape(
+    cardAsymmetric = SmoothCornerShape(
         topStart = 18.dp,
         topEnd = 6.dp,
         bottomStart = 6.dp,
         bottomEnd = 18.dp
     ),
 
-    cardSymmetric = RoundedCornerShape(16.dp),
+    cardSymmetric = SmoothShapes.corner16,
 
-    buttonPrimary = RoundedCornerShape(
+    buttonPrimary = SmoothCornerShape(
         topStart = 16.dp,
         topEnd = 16.dp,
         bottomStart = 4.dp,
         bottomEnd = 16.dp
     ),
 
-    buttonSecondary = RoundedCornerShape(12.dp),
+    buttonSecondary = SmoothShapes.corner12,
 
     chip = RoundedCornerShape(100.dp),
 
     badge = RoundedCornerShape(100.dp),
 
-    searchBar = RoundedCornerShape(28.dp),
+    searchBar = SmoothShapes.corner28,
 
-    bottomSheet = RoundedCornerShape(
+    bottomSheet = SmoothCornerShape(
         topStart = 28.dp,
         topEnd = 28.dp,
         bottomStart = 0.dp,
@@ -77,9 +77,9 @@ val expressiveShapes = ExpressiveShapes(
 )
 
 val material3Shapes = Shapes(
-    extraSmall = RoundedCornerShape(4.dp),
-    small = RoundedCornerShape(8.dp),
-    medium = RoundedCornerShape(12.dp),
-    large = RoundedCornerShape(16.dp),
-    extraLarge = RoundedCornerShape(28.dp),
+    extraSmall = SmoothShapes.corner4,
+    small = SmoothShapes.corner8,
+    medium = SmoothShapes.corner12,
+    large = SmoothShapes.corner16,
+    extraLarge = SmoothShapes.corner28,
 )
