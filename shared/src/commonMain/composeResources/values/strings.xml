@@ -418,6 +418,7 @@
     <string name="list_action_start">Start</string>
     <string name="list_action_complete">Mark as completed</string>
     <string name="list_increase">Increase</string>
+    <string name="list_suggest_completed">Mark as completed</string>
     <string name="list_your_score">Your score</string>
     <string name="list_not_scored">Not scored</string>
     <string name="list_note">Note</string>

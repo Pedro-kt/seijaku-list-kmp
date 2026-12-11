@@ -415,6 +415,7 @@
     <string name="list_action_start">Empezar</string>
     <string name="list_action_complete">Marcar como completado</string>
     <string name="list_increase">Aumentar</string>
+    <string name="list_suggest_completed">Marcar como completado</string>
     <string name="list_your_score">Tu score</string>
     <string name="list_not_scored">Sin puntuar</string>
     <string name="list_note">Nota</string>
