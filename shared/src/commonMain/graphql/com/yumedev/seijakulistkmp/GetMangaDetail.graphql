@@ -10,7 +10,6 @@ query GetMangaDetail($id: Int!) {
         coverImage {
             extraLarge
             large
-            medium
             color
         }
         bannerImage
@@ -30,6 +29,7 @@ query GetMangaDetail($id: Int!) {
         chapters
         volumes
         source
+        countryOfOrigin
         averageScore
         meanScore
         popularity
@@ -38,12 +38,17 @@ query GetMangaDetail($id: Int!) {
             rank
             type
             allTime
+            season
+            year
         }
         genres
         tags {
             id
             name
             rank
+            isMediaSpoiler
+            isGeneralSpoiler
+            isAdult
         }
         staff(page: 1, perPage: 10) {
             edges {
@@ -63,7 +68,6 @@ query GetMangaDetail($id: Int!) {
                     id
                     name {
                         full
-                        native
                     }
                     image {
                         large
@@ -79,12 +83,15 @@ query GetMangaDetail($id: Int!) {
                     id
                     title {
                         romaji
+                        english
                     }
                     coverImage {
+                        large
                         medium
                     }
                     type
                     format
+                    status
                 }
                 relationType
             }
@@ -101,17 +108,21 @@ query GetMangaDetail($id: Int!) {
             notes
             isDisabled
         }
-        recommendations(page: 1, perPage: 5) {
+        recommendations(page: 1, perPage: 10, sort: RATING_DESC) {
             edges {
                 node {
                     mediaRecommendation {
                         id
                         title {
                             romaji
+                            english
                         }
                         coverImage {
+                            large
                             medium
                         }
+                        type
+                        format
                     }
                 }
             }
