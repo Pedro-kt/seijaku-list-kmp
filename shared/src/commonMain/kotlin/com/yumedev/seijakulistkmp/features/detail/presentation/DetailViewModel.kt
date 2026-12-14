@@ -5,11 +5,15 @@ import androidx.lifecycle.viewModelScope
 import com.yumedev.seijakulistkmp.core.common.ApplicationScope
 import com.yumedev.seijakulistkmp.core.domain.model.Result
 import com.yumedev.seijakulistkmp.core.error.ErrorMapper
-import com.yumedev.seijakulistkmp.features.detail.domain.model.Episode
+import com.yumedev.seijakulistkmp.core.network.ConnectivityObserver
+import com.yumedev.seijakulistkmp.features.detail.domain.model.FavoriteEpisode
+import com.yumedev.seijakulistkmp.features.detail.domain.model.MediaDetail
+import com.yumedev.seijakulistkmp.features.detail.presentation.utils.EpisodeFavorites
 import com.yumedev.seijakulistkmp.features.detail.domain.model.MediaType
-import com.yumedev.seijakulistkmp.features.detail.domain.usecase.GetAnimeDetailUseCase
-import com.yumedev.seijakulistkmp.features.detail.domain.usecase.GetMangaDetailUseCase
 import com.yumedev.seijakulistkmp.features.detail.domain.usecase.ObserveFavoriteEpisodesByMediaUseCase
+import com.yumedev.seijakulistkmp.features.detail.domain.usecase.ObserveFavoriteMediaUseCase
+import com.yumedev.seijakulistkmp.features.detail.domain.usecase.ObserveMediaDetailUseCase
+import com.yumedev.seijakulistkmp.features.detail.domain.usecase.SetFavoriteMediaUseCase
 import com.yumedev.seijakulistkmp.features.detail.domain.usecase.ToggleFavoriteEpisodeUseCase
 import com.yumedev.seijakulistkmp.features.auth.domain.usecase.GetCurrentUserUseCase
 import com.yumedev.seijakulistkmp.features.detail.presentation.utils.toCore
@@ -41,7 +45,11 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
@@ -49,8 +57,10 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class DetailViewModel(
-    private val getAnimeDetailUseCase: GetAnimeDetailUseCase,
-    private val getMangaDetailUseCase: GetMangaDetailUseCase,
+    private val observeMediaDetailUseCase: ObserveMediaDetailUseCase,
+    private val observeFavoriteMediaUseCase: ObserveFavoriteMediaUseCase,
+    private val setFavoriteMediaUseCase: SetFavoriteMediaUseCase,
+    private val connectivityObserver: ConnectivityObserver,
     private val addToListUseCase: AddToListUseCase,
     private val updateListEntryUseCase: UpdateListEntryUseCase,
     private val removeFromListUseCase: RemoveFromListUseCase,
@@ -70,8 +80,27 @@ class DetailViewModel(
     private val _events = Channel<DetailEvent>(Channel.BUFFERED)
     val events: Flow<DetailEvent> = _events.receiveAsFlow()
 
+    private val loadController = DetailLoadController(
+        scope = viewModelScope,
+        observeDetail = { id, type -> observeMediaDetailUseCase(id, type) },
+        isOnline = connectivityObserver.isOnline
+    )
+
+    val nowSeconds: StateFlow<Long> = flow {
+        while (true) {
+            emit(Clock.System.now().epochSeconds)
+            delay(CLOCK_TICK_MS)
+        }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), Clock.System.now().epochSeconds)
+
+    private val favoriteEpisodes = MutableStateFlow<List<FavoriteEpisode>>(emptyList())
+    private val isTitleFavorite = MutableStateFlow(false)
+    private val knownInList = MutableStateFlow(false)
+    private var loadStarted = false
+
     private var observeListEntryJob: Job? = null
     private var observeFavoriteEpisodesJob: Job? = null
+    private var observeTitleFavoriteJob: Job? = null
     private var currentMediaId: Int? = null
     private var progressConfirmJob: Job? = null
     private var latestReleasedRefreshJob: Job? = null
@@ -100,59 +129,89 @@ class DetailViewModel(
     }
 
     fun loadMediaDetail(id: Int, type: MediaType) {
+        if (loadStarted) return
+        loadStarted = true
+
+        observeListEntry(id, type)
+        observeFavoriteEpisodes(id)
+        observeTitleFavorite(id, type)
+
         viewModelScope.launch {
-            _state.update { it.copy(isLoading = true, error = null) }
-
-            val result = when (type) {
-                MediaType.ANIME -> getAnimeDetailUseCase(id)
-                MediaType.MANGA -> getMangaDetailUseCase(id)
-            }
-
-            result.onSuccess { mediaDetail ->
-                val isInList = checkInListUseCase(id, type.toCore())
-
+            knownInList.value = knownInList.value || checkInListUseCase(id, type.toCore())
+            combine(
+                loadController.state,
+                favoriteEpisodes,
+                isTitleFavorite,
+                knownInList
+            ) { load, favoriteEpisodes, titleFavorite, inList ->
+                val detail = load.detail?.let { decorate(it, favoriteEpisodes, titleFavorite, inList) }
+                load to detail
+            }.collect { (load, detail) ->
+                val previousDetail = _state.value.mediaDetail
                 _state.update {
                     it.copy(
-                        mediaDetail = mediaDetail.copy(isInList = isInList),
-                        isLoading = false,
-                        error = null
+                        mediaDetail = detail,
+                        isLoading = load.isLoading,
+                        isStale = load.isStale,
+                        error = load.error?.let { error -> ErrorMapper.mapToErrorType(error) }
                     )
                 }
-                refreshLatestReleased()
-
-                if (isInList) {
-                    val entryResult = getListEntryUseCase(id, type.toCore())
-                    entryResult.onSuccess { existingEntry ->
-                        if (existingEntry != null && existingEntry.mediaStatus != mediaDetail.status) {
-                            entryWriteMutex.withLock {
-                                updateListEntryUseCase(
-                                    mediaId = id,
-                                    mediaType = type.toCore(),
-                                    mediaStatus = mediaDetail.status
-                                )
-                            }
-                        }
-                    }
-                }
-
-                observeListEntry(id, type)
-                observeFavoriteEpisodes(id)
-            }.onFailure { exception ->
-                val errorType = ErrorMapper.mapToErrorType(exception)
-                _state.update {
-                    it.copy(
-                        isLoading = false,
-                        error = errorType
-                    )
+                val airingChanged = detail?.nextAiringEpisode != previousDetail?.nextAiringEpisode
+                if (detail != null && (previousDetail == null || airingChanged)) {
+                    refreshLatestReleased()
                 }
             }
         }
+
+        loadController.freshDetails
+            .onEach { fresh -> syncCachedMediaStatus(fresh) }
+            .launchIn(viewModelScope)
+
+        loadController.load(id, type)
+    }
+
+    private fun decorate(
+        detail: MediaDetail,
+        favorites: List<FavoriteEpisode>,
+        titleFavorite: Boolean,
+        inList: Boolean
+    ): MediaDetail {
+        val episodes = detail.episodeList.mapIndexed { index, episode ->
+            val key = EpisodeFavorites.key(episode.number, index)
+            episode.copy(isFavorite = EpisodeFavorites.find(favorites, key, episode.title) != null)
+        }
+        return detail.copy(
+            episodeList = episodes,
+            isFavorite = titleFavorite,
+            isInList = inList || detail.isInList
+        )
+    }
+
+    private suspend fun syncCachedMediaStatus(fresh: MediaDetail) {
+        val mediaType = fresh.type.toCore()
+        val existingEntry = getListEntryUseCase(fresh.id, mediaType).getOrNull() ?: return
+        if (existingEntry.mediaStatus == fresh.status) return
+        entryWriteMutex.withLock {
+            updateListEntryUseCase(
+                mediaId = fresh.id,
+                mediaType = mediaType,
+                mediaStatus = fresh.status
+            )
+        }
+    }
+
+    private fun observeTitleFavorite(id: Int, type: MediaType) {
+        observeTitleFavoriteJob?.cancel()
+        observeTitleFavoriteJob = observeFavoriteMediaUseCase(id, type)
+            .onEach { isTitleFavorite.value = it }
+            .launchIn(viewModelScope)
     }
 
     private fun observeListEntry(id: Int, type: MediaType) {
         observeListEntryJob?.cancel()
         observeListEntryJob = getListEntryUseCase.observe(id, type.toCore())
             .onEach { entry ->
+                knownInList.value = entry != null
                 _state.update { currentState ->
                     currentState.copy(
                         listEntry = entry,
@@ -171,33 +230,26 @@ class DetailViewModel(
             observeFavoriteEpisodesJob = observeFavoriteEpisodesByMediaUseCase(
                 userId = userId,
                 mediaId = mediaId
-            ).onEach { favoriteEpisodes ->
-                _state.update { currentState ->
-                    val updatedMediaDetail = currentState.mediaDetail?.let { detail ->
-                        val updatedEpisodes = detail.episodes_list?.map { episode ->
-                            episode.copy(
-                                isFavorite = favoriteEpisodes.any { it.episodeNumber == episode.number }
-                            )
-                        }
-                        detail.copy(episodes_list = updatedEpisodes)
-                    }
-                    currentState.copy(mediaDetail = updatedMediaDetail)
-                }
+            ).onEach { favorites ->
+                favoriteEpisodes.value = favorites
             }.launchIn(viewModelScope)
         }
     }
 
     fun retry(id: Int, type: MediaType) {
-        loadMediaDetail(id, type)
+        if (!loadStarted) {
+            loadMediaDetail(id, type)
+        } else {
+            loadController.retry()
+        }
     }
 
     fun toggleFavorite() {
-        _state.update { currentState ->
-            currentState.copy(
-                mediaDetail = currentState.mediaDetail?.copy(
-                    isFavorite = !currentState.mediaDetail.isFavorite
-                )
-            )
+        val detail = _state.value.mediaDetail ?: return
+        val favorite = !isTitleFavorite.value
+        isTitleFavorite.value = favorite
+        applicationScope.launch {
+            setFavoriteMediaUseCase(detail.id, detail.type, favorite)
         }
     }
 
@@ -205,12 +257,13 @@ class DetailViewModel(
         viewModelScope.launch {
             val currentDetail = _state.value.mediaDetail ?: return@launch
             val userId = getUserId()
+            val existing = EpisodeFavorites.find(favoriteEpisodes.value, episodeNumber, episodeTitle)
 
             toggleFavoriteEpisodeUseCase(
                 userId = userId,
                 mediaId = currentDetail.id,
-                episodeNumber = episodeNumber,
-                episodeTitle = episodeTitle,
+                episodeNumber = existing?.episodeNumber ?: episodeNumber,
+                episodeTitle = existing?.episodeTitle ?: episodeTitle,
                 thumbnailUrl = thumbnailUrl
             )
         }
@@ -314,6 +367,7 @@ class DetailViewModel(
 
             when (result) {
                 is Result.Success -> {
+                    knownInList.value = true
                     _state.update { currentState ->
                         currentState.copy(
                             mediaDetail = currentState.mediaDetail?.copy(
@@ -512,20 +566,20 @@ class DetailViewModel(
             return
         }
         val nextAiring = detail.nextAiringEpisode
-        val nowSeconds = Clock.System.now().epochSeconds
+        val currentSeconds = Clock.System.now().epochSeconds
         val latest = MediaListValidator.latestReleasedEpisode(
             nextEpisode = nextAiring?.episode,
             nextAiringAtSeconds = nextAiring?.airingAt,
             total = detail.episodes,
             mediaStatus = detail.status,
-            nowSeconds = nowSeconds
+            nowSeconds = currentSeconds
         )
         _state.update { it.copy(latestReleased = latest) }
 
         val airingAt = nextAiring?.airingAt ?: return
-        if (airingAt <= nowSeconds) return
+        if (airingAt <= currentSeconds) return
         latestReleasedRefreshJob = viewModelScope.launch {
-            delay((airingAt - nowSeconds) * 1000L)
+            delay((airingAt - currentSeconds) * 1000L)
             refreshLatestReleased()
         }
     }
@@ -673,5 +727,6 @@ class DetailViewModel(
 
     private companion object {
         const val PROGRESS_CONFIRM_DELAY_MS = 2500L
+        const val CLOCK_TICK_MS = 60_000L
     }
 }

@@ -1,8 +1,8 @@
 package com.yumedev.seijakulistkmp.features.auth.presentation.components
 
+import com.yumedev.seijakulistkmp.ui.theme.SmoothShapes
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -119,7 +119,7 @@ fun RegisterTab(
                 keyboardActions = KeyboardActions(
                     onNext = { focusManager.moveFocus(FocusDirection.Down) }
                 ),
-                shape = RoundedCornerShape(12.dp),
+                shape = SmoothShapes.corner12,
                 enabled = !state.isLoading
             )
             OutlinedTextField(
@@ -144,7 +144,7 @@ fun RegisterTab(
                 keyboardActions = KeyboardActions(
                     onNext = { focusManager.moveFocus(FocusDirection.Down) }
                 ),
-                shape = RoundedCornerShape(12.dp),
+                shape = SmoothShapes.corner12,
                 enabled = !state.isLoading
             )
 
@@ -188,7 +188,7 @@ fun RegisterTab(
                         )
                     }
                 },
-                shape = RoundedCornerShape(12.dp),
+                shape = SmoothShapes.corner12,
                 enabled = !state.isLoading
             )
 
@@ -235,7 +235,7 @@ fun RegisterTab(
                         )
                     }
                 },
-                shape = RoundedCornerShape(12.dp),
+                shape = SmoothShapes.corner12,
                 enabled = !state.isLoading
             )
 
@@ -270,7 +270,7 @@ fun RegisterTab(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(responsiveValues.buttonHeight),
-                shape = RoundedCornerShape(12.dp),
+                shape = SmoothShapes.corner12,
                 enabled = state.isRegisterFormValid && !state.isLoading
             ) {
                 if (state.isLoading) {

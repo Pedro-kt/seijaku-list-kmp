@@ -1,5 +1,6 @@
 package com.yumedev.seijakulistkmp.ui.components
 
+import com.yumedev.seijakulistkmp.ui.theme.SmoothCornerShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -7,7 +8,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentSize
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Tab
@@ -53,7 +53,7 @@ fun MediaTypeTabRow(
                         .height(responsive.smallPadding)
                         .background(
                             color = MaterialTheme.colorScheme.primary,
-                            shape = RoundedCornerShape(topStart = responsive.mediumPadding, topEnd = responsive.mediumPadding)
+                            shape = SmoothCornerShape(topStart = responsive.mediumPadding, topEnd = responsive.mediumPadding)
                         )
                 )
             }

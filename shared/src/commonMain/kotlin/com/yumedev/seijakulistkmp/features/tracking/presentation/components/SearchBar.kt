@@ -1,10 +1,12 @@
 package com.yumedev.seijakulistkmp.features.tracking.presentation.components
 
+import com.yumedev.seijakulistkmp.ui.theme.SmoothShapes
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -47,12 +49,18 @@ fun AnimatedSearchBar(
 
     AnimatedVisibility(
         visible = visible,
-        enter = slideInVertically(initialOffsetY = { -it }),
-        exit = slideOutVertically(targetOffsetY = { -it }),
+        enter = expandVertically(
+            animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
+            expandFrom = Alignment.Top
+        ) + fadeIn(animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec()),
+        exit = shrinkVertically(
+            animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
+            shrinkTowards = Alignment.Top
+        ) + fadeOut(animationSpec = MaterialTheme.motionScheme.fastEffectsSpec()),
         modifier = modifier
     ) {
         Surface(
-            shape = RoundedCornerShape(28.dp),
+            shape = SmoothShapes.corner28,
             color = MaterialTheme.colorScheme.surfaceVariant,
             tonalElevation = 2.dp,
             modifier = Modifier

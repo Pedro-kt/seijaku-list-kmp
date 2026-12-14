@@ -9,7 +9,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -32,7 +32,19 @@ import com.yumedev.seijakulistkmp.features.tracking.presentation.components.Anim
 import com.yumedev.seijakulistkmp.features.tracking.presentation.components.MediaListCardType
 import com.yumedev.seijakulistkmp.features.tracking.presentation.components.MediaListCard
 import com.yumedev.seijakulistkmp.features.tracking.presentation.components.SortBottomSheet
-import com.yumedev.seijakulistkmp.features.tracking.presentation.components.ExpressiveFilterChip
+import com.yumedev.seijakulistkmp.ui.components.ExpressiveFilterChip
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import com.yumedev.seijakulistkmp.ui.components.CollapsingTopBar
+import com.yumedev.seijakulistkmp.ui.components.ExpressiveScrollbar
+import com.yumedev.seijakulistkmp.ui.components.TopBarButtonGroup
+import com.yumedev.seijakulistkmp.ui.components.TopBarButtonPosition
+import com.yumedev.seijakulistkmp.ui.components.TopBarIconButton
+import com.yumedev.seijakulistkmp.ui.components.topFadingEdge
+import com.yumedev.seijakulistkmp.features.tracking.presentation.components.scrollbarLabel
+import com.yumedev.seijakulistkmp.features.tracking.presentation.components.rememberMonthNames
+import com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListSortOption
 import dev.seyfarth.tablericons.TablerIcons
 import dev.seyfarth.tablericons.outlined.AdjustmentsHorizontal
 import dev.seyfarth.tablericons.outlined.LayoutGrid
@@ -73,75 +85,40 @@ fun UserMangaListScreenContent(
     val snackbarHostState = remember { SnackbarHostState() }
     val focusManager = LocalFocusManager.current
 
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+
     Scaffold(
+        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         snackbarHost = { AppSnackbarHost(snackbarHostState) },
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(Res.string.my_manga_list)) },
+            CollapsingTopBar(
+                title = stringResource(Res.string.my_manga_list),
+                scrollBehavior = scrollBehavior,
                 actions = {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(responsive.smallPadding),
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.padding(end = responsive.mediumSpacing)
-                    ) {
-                        Surface(
+                    TopBarButtonGroup(modifier = Modifier.padding(end = responsive.mediumSpacing)) {
+                        TopBarIconButton(
+                            icon = TablerIcons.Outlined.Search,
+                            contentDescription = stringResource(Res.string.search),
                             onClick = { onEvent(UserMangaListEvent.ToggleSearch) },
-                            enabled = uiState.entries.isNotEmpty(),
-                            shape = CircleShape,
-                            color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                            modifier = Modifier.size(40.dp)
-                        ) {
-                            Box(
-                                contentAlignment = Alignment.Center,
-                                modifier = Modifier.fillMaxSize()
-                            ) {
-                                Icon(
-                                    imageVector = TablerIcons.Outlined.Search,
-                                    contentDescription = stringResource(Res.string.search),
-                                    tint = MaterialTheme.colorScheme.onSurface
-                                )
-                            }
-                        }
-
-                        Surface(
+                            position = TopBarButtonPosition.Leading,
+                            enabled = uiState.entries.isNotEmpty()
+                        )
+                        TopBarIconButton(
+                            icon = when (uiState.cardType) {
+                                MediaListCardType.Compact -> TablerIcons.Outlined.LayoutGrid
+                                MediaListCardType.Grid -> TablerIcons.Outlined.LayoutList
+                            },
+                            contentDescription = stringResource(Res.string.list_change_view),
                             onClick = { onEvent(UserMangaListEvent.ToggleCardType) },
-                            enabled = uiState.entries.isNotEmpty(),
-                            shape = CircleShape,
-                            color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                            modifier = Modifier.size(40.dp)
-                        ) {
-                            Box(
-                                contentAlignment = Alignment.Center,
-                                modifier = Modifier.fillMaxSize()
-                            ) {
-                                Icon(
-                                    imageVector = when (uiState.cardType) {
-                                        MediaListCardType.Compact -> TablerIcons.Outlined.LayoutGrid
-                                        MediaListCardType.Grid -> TablerIcons.Outlined.LayoutList
-                                    },
-                                    contentDescription = stringResource(Res.string.list_change_view),
-                                    tint = MaterialTheme.colorScheme.onSurface
-                                )
-                            }
-                        }
-
-                        Surface(
+                            position = TopBarButtonPosition.Middle,
+                            enabled = uiState.entries.isNotEmpty()
+                        )
+                        TopBarIconButton(
+                            icon = TablerIcons.Outlined.AdjustmentsHorizontal,
+                            contentDescription = stringResource(Res.string.filter_menu),
                             onClick = { onEvent(UserMangaListEvent.ShowSortBottomSheet) },
-                            shape = CircleShape,
-                            color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                            modifier = Modifier.size(40.dp)
-                        ) {
-                            Box(
-                                contentAlignment = Alignment.Center,
-                                modifier = Modifier.fillMaxSize()
-                            ) {
-                                Icon(
-                                    imageVector = TablerIcons.Outlined.AdjustmentsHorizontal,
-                                    contentDescription = stringResource(Res.string.filter_menu),
-                                    tint = MaterialTheme.colorScheme.onSurface
-                                )
-                            }
-                        }
+                            position = TopBarButtonPosition.Trailing
+                        )
                     }
                 }
             )
@@ -199,6 +176,7 @@ fun UserMangaListScreenContent(
                         MangaListContent(
                             entries = uiState.filteredEntries,
                             cardType = uiState.cardType,
+                            sortOption = uiState.sortBy,
                             onEvent = onEvent,
                             onNavigateToDetail = onNavigateToDetail
                         )
@@ -453,72 +431,106 @@ private fun EmptyState(
 private fun MangaListContent(
     entries: List<MediaListEntry>,
     cardType: MediaListCardType,
+    sortOption: MediaListSortOption,
     onEvent: (UserMangaListEvent) -> Unit,
     onNavigateToDetail: (Int) -> Unit
 ) {
     val responsive = ResponsiveTheme.values
+    val monthNames = rememberMonthNames()
     when (cardType) {
         MediaListCardType.Compact -> {
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(top = responsive.largePadding, bottom = 20.dp),
-                verticalArrangement = Arrangement.spacedBy(0.dp)
-            ) {
-                items(entries, key = { it.id }) { entry ->
-                    MediaListCard(
-                        entry = entry,
-                        cardType = cardType,
-                        onIncrementProgress = {
-                            onEvent(UserMangaListEvent.IncrementProgress(entry.mediaId))
-                        },
-                        onEditClick = {
-                            onEvent(UserMangaListEvent.EditEntry(entry))
-                        },
-                        onStatusChange = { newStatus ->
-                            onEvent(UserMangaListEvent.ChangeStatus(entry.mediaId, newStatus))
-                        },
-                        onDeleteClick = {
-                            onEvent(UserMangaListEvent.RemoveEntry(entry.mediaId))
-                        },
-                        onClick = {
-                            onNavigateToDetail(entry.mediaId)
-                        }
-                    )
-                    HorizontalDivider(
-                        modifier = Modifier.padding(horizontal = responsive.horizontalPadding)
-                    )
+            val listState = rememberLazyListState()
+            val edgeFade by animateFloatAsState(
+                targetValue = if (listState.canScrollBackward) 1f else 0f,
+                animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec()
+            )
+            Box(modifier = Modifier.fillMaxSize()) {
+                LazyColumn(
+                    state = listState,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .topFadingEdge { edgeFade },
+                    contentPadding = PaddingValues(top = responsive.largePadding, bottom = 20.dp),
+                    verticalArrangement = Arrangement.spacedBy(0.dp)
+                ) {
+                    items(entries, key = { it.id }) { entry ->
+                        MediaListCard(
+                            entry = entry,
+                            cardType = cardType,
+                            onIncrementProgress = {
+                                onEvent(UserMangaListEvent.IncrementProgress(entry.mediaId))
+                            },
+                            onEditClick = {
+                                onEvent(UserMangaListEvent.EditEntry(entry))
+                            },
+                            onStatusChange = { newStatus ->
+                                onEvent(UserMangaListEvent.ChangeStatus(entry.mediaId, newStatus))
+                            },
+                            onDeleteClick = {
+                                onEvent(UserMangaListEvent.RemoveEntry(entry.mediaId))
+                            },
+                            onClick = {
+                                onNavigateToDetail(entry.mediaId)
+                            }
+                        )
+                        HorizontalDivider(
+                            modifier = Modifier.padding(horizontal = responsive.horizontalPadding)
+                        )
+                    }
                 }
+                ExpressiveScrollbar(
+                    state = listState,
+                    labelFor = { index ->
+                        entries.getOrNull(index)?.let { scrollbarLabel(it, sortOption, monthNames) }
+                    }
+                )
             }
         }
         MediaListCardType.Grid -> {
-            LazyVerticalGrid(
-                columns = GridCells.Fixed(3),
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(start = responsive.horizontalPadding, end = responsive.horizontalPadding, top = responsive.largePadding, bottom = 20.dp),
-                horizontalArrangement = Arrangement.spacedBy(responsive.mediumPadding),
-                verticalArrangement = Arrangement.spacedBy(responsive.mediumPadding)
-            ) {
-                items(entries, key = { it.id }) { entry ->
-                    MediaListCard(
-                        entry = entry,
-                        cardType = cardType,
-                        onIncrementProgress = {
-                            onEvent(UserMangaListEvent.IncrementProgress(entry.mediaId))
-                        },
-                        onEditClick = {
-                            onEvent(UserMangaListEvent.EditEntry(entry))
-                        },
-                        onStatusChange = { newStatus ->
-                            onEvent(UserMangaListEvent.ChangeStatus(entry.mediaId, newStatus))
-                        },
-                        onDeleteClick = {
-                            onEvent(UserMangaListEvent.RemoveEntry(entry.mediaId))
-                        },
-                        onClick = {
-                            onNavigateToDetail(entry.mediaId)
-                        }
-                    )
+            val gridState = rememberLazyGridState()
+            val edgeFade by animateFloatAsState(
+                targetValue = if (gridState.canScrollBackward) 1f else 0f,
+                animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec()
+            )
+            Box(modifier = Modifier.fillMaxSize()) {
+                LazyVerticalGrid(
+                    state = gridState,
+                    columns = GridCells.Fixed(3),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .topFadingEdge { edgeFade },
+                    contentPadding = PaddingValues(start = responsive.horizontalPadding, end = responsive.horizontalPadding, top = responsive.largePadding, bottom = 20.dp),
+                    horizontalArrangement = Arrangement.spacedBy(responsive.mediumPadding),
+                    verticalArrangement = Arrangement.spacedBy(responsive.mediumPadding)
+                ) {
+                    items(entries, key = { it.id }) { entry ->
+                        MediaListCard(
+                            entry = entry,
+                            cardType = cardType,
+                            onIncrementProgress = {
+                                onEvent(UserMangaListEvent.IncrementProgress(entry.mediaId))
+                            },
+                            onEditClick = {
+                                onEvent(UserMangaListEvent.EditEntry(entry))
+                            },
+                            onStatusChange = { newStatus ->
+                                onEvent(UserMangaListEvent.ChangeStatus(entry.mediaId, newStatus))
+                            },
+                            onDeleteClick = {
+                                onEvent(UserMangaListEvent.RemoveEntry(entry.mediaId))
+                            },
+                            onClick = {
+                                onNavigateToDetail(entry.mediaId)
+                            }
+                        )
+                    }
                 }
+                ExpressiveScrollbar(
+                    state = gridState,
+                    labelFor = { index ->
+                        entries.getOrNull(index)?.let { scrollbarLabel(it, sortOption, monthNames) }
+                    }
+                )
             }
         }
     }

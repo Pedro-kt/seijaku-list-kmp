@@ -1,5 +1,6 @@
 package com.yumedev.seijakulistkmp.features.profile.presentation.components
 
+import com.yumedev.seijakulistkmp.ui.theme.SmoothCornerShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
@@ -42,7 +42,7 @@ fun FavoriteMediaCard(
         onClick = onClick,
         modifier = modifier
             .size(width = 105.dp, height = 150.dp),
-        shape = RoundedCornerShape(responsive.mediumPadding),
+        shape = SmoothCornerShape(responsive.mediumPadding),
         elevation = CardDefaults.cardElevation(
             defaultElevation = 2.dp
         )
@@ -76,7 +76,7 @@ fun FavoriteMediaCard(
                 modifier = Modifier
                     .padding(responsive.smallSpacing)
                     .align(Alignment.TopEnd),
-                shape = RoundedCornerShape(responsive.smallSpacing),
+                shape = SmoothCornerShape(responsive.smallSpacing),
                 color = MaterialTheme.colorScheme.primaryContainer
             ) {
                 Text(

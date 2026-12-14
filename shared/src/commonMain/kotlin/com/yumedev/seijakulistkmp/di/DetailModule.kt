@@ -1,9 +1,16 @@
 package com.yumedev.seijakulistkmp.di
 
+import com.yumedev.seijakulistkmp.features.detail.data.local.MediaDetailLocalDataSource
+import com.yumedev.seijakulistkmp.features.detail.data.local.RoomMediaDetailLocalDataSource
+import com.yumedev.seijakulistkmp.features.detail.data.remote.ApolloMediaDetailRemoteDataSource
 import com.yumedev.seijakulistkmp.features.detail.data.remote.FirestoreFavoriteEpisodeDataSource
+import com.yumedev.seijakulistkmp.features.detail.data.remote.MediaDetailRemoteDataSource
+import com.yumedev.seijakulistkmp.features.detail.data.repository.FavoriteMediaRepositoryImpl
 import com.yumedev.seijakulistkmp.features.detail.data.repository.FavoriteEpisodeRepositoryImpl
 import com.yumedev.seijakulistkmp.features.detail.data.repository.MediaDetailRepositoryImpl
 import com.yumedev.seijakulistkmp.features.detail.domain.repository.FavoriteEpisodeRepository
+import com.yumedev.seijakulistkmp.features.detail.domain.repository.FavoriteMediaRepository
+import com.yumedev.seijakulistkmp.features.tracking.data.local.TrackingDatabase
 import com.yumedev.seijakulistkmp.features.detail.domain.repository.MediaDetailRepository
 import com.yumedev.seijakulistkmp.features.detail.domain.usecase.DeleteFavoriteEpisodeFromFirestoreUseCase
 import com.yumedev.seijakulistkmp.features.detail.domain.usecase.DeleteFavoriteEpisodeUseCase
@@ -12,6 +19,9 @@ import com.yumedev.seijakulistkmp.features.detail.domain.usecase.GetAnimeDetailU
 import com.yumedev.seijakulistkmp.features.detail.domain.usecase.GetMangaDetailUseCase
 import com.yumedev.seijakulistkmp.features.detail.domain.usecase.ObserveAllFavoriteEpisodesUseCase
 import com.yumedev.seijakulistkmp.features.detail.domain.usecase.ObserveFavoriteEpisodesByMediaUseCase
+import com.yumedev.seijakulistkmp.features.detail.domain.usecase.ObserveFavoriteMediaUseCase
+import com.yumedev.seijakulistkmp.features.detail.domain.usecase.ObserveMediaDetailUseCase
+import com.yumedev.seijakulistkmp.features.detail.domain.usecase.SetFavoriteMediaUseCase
 import com.yumedev.seijakulistkmp.features.detail.domain.usecase.SaveFavoriteEpisodeToFirestoreUseCase
 import com.yumedev.seijakulistkmp.features.detail.domain.usecase.SyncFavoriteEpisodesWithFirestoreUseCase
 import com.yumedev.seijakulistkmp.features.detail.domain.usecase.ToggleFavoriteEpisodeUseCase
@@ -26,11 +36,21 @@ import org.koin.dsl.module
 val detailModule = module {
     singleOf(::FirestoreFavoriteEpisodeDataSource)
 
+    single { get<TrackingDatabase>().mediaDetailCacheDao() }
+    single { get<TrackingDatabase>().favoriteMediaDao() }
+
+    single<MediaDetailRemoteDataSource> { ApolloMediaDetailRemoteDataSource(get()) }
+    single<MediaDetailLocalDataSource> { RoomMediaDetailLocalDataSource(get(), get(), get()) }
+
     singleOf(::MediaDetailRepositoryImpl) bind MediaDetailRepository::class
+    single<FavoriteMediaRepository> { FavoriteMediaRepositoryImpl(get()) }
     singleOf(::FavoriteEpisodeRepositoryImpl) bind FavoriteEpisodeRepository::class
 
     factoryOf(::GetAnimeDetailUseCase)
     factoryOf(::GetMangaDetailUseCase)
+    factoryOf(::ObserveMediaDetailUseCase)
+    factoryOf(::ObserveFavoriteMediaUseCase)
+    factoryOf(::SetFavoriteMediaUseCase)
 
     factoryOf(::ToggleFavoriteEpisodeUseCase)
     factoryOf(::ObserveFavoriteEpisodesByMediaUseCase)

@@ -2,20 +2,19 @@ package com.yumedev.seijakulistkmp.features.detail.presentation.components
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentWidth
@@ -23,6 +22,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
+import androidx.compose.material3.ButtonGroup
+import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.DropdownMenuItem
@@ -52,6 +53,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.yumedev.seijakulistkmp.core.domain.model.MediaType
+import com.yumedev.seijakulistkmp.core.haptics.LocalAppHaptics
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListEntry
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListStatus
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.ProgressAction
@@ -120,29 +122,30 @@ fun MediaProgressCard(
         mediaType == MediaType.ANIME && canWriteProgress && it > displayProgress
     }
 
+    val motion = MaterialTheme.motionScheme
     AnimatedVisibility(
         visible = isVisible,
         enter = slideInVertically(
             initialOffsetY = { it / 2 },
-            animationSpec = spring(
-                dampingRatio = Spring.DampingRatioMediumBouncy,
-                stiffness = Spring.StiffnessMedium
-            )
-        ) + fadeIn(animationSpec = tween(durationMillis = 400)),
+            animationSpec = motion.defaultSpatialSpec()
+        ) + fadeIn(animationSpec = motion.defaultEffectsSpec()),
         exit = slideOutVertically(
             targetOffsetY = { it / 2 },
-            animationSpec = spring(
-                dampingRatio = Spring.DampingRatioMediumBouncy,
-                stiffness = Spring.StiffnessMedium
-            )
-        ) + fadeOut(animationSpec = tween(durationMillis = 300)),
+            animationSpec = motion.defaultSpatialSpec()
+        ) + fadeOut(animationSpec = motion.fastEffectsSpec()),
         modifier = modifier
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(responsive.smallSpacing)
         ) {
-            AnimatedVisibility(visible = catchUpTarget != null) {
+            AnimatedVisibility(
+                visible = catchUpTarget != null,
+                enter = expandVertically(animationSpec = motion.defaultSpatialSpec()) +
+                    fadeIn(animationSpec = motion.defaultEffectsSpec()),
+                exit = shrinkVertically(animationSpec = motion.fastSpatialSpec()) +
+                    fadeOut(animationSpec = motion.fastEffectsSpec())
+            ) {
                 val target = catchUpTarget ?: 0
                 AssistChip(
                     onClick = onCatchUp,
@@ -180,38 +183,20 @@ fun MediaProgressCard(
                     vertical = responsive.smallPadding
                 )
             ) {
-                FilledTonalIconButton(
-                    onClick = onDecrementProgress,
-                    enabled = canDecrement,
-                    modifier = Modifier.align(Alignment.CenterVertically)
-                ) {
-                    Icon(
-                        imageVector = TablerIcons.Outlined.Minus,
-                        contentDescription = stringResource(Res.string.list_decrease)
-                    )
-                }
-
-                ProgressStatusSelector(
+                ProgressControlsGroup(
                     status = entry.status,
                     mediaType = mediaType,
                     mediaStatus = mediaStatus,
                     displayProgress = displayProgress,
                     total = total,
+                    canDecrement = canDecrement,
                     canWriteProgress = canWriteProgress,
+                    onDecrementProgress = onDecrementProgress,
                     onStatusSelected = onStatusSelected,
-                    onWriteProgress = onWriteProgress
-                )
-
-                IconButton(
-                    onClick = onEditClick,
+                    onWriteProgress = onWriteProgress,
+                    onEditClick = onEditClick,
                     modifier = Modifier.align(Alignment.CenterVertically)
-                ) {
-                    Icon(
-                        imageVector = TablerIcons.Outlined.Edit,
-                        contentDescription = stringResource(Res.string.list_edit_title),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+                )
             }
         }
     }
@@ -235,8 +220,15 @@ private fun ProgressActionButton(
         ProgressAction.INCREMENT, ProgressAction.NONE -> stringResource(Res.string.list_increase)
     }
 
+    val haptics = LocalAppHaptics.current
+
     FloatingToolbarDefaults.VibrantFloatingActionButton(
-        onClick = { if (isEnabled) onClick() },
+        onClick = {
+            if (isEnabled) {
+                haptics.confirm()
+                onClick()
+            }
+        },
         modifier = Modifier.semantics { if (!isEnabled) disabled() },
         containerColor = if (isEnabled) {
             MaterialTheme.colorScheme.primary
@@ -251,7 +243,7 @@ private fun ProgressActionButton(
     ) {
         Crossfade(
             targetState = icon,
-            animationSpec = tween(durationMillis = 200)
+            animationSpec = MaterialTheme.motionScheme.fastEffectsSpec()
         ) { currentIcon ->
             Icon(
                 imageVector = currentIcon,
@@ -261,8 +253,162 @@ private fun ProgressActionButton(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun RowScope.ProgressStatusSelector(
+private fun ProgressControlsGroup(
+    status: MediaListStatus,
+    mediaType: MediaType,
+    mediaStatus: String?,
+    displayProgress: Int,
+    total: Int?,
+    canDecrement: Boolean,
+    canWriteProgress: Boolean,
+    onDecrementProgress: () -> Unit,
+    onStatusSelected: (MediaListStatus) -> Unit,
+    onWriteProgress: () -> Unit,
+    onEditClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val haptics = LocalAppHaptics.current
+    val decrementInteraction = remember { MutableInteractionSource() }
+    val statusInteraction = remember { MutableInteractionSource() }
+    val editInteraction = remember { MutableInteractionSource() }
+    val decreaseLabel = stringResource(Res.string.list_decrease)
+    val editLabel = stringResource(Res.string.list_edit_title)
+    val availableStatuses = remember(mediaStatus, mediaType, status) {
+        val statuses = MediaListValidator.getAvailableStatuses(mediaStatus, mediaType)
+        if (status in statuses) statuses else listOf(status) + statuses
+    }
+    val writeProgressLabel = stringResource(
+        when (mediaType) {
+            MediaType.ANIME -> Res.string.progress_input_title_episode
+            MediaType.MANGA -> Res.string.progress_input_title_chapter
+        }
+    )
+
+    ButtonGroup(
+        overflowIndicator = { menuState -> ButtonGroupDefaults.OverflowIndicator(menuState) },
+        modifier = modifier,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        customItem(
+            buttonGroupContent = {
+                FilledTonalIconButton(
+                    onClick = {
+                        haptics.tick()
+                        onDecrementProgress()
+                    },
+                    enabled = canDecrement,
+                    interactionSource = decrementInteraction,
+                    modifier = Modifier.animateWidth(decrementInteraction)
+                ) {
+                    Icon(
+                        imageVector = TablerIcons.Outlined.Minus,
+                        contentDescription = decreaseLabel
+                    )
+                }
+            },
+            menuContent = { menuState ->
+                DropdownMenuItem(
+                    text = { Text(decreaseLabel) },
+                    enabled = canDecrement,
+                    onClick = {
+                        menuState.dismiss()
+                        haptics.tick()
+                        onDecrementProgress()
+                    },
+                    leadingIcon = { Icon(TablerIcons.Outlined.Minus, contentDescription = null) }
+                )
+            }
+        )
+        customItem(
+            buttonGroupContent = {
+                ProgressStatusSelector(
+                    status = status,
+                    mediaType = mediaType,
+                    mediaStatus = mediaStatus,
+                    displayProgress = displayProgress,
+                    total = total,
+                    canWriteProgress = canWriteProgress,
+                    onStatusSelected = onStatusSelected,
+                    onWriteProgress = onWriteProgress,
+                    interactionSource = statusInteraction,
+                    modifier = Modifier.animateWidth(statusInteraction)
+                )
+            },
+            menuContent = { menuState ->
+                if (canWriteProgress) {
+                    DropdownMenuItem(
+                        text = { Text(writeProgressLabel) },
+                        onClick = {
+                            menuState.dismiss()
+                            onWriteProgress()
+                        },
+                        leadingIcon = { Icon(TablerIcons.Outlined.Pencil, contentDescription = null) }
+                    )
+                }
+                availableStatuses.forEach { option ->
+                    val isSelected = option == status
+                    DropdownMenuItem(
+                        text = { Text(option.statusLabel(mediaType)) },
+                        enabled = isSelected || MediaListValidator.isStatusAllowed(option, mediaStatus),
+                        onClick = {
+                            menuState.dismiss()
+                            if (!isSelected) {
+                                haptics.confirm()
+                                onStatusSelected(option)
+                            }
+                        },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = option.statusIcon(),
+                                contentDescription = null,
+                                tint = option.statusColor()
+                            )
+                        },
+                        trailingIcon = {
+                            if (isSelected) {
+                                Icon(TablerIcons.Outlined.Check, contentDescription = null)
+                            }
+                        }
+                    )
+                }
+            }
+        )
+        customItem(
+            buttonGroupContent = {
+                IconButton(
+                    onClick = {
+                        haptics.tick()
+                        onEditClick()
+                    },
+                    interactionSource = editInteraction,
+                    modifier = Modifier.animateWidth(editInteraction)
+                ) {
+                    Icon(
+                        imageVector = TablerIcons.Outlined.Edit,
+                        contentDescription = editLabel,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            },
+            menuContent = { menuState ->
+                DropdownMenuItem(
+                    text = { Text(editLabel) },
+                    onClick = {
+                        menuState.dismiss()
+                        haptics.tick()
+                        onEditClick()
+                    },
+                    leadingIcon = { Icon(TablerIcons.Outlined.Edit, contentDescription = null) }
+                )
+            }
+        )
+    }
+}
+
+@Composable
+private fun ProgressStatusSelector(
     status: MediaListStatus,
     mediaType: MediaType,
     mediaStatus: String?,
@@ -270,9 +416,12 @@ private fun RowScope.ProgressStatusSelector(
     total: Int?,
     canWriteProgress: Boolean,
     onStatusSelected: (MediaListStatus) -> Unit,
-    onWriteProgress: () -> Unit
+    onWriteProgress: () -> Unit,
+    interactionSource: MutableInteractionSource,
+    modifier: Modifier = Modifier
 ) {
     val responsive = ResponsiveTheme.values
+    val haptics = LocalAppHaptics.current
     var showStatusMenu by remember { mutableStateOf(false) }
 
     val progressText = total?.let { "$displayProgress/$it" } ?: "$displayProgress"
@@ -288,11 +437,15 @@ private fun RowScope.ProgressStatusSelector(
         if (status in statuses) statuses else listOf(status) + statuses
     }
 
-    Box(modifier = Modifier.align(Alignment.CenterVertically)) {
+    Box(modifier = modifier) {
         Surface(
-            onClick = { showStatusMenu = true },
+            onClick = {
+                haptics.tick()
+                showStatusMenu = true
+            },
             shape = RoundedCornerShape(50),
             color = Color.Transparent,
+            interactionSource = interactionSource,
             modifier = Modifier.semantics {
                 contentDescription = "$progressText $unitText, $statusText. $changeStatusLabel"
             }
@@ -378,7 +531,10 @@ private fun RowScope.ProgressStatusSelector(
                     text = { Text(option.statusLabel(mediaType)) },
                     onClick = {
                         showStatusMenu = false
-                        if (!isSelected) onStatusSelected(option)
+                        if (!isSelected) {
+                            haptics.confirm()
+                            onStatusSelected(option)
+                        }
                     },
                     enabled = isSelected || MediaListValidator.isStatusAllowed(option, mediaStatus),
                     leadingIcon = {

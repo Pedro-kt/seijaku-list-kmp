@@ -1,5 +1,6 @@
 package com.yumedev.seijakulistkmp.features.schedule.presentation.components
 
+import com.yumedev.seijakulistkmp.ui.theme.SmoothCornerShape
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -17,7 +18,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
@@ -69,7 +69,7 @@ fun ScheduleCardSkeleton(
             modifier = Modifier
                 .width(100.dp)
                 .height(140.dp)
-                .clip(RoundedCornerShape(responsive.smallSpacing))
+                .clip(SmoothCornerShape(responsive.smallSpacing))
                 .background(brush)
         )
 
@@ -81,7 +81,7 @@ fun ScheduleCardSkeleton(
                 modifier = Modifier
                     .fillMaxWidth(0.85f)
                     .height(18.dp)
-                    .clip(RoundedCornerShape(responsive.smallPadding))
+                    .clip(SmoothCornerShape(responsive.smallPadding))
                     .background(brush)
             )
 
@@ -89,7 +89,7 @@ fun ScheduleCardSkeleton(
                 modifier = Modifier
                     .fillMaxWidth(0.75f)
                     .height(18.dp)
-                    .clip(RoundedCornerShape(responsive.smallPadding))
+                    .clip(SmoothCornerShape(responsive.smallPadding))
                     .background(brush)
             )
 
@@ -101,7 +101,7 @@ fun ScheduleCardSkeleton(
                     modifier = Modifier
                         .width(80.dp)
                         .height(14.dp)
-                        .clip(RoundedCornerShape(responsive.smallPadding))
+                        .clip(SmoothCornerShape(responsive.smallPadding))
                         .background(brush)
                 )
 
@@ -116,7 +116,7 @@ fun ScheduleCardSkeleton(
                     modifier = Modifier
                         .width(50.dp)
                         .height(14.dp)
-                        .clip(RoundedCornerShape(responsive.smallPadding))
+                        .clip(SmoothCornerShape(responsive.smallPadding))
                         .background(brush)
                 )
             }
@@ -125,7 +125,7 @@ fun ScheduleCardSkeleton(
                 modifier = Modifier
                     .width(120.dp)
                     .height(14.dp)
-                    .clip(RoundedCornerShape(responsive.smallPadding))
+                    .clip(SmoothCornerShape(responsive.smallPadding))
                     .background(brush)
             )
         }

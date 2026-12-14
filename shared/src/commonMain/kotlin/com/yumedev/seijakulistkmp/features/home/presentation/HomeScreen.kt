@@ -1,10 +1,14 @@
 package com.yumedev.seijakulistkmp.features.home.presentation
 
+import com.yumedev.seijakulistkmp.ui.components.ExpressivePullToRefreshBox
+import com.yumedev.seijakulistkmp.ui.components.TopBarButton
+import com.yumedev.seijakulistkmp.ui.components.TopBarButtonDefaults
+import com.yumedev.seijakulistkmp.ui.components.TopBarButtonGroup
+import com.yumedev.seijakulistkmp.ui.components.TopBarButtonPosition
+import com.yumedev.seijakulistkmp.ui.components.TopBarIconButton
+import com.yumedev.seijakulistkmp.ui.theme.SmoothCornerShape
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -15,10 +19,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.*
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -292,7 +293,7 @@ private fun AnimeTabContent(
         }
     }
 
-    PullToRefreshBox(
+    ExpressivePullToRefreshBox(
         isRefreshing = state.isRefreshing,
         onRefresh = onRefresh,
         enabled = !state.isLoadingFeaturedAnime && state.featuredAnimeError == null,
@@ -315,7 +316,7 @@ private fun AnimeTabContent(
 
                     AnimatedVisibility(
                         visible = true,
-                        enter = fadeIn(animationSpec = tween(400))
+                        enter = fadeIn(animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec())
                     ) {
                         Row(
                             modifier = Modifier
@@ -326,7 +327,7 @@ private fun AnimeTabContent(
                         ) {
                             Surface(
                                 modifier = Modifier.weight(1f),
-                                shape = RoundedCornerShape(responsive.cornerRadius),
+                                shape = SmoothCornerShape(responsive.cornerRadius),
                                 color = MaterialTheme.colorScheme.surfaceVariant
                             ) {
                                 Row(
@@ -517,7 +518,7 @@ private fun MangaTabContent(
     val navigator = LocalNavigator.current
     val responsive = ResponsiveTheme.values
 
-    PullToRefreshBox(
+    ExpressivePullToRefreshBox(
         isRefreshing = state.isRefreshing,
         onRefresh = onRefresh,
         enabled = !state.isLoadingFeaturedManga && state.featuredMangaError == null,
@@ -540,7 +541,7 @@ private fun MangaTabContent(
 
                     AnimatedVisibility(
                         visible = true,
-                        enter = fadeIn(animationSpec = tween(400))
+                        enter = fadeIn(animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec())
                     ) {
                         Row(
                             modifier = Modifier
@@ -551,7 +552,7 @@ private fun MangaTabContent(
                         ) {
                             Surface(
                                 modifier = Modifier.weight(1f),
-                                shape = RoundedCornerShape(responsive.cornerRadius),
+                                shape = SmoothCornerShape(responsive.cornerRadius),
                                 color = MaterialTheme.colorScheme.surfaceVariant
                             ) {
                                 Row(
@@ -782,33 +783,17 @@ private fun HomeTopAppBar(
             )
         },
         actions = {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(responsive.smallSpacing),
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(end = responsive.mediumPadding)
-            ) {
+            TopBarButtonGroup(modifier = Modifier.padding(end = responsive.mediumPadding)) {
                 ExpandableSearchChip(
                     isExpanded = isScrolled,
                     onClick = onSearchClick
                 )
-
-                Surface(
+                TopBarIconButton(
+                    icon = TablerIcons.Outlined.Calendar,
+                    contentDescription = "Airing Schedule",
                     onClick = onCalendarClick,
-                    shape = CircleShape,
-                    color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                    modifier = Modifier.size(40.dp)
-                ) {
-                    Box(
-                        contentAlignment = Alignment.Center,
-                        modifier = Modifier.fillMaxSize()
-                    ) {
-                        Icon(
-                            imageVector = TablerIcons.Outlined.Calendar,
-                            contentDescription = "Airing Schedule",
-                            tint = MaterialTheme.colorScheme.onSurface
-                        )
-                    }
-                }
+                    position = TopBarButtonPosition.Trailing
+                )
             }
         },
         colors = TopAppBarDefaults.topAppBarColors(
@@ -824,22 +809,17 @@ private fun ExpandableSearchChip(
     onClick: () -> Unit
 ) {
     val responsive = ResponsiveTheme.values
+    val motion = MaterialTheme.motionScheme
 
     val chipWidth by animateDpAsState(
-        targetValue = if (isExpanded) 100.dp else 40.dp,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessMedium
-        )
+        targetValue = if (isExpanded) 100.dp else TopBarButtonDefaults.GroupItemWidth,
+        animationSpec = motion.defaultSpatialSpec()
     )
 
-    Surface(
+    TopBarButton(
         onClick = onClick,
-        shape = RoundedCornerShape(responsive.cornerRadius + responsive.smallPadding),
-        color = MaterialTheme.colorScheme.surfaceContainerHighest,
-        modifier = Modifier
-            .width(chipWidth)
-            .height(40.dp)
+        position = TopBarButtonPosition.Leading,
+        width = chipWidth
     ) {
         Row(
             modifier = Modifier
@@ -858,12 +838,11 @@ private fun ExpandableSearchChip(
             AnimatedVisibility(
                 visible = isExpanded,
                 enter = expandHorizontally(
-                    animationSpec = spring(
-                        dampingRatio = Spring.DampingRatioMediumBouncy,
-                        stiffness = Spring.StiffnessMedium
-                    )
-                ) + fadeIn(),
-                exit = shrinkHorizontally() + fadeOut()
+                    animationSpec = motion.defaultSpatialSpec()
+                ) + fadeIn(animationSpec = motion.defaultEffectsSpec()),
+                exit = shrinkHorizontally(
+                    animationSpec = motion.defaultSpatialSpec()
+                ) + fadeOut(animationSpec = motion.defaultEffectsSpec())
             ) {
                 Text(
                     text = stringResource(Res.string.search),

@@ -1,5 +1,6 @@
 package com.yumedev.seijakulistkmp.features.achievements.presentation.components
 
+import com.yumedev.seijakulistkmp.ui.theme.SmoothShapes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -7,22 +8,18 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -33,6 +30,7 @@ import com.yumedev.seijakulistkmp.features.achievements.domain.models.UserLevel
 import com.yumedev.seijakulistkmp.features.achievements.presentation.utils.animatedCount
 import com.yumedev.seijakulistkmp.features.achievements.presentation.utils.animatedProgress
 import com.yumedev.seijakulistkmp.features.achievements.presentation.utils.entrance
+import com.yumedev.seijakulistkmp.ui.components.ExpressiveLinearProgress
 import org.jetbrains.compose.resources.stringResource
 import seijakulistkmp.shared.generated.resources.Res
 import seijakulistkmp.shared.generated.resources.achievements_completion_percent
@@ -72,7 +70,7 @@ fun LevelIndicator(
         modifier = modifier
             .fillMaxWidth()
             .entrance(play = playIntro, offset = 16.dp),
-        shape = RoundedCornerShape(24.dp),
+        shape = SmoothShapes.corner24,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
     ) {
         Column(
@@ -121,15 +119,14 @@ fun LevelIndicator(
             }
 
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                LinearProgressIndicator(
+                ExpressiveLinearProgress(
                     progress = { levelProgress.value },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(10.dp)
                         .semantics { contentDescription = progressDescription },
                     color = MaterialTheme.colorScheme.primary,
                     trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                    strokeCap = StrokeCap.Round
+                    thickness = 10.dp
                 )
                 Text(
                     text = if (userLevel.isMaxLevel) {

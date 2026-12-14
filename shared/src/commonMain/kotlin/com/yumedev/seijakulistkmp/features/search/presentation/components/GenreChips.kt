@@ -1,10 +1,9 @@
 package com.yumedev.seijakulistkmp.features.search.presentation.components
 
+import com.yumedev.seijakulistkmp.ui.theme.SmoothCornerShape
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -13,7 +12,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Icon
@@ -89,23 +87,27 @@ private fun GenreChip(
     onClick: () -> Unit
 ) {
     val scheme = MaterialTheme.colorScheme
+    val motion = MaterialTheme.motionScheme
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     val active = isHighlighted || isPressed
-    val bouncy = spring<Float>(Spring.DampingRatioMediumBouncy, Spring.StiffnessMediumLow)
+    val bouncy = motion.defaultSpatialSpec<Float>()
 
     val cornerRadius by animateDpAsState(
         targetValue = if (active) ChipPillRadius else ChipCornerRadius,
-        animationSpec = spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMediumLow)
+        animationSpec = motion.defaultSpatialSpec()
     )
     val containerColor by animateColorAsState(
-        targetValue = if (active) scheme.secondaryContainer else scheme.surface
+        targetValue = if (active) scheme.secondaryContainer else scheme.surface,
+        animationSpec = motion.defaultEffectsSpec()
     )
     val contentColor by animateColorAsState(
-        targetValue = if (active) scheme.onSecondaryContainer else scheme.onSurfaceVariant
+        targetValue = if (active) scheme.onSecondaryContainer else scheme.onSurfaceVariant,
+        animationSpec = motion.defaultEffectsSpec()
     )
     val borderColor by animateColorAsState(
-        targetValue = if (active) scheme.secondaryContainer else scheme.outline
+        targetValue = if (active) scheme.secondaryContainer else scheme.outline,
+        animationSpec = motion.defaultEffectsSpec()
     )
     val scale by animateFloatAsState(targetValue = if (active) 1.06f else 1f, animationSpec = bouncy)
     val iconRotation by animateFloatAsState(targetValue = if (active) -15f else 0f, animationSpec = bouncy)
@@ -122,7 +124,7 @@ private fun GenreChip(
                     .rotate(iconRotation)
             )
         },
-        shape = RoundedCornerShape(cornerRadius),
+        shape = SmoothCornerShape(cornerRadius),
         colors = AssistChipDefaults.assistChipColors(
             containerColor = containerColor,
             labelColor = contentColor,

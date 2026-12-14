@@ -1,11 +1,11 @@
 package com.yumedev.seijakulistkmp.features.profile.presentation.components
 
+import com.yumedev.seijakulistkmp.ui.theme.SmoothShapes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -32,7 +32,7 @@ fun FavoriteMediaPlaceholder(
         onClick = onClick,
         modifier = modifier
             .size(width = 105.dp, height = 150.dp),
-        shape = RoundedCornerShape(12.dp),
+        shape = SmoothShapes.corner12,
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
         ),

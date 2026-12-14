@@ -24,11 +24,13 @@ import com.yumedev.seijakulistkmp.features.settings.domain.model.ThemeMode
 import com.yumedev.seijakulistkmp.features.settings.domain.model.ThemeVariant
 import com.yumedev.seijakulistkmp.features.settings.domain.usecase.GetAiringNotificationsUseCase
 import com.yumedev.seijakulistkmp.features.settings.domain.usecase.GetLanguageModeUseCase
+import com.yumedev.seijakulistkmp.features.settings.domain.usecase.GetHapticsEnabledUseCase
 import com.yumedev.seijakulistkmp.features.settings.domain.usecase.GetSfwModeUseCase
 import com.yumedev.seijakulistkmp.features.settings.domain.usecase.GetThemeModeUseCase
 import com.yumedev.seijakulistkmp.features.settings.domain.usecase.GetThemeVariantUseCase
 import com.yumedev.seijakulistkmp.features.settings.domain.usecase.SetAiringNotificationsUseCase
 import com.yumedev.seijakulistkmp.features.settings.domain.usecase.SetLanguageModeUseCase
+import com.yumedev.seijakulistkmp.features.settings.domain.usecase.SetHapticsEnabledUseCase
 import com.yumedev.seijakulistkmp.features.settings.domain.usecase.SetSfwModeUseCase
 import com.yumedev.seijakulistkmp.features.settings.domain.usecase.SetThemeModeUseCase
 import com.yumedev.seijakulistkmp.features.settings.domain.usecase.SetThemeVariantUseCase
@@ -85,6 +87,8 @@ class SettingsViewModel(
     private val analyticsManager: AnalyticsManager,
     private val reauthenticateUseCase: ReauthenticateUseCase,
     private val deleteAccountUseCase: DeleteAccountUseCase,
+    private val getHapticsEnabledUseCase: GetHapticsEnabledUseCase,
+    private val setHapticsEnabledUseCase: SetHapticsEnabledUseCase,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(SettingsUiState())
@@ -103,6 +107,7 @@ class SettingsViewModel(
         observeLanguageMode()
         observeSfwMode()
         observeAiringNotifications()
+        observeHapticsEnabled()
         observeCurrentProfile()
         observeAuthUser()
     }
@@ -143,6 +148,14 @@ class SettingsViewModel(
         viewModelScope.launch {
             getAiringNotificationsUseCase().collect { enabled ->
                 _state.update { it.copy(airingNotificationsEnabled = enabled) }
+            }
+        }
+    }
+
+    private fun observeHapticsEnabled() {
+        viewModelScope.launch {
+            getHapticsEnabledUseCase().collect { enabled ->
+                _state.update { it.copy(hapticsEnabled = enabled) }
             }
         }
     }
@@ -225,6 +238,12 @@ class SettingsViewModel(
                 AnalyticsUserProperties.NOTIFICATIONS_ENABLED,
                 enabled.toString()
             )
+        }
+    }
+
+    fun onHapticsToggle(enabled: Boolean) {
+        viewModelScope.launch {
+            setHapticsEnabledUseCase(enabled)
         }
     }
 

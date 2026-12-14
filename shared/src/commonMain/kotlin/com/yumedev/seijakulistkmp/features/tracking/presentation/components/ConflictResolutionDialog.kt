@@ -1,5 +1,6 @@
 package com.yumedev.seijakulistkmp.features.tracking.presentation.components
 
+import com.yumedev.seijakulistkmp.ui.theme.SmoothCornerShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,7 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -119,7 +119,7 @@ private fun ConflictCard(conflict: ImportConflict) {
     val responsive = ResponsiveTheme.values
 
     Card(
-        shape = RoundedCornerShape(responsive.smallSpacing),
+        shape = SmoothCornerShape(responsive.smallSpacing),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(

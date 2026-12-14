@@ -170,6 +170,8 @@ internal class FakeSettingsRepository : SettingsRepository {
     override suspend fun setCardType(cardType: MediaListCardType) = Unit
     override fun getAiringNotifications(): Flow<Boolean> = flowOf(false)
     override suspend fun setAiringNotifications(enabled: Boolean) = Unit
+    override fun getHapticsEnabled(): Flow<Boolean> = flowOf(true)
+    override suspend fun setHapticsEnabled(enabled: Boolean) = Unit
 }
 
 internal class FakeRecentSearchRepository : RecentSearchRepository {

@@ -1,5 +1,7 @@
 package com.yumedev.seijakulistkmp.features.search.presentation.components
 
+import com.yumedev.seijakulistkmp.ui.theme.SmoothCornerShape
+import com.yumedev.seijakulistkmp.ui.components.ExpressiveFilterChip
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -9,11 +11,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -116,7 +116,7 @@ fun SearchFilterBottomSheet(
                 ) {
                     MediaStatus.all().forEach { option ->
                         val selected = status == option.toApiValue()
-                        FilterChip(
+                        ExpressiveFilterChip(
                             selected = selected,
                             onClick = { status = option.toApiValue() },
                             label = { Text(option.toLabel(isAnime)) },
@@ -181,7 +181,7 @@ fun SearchFilterBottomSheet(
                 ) {
                     availableFormats.forEach { option ->
                         val selected = format == option.toApiValue()
-                        FilterChip(
+                        ExpressiveFilterChip(
                             selected = selected,
                             onClick = { format = option.toApiValue() },
                             label = { Text(option.toLabel()) },
@@ -207,7 +207,7 @@ fun SearchFilterBottomSheet(
                         minScore = null
                     },
                     modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(responsive.mediumPadding)
+                    shape = SmoothCornerShape(responsive.mediumPadding)
                 ) {
                     Text(stringResource(Res.string.filter_reset))
                 }
@@ -217,7 +217,7 @@ fun SearchFilterBottomSheet(
                         onDismiss()
                     },
                     modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(responsive.mediumPadding)
+                    shape = SmoothCornerShape(responsive.mediumPadding)
                 ) {
                     Text(stringResource(Res.string.filter_apply))
                 }

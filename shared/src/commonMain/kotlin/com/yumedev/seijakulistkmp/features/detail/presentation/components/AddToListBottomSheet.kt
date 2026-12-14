@@ -1,37 +1,47 @@
 package com.yumedev.seijakulistkmp.features.detail.presentation.components
 
+import com.yumedev.seijakulistkmp.ui.theme.SmoothCornerShape
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import com.yumedev.seijakulistkmp.core.domain.model.MediaType
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListPriority
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListStatus
 import com.yumedev.seijakulistkmp.features.tracking.domain.validator.MediaListValidator
 import com.yumedev.seijakulistkmp.features.tracking.presentation.components.ProgressNumberField
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import dev.seyfarth.tablericons.TablerIcons
 import dev.seyfarth.tablericons.filled.Star
 import dev.seyfarth.tablericons.outlined.Check
 import dev.seyfarth.tablericons.outlined.Clock
-import dev.seyfarth.tablericons.outlined.Minus
 import dev.seyfarth.tablericons.outlined.PlayerPause
 import dev.seyfarth.tablericons.outlined.PlayerPlay
-import dev.seyfarth.tablericons.outlined.Plus
+import dev.seyfarth.tablericons.outlined.PlayerSkipForward
 import dev.seyfarth.tablericons.outlined.Repeat
 import dev.seyfarth.tablericons.outlined.Star
 import dev.seyfarth.tablericons.outlined.Trash
 import dev.seyfarth.tablericons.outlined.X
 import org.jetbrains.compose.resources.stringResource
 import seijakulistkmp.shared.generated.resources.*
+import com.yumedev.seijakulistkmp.core.haptics.LocalAppHaptics
+import com.yumedev.seijakulistkmp.core.utils.LocalReduceMotion
+import com.yumedev.seijakulistkmp.ui.components.ExpressiveLinearProgress
+import com.yumedev.seijakulistkmp.ui.components.ExpressiveFilterChip
 import com.yumedev.seijakulistkmp.ui.theme.ResponsiveTheme
 
 private fun shouldShowProgress(status: MediaListStatus): Boolean {
@@ -213,6 +223,29 @@ fun AddToListBottomSheet(
     }
 
     val responsive = ResponsiveTheme.values
+    val haptics = LocalAppHaptics.current
+    val reduceMotion = LocalReduceMotion.current
+    val motion = MaterialTheme.motionScheme
+    val sectionEnter = if (reduceMotion) EnterTransition.None else {
+        expandVertically(motion.defaultSpatialSpec(), expandFrom = Alignment.Top) +
+            fadeIn(motion.defaultEffectsSpec())
+    }
+    val sectionExit = if (reduceMotion) ExitTransition.None else {
+        shrinkVertically(motion.fastSpatialSpec(), shrinkTowards = Alignment.Top) +
+            fadeOut(motion.fastEffectsSpec())
+    }
+    val sectionModifier = Modifier.padding(top = responsive.xlargePadding)
+    val sectionArrangement = Arrangement.spacedBy(responsive.mediumSpacing)
+    val decreaseLabel = stringResource(Res.string.list_decrease)
+    val increaseLabel = stringResource(Res.string.list_increase)
+
+    val catchUpTarget = latestReleased?.takeIf {
+        isAnime && shouldShowProgress(selectedStatus) && it > progress && it <= maxProgress
+    }
+    val canSuggestCompleted = shouldShowProgress(selectedStatus) &&
+        totalProgress != null && totalProgress > 0 && progress >= totalProgress &&
+        MediaListStatus.COMPLETED in getStatusOptions(mediaType, mediaStatus) &&
+        isStatusEnabled(MediaListStatus.COMPLETED, mediaStatus)
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -231,11 +264,10 @@ fun AddToListBottomSheet(
     ) {
         Column(
             modifier = Modifier
+                .weight(1f, fill = false)
                 .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = responsive.horizontalPadding)
-                .padding(bottom = responsive.xlargePadding)
-                .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(responsive.xlargePadding)
         ) {
             Column(
                 verticalArrangement = Arrangement.spacedBy(responsive.largePadding)
@@ -262,13 +294,10 @@ fun AddToListBottomSheet(
             }
 
             Column(
-                verticalArrangement = Arrangement.spacedBy(responsive.mediumSpacing)
+                modifier = sectionModifier,
+                verticalArrangement = sectionArrangement
             ) {
-                Text(
-                    text = stringResource(Res.string.list_status),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                SectionTitle(stringResource(Res.string.list_status))
 
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(responsive.mediumSpacing),
@@ -276,7 +305,7 @@ fun AddToListBottomSheet(
                 ) {
                     getStatusOptions(mediaType, mediaStatus).forEach { status ->
                         val isEnabled = isStatusEnabled(status, mediaStatus)
-                        FilterChip(
+                        ExpressiveFilterChip(
                             selected = selectedStatus == status,
                             onClick = { if (isEnabled) selectedStatus = status },
                             label = {
@@ -295,22 +324,20 @@ fun AddToListBottomSheet(
                 }
             }
 
-            if (shouldShowPriority(selectedStatus)) {
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(responsive.mediumSpacing)
-                ) {
-                    Text(
-                        text = stringResource(Res.string.list_priority),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+            AnimatedVisibility(
+                visible = shouldShowPriority(selectedStatus),
+                enter = sectionEnter,
+                exit = sectionExit
+            ) {
+                Column(modifier = sectionModifier, verticalArrangement = sectionArrangement) {
+                    SectionTitle(stringResource(Res.string.list_priority))
 
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(responsive.mediumSpacing),
                         verticalArrangement = Arrangement.spacedBy(responsive.mediumSpacing)
                     ) {
                         MediaListPriority.entries.forEach { priorityOption ->
-                            FilterChip(
+                            ExpressiveFilterChip(
                                 selected = priority == priorityOption,
                                 onClick = { priority = priorityOption },
                                 label = {
@@ -322,221 +349,152 @@ fun AddToListBottomSheet(
                 }
             }
 
-            if (shouldShowProgress(selectedStatus)) {
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(responsive.mediumSpacing)
-                ) {
-                    Text(
-                        text = stringResource(
-                            if (isAnime) Res.string.list_episodes_watched
-                            else Res.string.list_chapters_read
-                        ),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+            AnimatedVisibility(
+                visible = shouldShowProgress(selectedStatus),
+                enter = sectionEnter,
+                exit = sectionExit
+            ) {
+                Column(modifier = sectionModifier, verticalArrangement = sectionArrangement) {
+                    val progressLabel = stringResource(
+                        if (isAnime) Res.string.list_episodes_watched else Res.string.list_chapters_read
                     )
+                    SectionTitle(progressLabel)
 
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.Center,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        FilledIconButton(
-                            onClick = { if (progress > 0) progress-- },
-                            enabled = selectedStatus != MediaListStatus.COMPLETED && progress > 0,
-                            modifier = Modifier.size(responsive.minTouchTarget),
-                            shape = CircleShape,
-                            colors = IconButtonDefaults.filledIconButtonColors(
-                                containerColor = MaterialTheme.colorScheme.surfaceVariant
+                    StepperRow(
+                        number = {
+                            ProgressNumberField(
+                                value = progress,
+                                max = maxProgress,
+                                onValueChange = { progress = it },
+                                unit = if (isAnime) {
+                                    stringResource(Res.string.episodes_suffix)
+                                } else {
+                                    stringResource(Res.string.chapters_short).lowercase()
+                                },
+                                total = totalProgress,
+                                accessibilityLabel = progressLabel,
+                                enabled = selectedStatus != MediaListStatus.COMPLETED,
+                                onValidityChange = { isProgressInputValid = it }
                             )
-                        ) {
-                            Icon(
-                                imageVector = TablerIcons.Outlined.Minus,
-                                contentDescription = stringResource(Res.string.list_decrease),
-                                modifier = Modifier.size(responsive.smallIconSize)
-                            )
-                        }
-
-                        Spacer(modifier = Modifier.width(responsive.largePadding))
-
-                        ProgressNumberField(
-                            value = progress,
-                            max = maxProgress,
-                            onValueChange = { progress = it },
-                            unit = if (isAnime) {
-                                stringResource(Res.string.episodes_suffix)
-                            } else {
-                                stringResource(Res.string.chapters_short).lowercase()
-                            },
-                            total = totalProgress,
-                            accessibilityLabel = stringResource(
-                                if (isAnime) Res.string.list_episodes_watched else Res.string.list_chapters_read
-                            ),
-                            enabled = selectedStatus != MediaListStatus.COMPLETED,
-                            onValidityChange = { isProgressInputValid = it }
-                        )
-
-                        Spacer(modifier = Modifier.width(responsive.largePadding))
-
-                        FilledIconButton(
-                            onClick = {
-                                if (progress < maxProgress) {
-                                    progress++
-                                }
-                            },
-                            enabled = selectedStatus != MediaListStatus.COMPLETED && progress < maxProgress,
-                            modifier = Modifier.size(responsive.minTouchTarget),
-                            shape = CircleShape,
-                            colors = IconButtonDefaults.filledIconButtonColors(
-                                containerColor = MaterialTheme.colorScheme.surfaceVariant
-                            )
-                        ) {
-                            Icon(
-                                imageVector = TablerIcons.Outlined.Plus,
-                                contentDescription = stringResource(Res.string.list_increase),
-                                modifier = Modifier.size(responsive.smallIconSize)
-                            )
-                        }
-                    }
+                        },
+                        onDecrement = {
+                            if (progress > 0) {
+                                progress--
+                                haptics.tick()
+                            }
+                        },
+                        onIncrement = {
+                            if (progress < maxProgress) {
+                                progress++
+                                if (progress == totalProgress) haptics.confirm() else haptics.tick()
+                            }
+                        },
+                        canDecrement = selectedStatus != MediaListStatus.COMPLETED && progress > 0,
+                        canIncrement = selectedStatus != MediaListStatus.COMPLETED && progress < maxProgress,
+                        decrementLabel = decreaseLabel,
+                        incrementLabel = increaseLabel
+                    )
 
                     if (totalProgress != null && totalProgress > 0) {
-                        Column(
-                            verticalArrangement = Arrangement.spacedBy(responsive.smallSpacing)
-                        ) {
-                            LinearProgressIndicator(
-                                progress = { (progress.toFloat() / totalProgress.toFloat()).coerceIn(0f, 1f) },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(responsive.smallSpacing)
-                                    .clip(RoundedCornerShape(responsive.smallPadding)),
-                                color = MaterialTheme.colorScheme.primary,
-                                trackColor = MaterialTheme.colorScheme.surfaceVariant
-                            )
+                        ProgressBarWithPercent(value = progress, total = totalProgress)
+                    }
 
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.End
-                            ) {
-                                val percentage = ((progress.toFloat() / totalProgress.toFloat()) * 100).toInt().coerceIn(0, 100)
-                                Text(
-                                    text = "$percentage%",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
+                    Row(horizontalArrangement = Arrangement.spacedBy(responsive.smallSpacing)) {
+                        AnimatedVisibility(
+                            visible = catchUpTarget != null,
+                            enter = sectionEnter,
+                            exit = sectionExit
+                        ) {
+                            val target = catchUpTarget ?: 0
+                            SheetSuggestionChip(
+                                text = stringResource(Res.string.catch_up_chip, target),
+                                icon = TablerIcons.Outlined.PlayerSkipForward,
+                                containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                                onClick = {
+                                    progress = target
+                                    if (progress == totalProgress) haptics.confirm() else haptics.tick()
+                                }
+                            )
+                        }
+                        AnimatedVisibility(
+                            visible = canSuggestCompleted,
+                            enter = sectionEnter,
+                            exit = sectionExit
+                        ) {
+                            SheetSuggestionChip(
+                                text = stringResource(Res.string.list_suggest_completed),
+                                icon = TablerIcons.Outlined.Check,
+                                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                onClick = {
+                                    haptics.confirm()
+                                    selectedStatus = MediaListStatus.COMPLETED
+                                }
+                            )
                         }
                     }
                 }
             }
 
-            if (!isAnime && shouldShowProgress(selectedStatus)) {
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(responsive.mediumSpacing)
-                ) {
-                    Text(
-                        text = stringResource(Res.string.list_volumes_read),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+            AnimatedVisibility(
+                visible = !isAnime && shouldShowProgress(selectedStatus),
+                enter = sectionEnter,
+                exit = sectionExit
+            ) {
+                Column(modifier = sectionModifier, verticalArrangement = sectionArrangement) {
+                    val volumesLabel = stringResource(Res.string.list_volumes_read)
+                    SectionTitle(volumesLabel)
+
+                    StepperRow(
+                        number = {
+                            ProgressNumberField(
+                                value = progressVolumes,
+                                max = maxVolumes,
+                                onValueChange = { progressVolumes = it },
+                                unit = stringResource(Res.string.volumes_short).lowercase(),
+                                total = totalVolumes,
+                                accessibilityLabel = volumesLabel,
+                                enabled = selectedStatus != MediaListStatus.COMPLETED,
+                                onValidityChange = { isVolumesInputValid = it }
+                            )
+                        },
+                        onDecrement = {
+                            if (progressVolumes > 0) {
+                                progressVolumes--
+                                haptics.tick()
+                            }
+                        },
+                        onIncrement = {
+                            if (progressVolumes < maxVolumes) {
+                                progressVolumes++
+                                if (progressVolumes == totalVolumes) haptics.confirm() else haptics.tick()
+                            }
+                        },
+                        canDecrement = selectedStatus != MediaListStatus.COMPLETED && progressVolumes > 0,
+                        canIncrement = selectedStatus != MediaListStatus.COMPLETED && progressVolumes < maxVolumes,
+                        decrementLabel = decreaseLabel,
+                        incrementLabel = increaseLabel
                     )
 
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.Center,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        FilledIconButton(
-                            onClick = { if (progressVolumes > 0) progressVolumes-- },
-                            enabled = selectedStatus != MediaListStatus.COMPLETED && progressVolumes > 0,
-                            modifier = Modifier.size(responsive.minTouchTarget),
-                            shape = CircleShape,
-                            colors = IconButtonDefaults.filledIconButtonColors(
-                                containerColor = MaterialTheme.colorScheme.surfaceVariant
-                            )
-                        ) {
-                            Icon(
-                                imageVector = TablerIcons.Outlined.Minus,
-                                contentDescription = stringResource(Res.string.list_decrease),
-                                modifier = Modifier.size(responsive.smallIconSize)
-                            )
-                        }
-
-                        Spacer(modifier = Modifier.width(responsive.largePadding))
-
-                        ProgressNumberField(
-                            value = progressVolumes,
-                            max = maxVolumes,
-                            onValueChange = { progressVolumes = it },
-                            unit = stringResource(Res.string.volumes_short).lowercase(),
-                            total = totalVolumes,
-                            accessibilityLabel = stringResource(Res.string.list_volumes_read),
-                            enabled = selectedStatus != MediaListStatus.COMPLETED,
-                            onValidityChange = { isVolumesInputValid = it }
-                        )
-
-                        Spacer(modifier = Modifier.width(responsive.largePadding))
-
-                        FilledIconButton(
-                            onClick = {
-                                if (progressVolumes < maxVolumes) progressVolumes++
-                            },
-                            enabled = selectedStatus != MediaListStatus.COMPLETED && progressVolumes < maxVolumes,
-                            modifier = Modifier.size(responsive.minTouchTarget),
-                            shape = CircleShape,
-                            colors = IconButtonDefaults.filledIconButtonColors(
-                                containerColor = MaterialTheme.colorScheme.surfaceVariant
-                            )
-                        ) {
-                            Icon(
-                                imageVector = TablerIcons.Outlined.Plus,
-                                contentDescription = stringResource(Res.string.list_increase),
-                                modifier = Modifier.size(responsive.smallIconSize)
-                            )
-                        }
-                    }
-
                     if (totalVolumes != null && totalVolumes > 0) {
-                        Column(
-                            verticalArrangement = Arrangement.spacedBy(responsive.smallSpacing)
-                        ) {
-                            LinearProgressIndicator(
-                                progress = { (progressVolumes.toFloat() / totalVolumes.toFloat()).coerceIn(0f, 1f) },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(responsive.smallSpacing)
-                                    .clip(RoundedCornerShape(responsive.smallPadding)),
-                                color = MaterialTheme.colorScheme.primary,
-                                trackColor = MaterialTheme.colorScheme.surfaceVariant
-                            )
-
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.End
-                            ) {
-                                val percentage = ((progressVolumes.toFloat() / totalVolumes.toFloat()) * 100).toInt()
-                                Text(
-                                    text = "$percentage%",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                        }
+                        ProgressBarWithPercent(value = progressVolumes, total = totalVolumes)
                     }
                 }
             }
 
-            if (shouldShowScore(selectedStatus)) {
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(responsive.mediumSpacing)
-                ) {
+            AnimatedVisibility(
+                visible = shouldShowScore(selectedStatus),
+                enter = sectionEnter,
+                exit = sectionExit
+            ) {
+                Column(modifier = sectionModifier, verticalArrangement = sectionArrangement) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(
-                            text = stringResource(Res.string.list_your_score),
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                        SectionTitle(stringResource(Res.string.list_your_score))
                         Text(
                             text = score?.takeIf { it > 0f }?.let { scoreValue ->
                                 val rounded = (scoreValue * 10).toInt() / 10.0
@@ -585,59 +543,39 @@ fun AddToListBottomSheet(
                 }
             }
 
-            if (shouldShowRewatches(selectedStatus)) {
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(responsive.mediumSpacing)
-                ) {
-                    Text(
-                        text = stringResource(Res.string.list_rewatches),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+            AnimatedVisibility(
+                visible = shouldShowRewatches(selectedStatus),
+                enter = sectionEnter,
+                exit = sectionExit
+            ) {
+                Column(modifier = sectionModifier, verticalArrangement = sectionArrangement) {
+                    val rewatchesLabel = stringResource(Res.string.list_rewatches)
+                    SectionTitle(rewatchesLabel)
+
+                    StepperRow(
+                        number = {
+                            Text(
+                                text = rewatches.toString(),
+                                style = MaterialTheme.typography.headlineMedium,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.semantics { contentDescription = "$rewatchesLabel, $rewatches" }
+                            )
+                        },
+                        onDecrement = {
+                            if (rewatches > 0) {
+                                rewatches--
+                                haptics.tick()
+                            }
+                        },
+                        onIncrement = {
+                            rewatches++
+                            haptics.tick()
+                        },
+                        canDecrement = rewatches > 0,
+                        canIncrement = true,
+                        decrementLabel = decreaseLabel,
+                        incrementLabel = increaseLabel
                     )
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.Center,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        FilledIconButton(
-                            onClick = { if (rewatches > 0) rewatches-- },
-                            modifier = Modifier.size(responsive.minTouchTarget),
-                            shape = CircleShape,
-                            colors = IconButtonDefaults.filledIconButtonColors(
-                                containerColor = MaterialTheme.colorScheme.surfaceVariant
-                            )
-                        ) {
-                            Icon(
-                                imageVector = TablerIcons.Outlined.Minus,
-                                contentDescription = stringResource(Res.string.list_decrease)
-                            )
-                        }
-
-                        Spacer(modifier = Modifier.width(responsive.xlargePadding))
-
-                        Text(
-                            text = rewatches.toString(),
-                            style = MaterialTheme.typography.headlineMedium,
-                            fontWeight = FontWeight.Bold
-                        )
-
-                        Spacer(modifier = Modifier.width(responsive.xlargePadding))
-
-                        FilledIconButton(
-                            onClick = { rewatches++ },
-                            modifier = Modifier.size(responsive.minTouchTarget),
-                            shape = CircleShape,
-                            colors = IconButtonDefaults.filledIconButtonColors(
-                                containerColor = MaterialTheme.colorScheme.surfaceVariant
-                            )
-                        ) {
-                            Icon(
-                                imageVector = TablerIcons.Outlined.Plus,
-                                contentDescription = stringResource(Res.string.list_increase)
-                            )
-                        }
-                    }
                 }
             }
 
@@ -647,7 +585,9 @@ fun AddToListBottomSheet(
                         onDelete()
                         onDismiss()
                     },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .padding(top = responsive.xlargePadding)
+                        .fillMaxWidth(),
                     colors = ButtonDefaults.textButtonColors(
                         contentColor = MaterialTheme.colorScheme.error
                     )
@@ -665,51 +605,150 @@ fun AddToListBottomSheet(
                 }
             }
 
-            Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(responsive.mediumSpacing)
-                ) {
-                    OutlinedButton(
-                        onClick = onDismiss,
-                        modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(responsive.xlargePadding)
-                    ) {
-                        Text(
-                            text = stringResource(Res.string.list_cancel),
-                            style = MaterialTheme.typography.titleMedium
-                        )
-                    }
+            Spacer(modifier = Modifier.height(responsive.largePadding))
+        }
 
-                    Button(
-                        onClick = {
-                            onSave(
-                                selectedStatus,
-                                progress,
-                                if (!isAnime && progressVolumes > 0) progressVolumes else null,
-                                score,
-                                currentNote,
-                                currentStartDate,
-                                rewatches,
-                                priority
-                            )
-                            onDismiss()
-                        },
-                        enabled = !shouldShowProgress(selectedStatus) ||
-                            (isProgressInputValid && (isAnime || isVolumesInputValid)),
-                        modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(responsive.xlargePadding),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.primary
-                        )
-                    ) {
-                        Text(
-                            text = stringResource(Res.string.list_save),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                    }
-                                                                                                          }
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = responsive.horizontalPadding)
+                .padding(top = responsive.mediumPadding, bottom = responsive.xlargePadding),
+            horizontalArrangement = Arrangement.spacedBy(responsive.mediumSpacing)
+        ) {
+            OutlinedButton(
+                onClick = onDismiss,
+                modifier = Modifier.weight(1f),
+                shape = SmoothCornerShape(responsive.xlargePadding)
+            ) {
+                Text(
+                    text = stringResource(Res.string.list_cancel),
+                    style = MaterialTheme.typography.titleMedium
+                )
+            }
+
+            Button(
+                onClick = {
+                    haptics.confirm()
+                    onSave(
+                        selectedStatus,
+                        progress,
+                        if (!isAnime && progressVolumes > 0) progressVolumes else null,
+                        score,
+                        currentNote,
+                        currentStartDate,
+                        rewatches,
+                        priority
+                    )
+                    onDismiss()
+                },
+                enabled = !shouldShowProgress(selectedStatus) ||
+                    (isProgressInputValid && (isAnime || isVolumesInputValid)),
+                modifier = Modifier.weight(1f),
+                shape = SmoothCornerShape(responsive.xlargePadding),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary
+                )
+            ) {
+                Text(
+                    text = stringResource(Res.string.list_save),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold
+                )
             }
         }
     }
+}
 
+@Composable
+private fun SectionTitle(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.titleMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
+}
+
+@Composable
+private fun StepperRow(
+    number: @Composable () -> Unit,
+    onDecrement: () -> Unit,
+    onIncrement: () -> Unit,
+    canDecrement: Boolean,
+    canIncrement: Boolean,
+    decrementLabel: String,
+    incrementLabel: String,
+) {
+    val responsive = ResponsiveTheme.values
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(responsive.mediumSpacing)
+    ) {
+        Box(
+            modifier = Modifier.weight(1f),
+            contentAlignment = Alignment.CenterStart
+        ) {
+            number()
+        }
+        ProgressStepperButtons(
+            onDecrement = onDecrement,
+            onIncrement = onIncrement,
+            canDecrement = canDecrement,
+            canIncrement = canIncrement,
+            decrementLabel = decrementLabel,
+            incrementLabel = incrementLabel
+        )
+    }
+}
+
+@Composable
+private fun ProgressBarWithPercent(value: Int, total: Int) {
+    val responsive = ResponsiveTheme.values
+    Column(verticalArrangement = Arrangement.spacedBy(responsive.smallSpacing)) {
+        ExpressiveLinearProgress(
+            progress = { value.toFloat() / total.toFloat() },
+            modifier = Modifier.fillMaxWidth(),
+            color = MaterialTheme.colorScheme.primary,
+            trackColor = MaterialTheme.colorScheme.surfaceVariant,
+            thickness = responsive.smallSpacing
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.End
+        ) {
+            val percentage = ((value.toFloat() / total.toFloat()) * 100).toInt().coerceIn(0, 100)
+            Text(
+                text = "$percentage%",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}
+
+@Composable
+private fun SheetSuggestionChip(
+    text: String,
+    icon: ImageVector,
+    containerColor: Color,
+    contentColor: Color,
+    onClick: () -> Unit,
+) {
+    AssistChip(
+        onClick = onClick,
+        label = { Text(text) },
+        leadingIcon = {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                modifier = Modifier.size(AssistChipDefaults.IconSize)
+            )
+        },
+        colors = AssistChipDefaults.assistChipColors(
+            containerColor = containerColor,
+            labelColor = contentColor,
+            leadingIconContentColor = contentColor
+        ),
+        border = null
+    )
+}

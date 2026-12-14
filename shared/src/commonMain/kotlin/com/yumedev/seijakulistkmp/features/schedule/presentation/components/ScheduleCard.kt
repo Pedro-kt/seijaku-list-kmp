@@ -1,5 +1,6 @@
 package com.yumedev.seijakulistkmp.features.schedule.presentation.components
 
+import com.yumedev.seijakulistkmp.ui.theme.SmoothCornerShape
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -14,7 +15,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -36,7 +36,6 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.yumedev.seijakulistkmp.core.util.AiringScheduleTimeUtil
 import com.yumedev.seijakulistkmp.features.schedule.domain.model.AiringScheduleItem
-import com.yumedev.seijakulistkmp.ui.theme.ExpressiveMotion
 import com.yumedev.seijakulistkmp.ui.theme.InteractionAnimations
 import dev.seyfarth.tablericons.TablerIcons
 import dev.seyfarth.tablericons.filled.Circle
@@ -64,7 +63,7 @@ fun ScheduleCard(
 
     val scale by animateFloatAsState(
         targetValue = if (isPressed) InteractionAnimations.PRESS_SCALE else 1f,
-        animationSpec = ExpressiveMotion.quickSpring
+        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec()
     )
 
     var currentTimeUntilAiring by remember { mutableStateOf(item.timeUntilAiring) }
@@ -99,7 +98,7 @@ fun ScheduleCard(
                     modifier = Modifier
                         .width(100.dp)
                         .height(140.dp)
-                        .clip(RoundedCornerShape(responsive.smallSpacing)),
+                        .clip(SmoothCornerShape(responsive.smallSpacing)),
                     contentScale = ContentScale.Crop
                 )
             }

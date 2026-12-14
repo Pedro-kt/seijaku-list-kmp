@@ -13,7 +13,11 @@ import com.yumedev.seijakulistkmp.features.achievements.data.local.entities.Achi
 import com.yumedev.seijakulistkmp.features.achievements.data.local.entities.UserAchievementEntity
 import com.yumedev.seijakulistkmp.features.achievements.data.local.entities.UserLevelEntity
 import com.yumedev.seijakulistkmp.features.detail.data.local.dao.FavoriteEpisodeDao
+import com.yumedev.seijakulistkmp.features.detail.data.local.dao.FavoriteMediaDao
+import com.yumedev.seijakulistkmp.features.detail.data.local.dao.MediaDetailCacheDao
 import com.yumedev.seijakulistkmp.features.detail.data.local.entity.FavoriteEpisodeEntity
+import com.yumedev.seijakulistkmp.features.detail.data.local.entity.FavoriteMediaEntity
+import com.yumedev.seijakulistkmp.features.detail.data.local.entity.MediaDetailCacheEntity
 import com.yumedev.seijakulistkmp.features.profile.data.local.dao.UserProfileDao
 import com.yumedev.seijakulistkmp.features.profile.data.local.entity.UserProfileEntity
 import com.yumedev.seijakulistkmp.features.schedule.data.local.dao.AiringScheduleDao
@@ -32,8 +36,10 @@ import com.yumedev.seijakulistkmp.features.tracking.data.local.entity.MediaListE
         UserAchievementEntity::class,
         UserLevelEntity::class,
         MediaNextAiringEntity::class,
+        MediaDetailCacheEntity::class,
+        FavoriteMediaEntity::class,
     ],
-    version = 16,
+    version = 17,
     exportSchema = true
 )
 abstract class TrackingDatabase : RoomDatabase() {
@@ -46,6 +52,8 @@ abstract class TrackingDatabase : RoomDatabase() {
     abstract fun userAchievementDao(): UserAchievementDao
     abstract fun userLevelDao(): UserLevelDao
     abstract fun mediaNextAiringDao(): MediaNextAiringDao
+    abstract fun mediaDetailCacheDao(): MediaDetailCacheDao
+    abstract fun favoriteMediaDao(): FavoriteMediaDao
 
     companion object {
         const val DATABASE_NAME = "seijaku_tracking.db"

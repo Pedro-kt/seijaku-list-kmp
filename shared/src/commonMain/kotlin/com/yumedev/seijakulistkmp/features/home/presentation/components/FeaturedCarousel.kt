@@ -1,9 +1,8 @@
 package com.yumedev.seijakulistkmp.features.home.presentation.components
 
+import com.yumedev.seijakulistkmp.ui.theme.SmoothCornerShape
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.Spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -34,7 +33,6 @@ import coil3.compose.AsyncImage
 import com.yumedev.seijakulistkmp.core.utils.contrastingContentColor
 import com.yumedev.seijakulistkmp.core.utils.rememberImageColors
 import com.yumedev.seijakulistkmp.features.home.presentation.model.FeaturedMediaItem
-import com.yumedev.seijakulistkmp.ui.theme.ExpressiveMotion
 import com.yumedev.seijakulistkmp.ui.theme.InteractionAnimations
 import com.yumedev.seijakulistkmp.ui.theme.SeijakuTheme
 import dev.seyfarth.tablericons.TablerIcons
@@ -138,7 +136,7 @@ private fun FeaturedCarouselItem(
 
     val scale by animateFloatAsState(
         targetValue = if (isPressed) 0.97f else 1f,
-        animationSpec = ExpressiveMotion.quickSpring
+        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec()
     )
 
     Card(
@@ -147,7 +145,7 @@ private fun FeaturedCarouselItem(
             .fillMaxWidth()
             .padding(horizontal = responsive.horizontalPadding)
             .scale(scale),
-        shape = RoundedCornerShape(responsive.xlargePadding),
+        shape = SmoothCornerShape(responsive.xlargePadding),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerHighest
         ),
@@ -245,37 +243,26 @@ private fun ExpressivePageIndicator(
     modifier: Modifier = Modifier
 ) {
     val responsive = ResponsiveTheme.values
+    val motion = MaterialTheme.motionScheme
 
     val width by animateDpAsState(
         targetValue = if (isActive) responsive.xlargePadding else responsive.mediumSpacing,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessMedium
-        )
+        animationSpec = motion.defaultSpatialSpec()
     )
 
     val height by animateDpAsState(
         targetValue = responsive.mediumSpacing,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessMedium
-        )
+        animationSpec = motion.defaultSpatialSpec()
     )
 
     val scale by animateFloatAsState(
         targetValue = if (isActive) 1f else 0.8f,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessHigh
-        )
+        animationSpec = motion.fastSpatialSpec()
     )
 
     val alpha by animateFloatAsState(
         targetValue = if (isActive) 1f else 0.3f,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioLowBouncy,
-            stiffness = Spring.StiffnessMedium
-        )
+        animationSpec = motion.defaultEffectsSpec()
     )
 
     Box(

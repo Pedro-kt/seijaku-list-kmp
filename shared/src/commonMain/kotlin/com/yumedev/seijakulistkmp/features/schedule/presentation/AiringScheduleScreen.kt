@@ -24,7 +24,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.ScrollableTabRow
@@ -32,9 +31,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -44,9 +41,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.yumedev.seijakulistkmp.ui.components.ExpressivePullToRefreshBox
+import com.yumedev.seijakulistkmp.ui.components.TopBarIconButton
 import com.yumedev.seijakulistkmp.core.util.AiringScheduleTimeUtil
 import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock
@@ -64,7 +64,7 @@ import com.yumedev.seijakulistkmp.features.schedule.presentation.components.DayS
 import com.yumedev.seijakulistkmp.features.schedule.presentation.components.ScheduleCard
 import com.yumedev.seijakulistkmp.features.schedule.presentation.components.ScheduleCardSkeleton
 import com.yumedev.seijakulistkmp.features.schedule.presentation.components.TimeDivider
-import com.yumedev.seijakulistkmp.features.tracking.presentation.components.ExpressiveFilterChip
+import com.yumedev.seijakulistkmp.ui.components.ExpressiveFilterChip
 import dev.seyfarth.tablericons.TablerIcons
 import dev.seyfarth.tablericons.outlined.ArrowLeft
 import dev.seyfarth.tablericons.outlined.CalendarEvent
@@ -74,6 +74,7 @@ import seijakulistkmp.shared.generated.resources.Res
 import seijakulistkmp.shared.generated.resources.*
 import com.yumedev.seijakulistkmp.ui.theme.ResponsiveTheme
 import com.yumedev.seijakulistkmp.ui.components.AppSnackbarHost
+import com.yumedev.seijakulistkmp.ui.components.CollapsingTopBar
 
 class AiringScheduleScreen : Screen {
     @Composable
@@ -137,34 +138,33 @@ fun AiringScheduleScreenContent(
         }
     }
 
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = stringResource(Res.string.schedule_title),
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold
+            CollapsingTopBar(
+                title = stringResource(Res.string.schedule_title),
+                scrollBehavior = scrollBehavior,
+                navigationIcon = {
+                    TopBarIconButton(
+                        icon = TablerIcons.Outlined.ArrowLeft,
+                        contentDescription = stringResource(Res.string.schedule_back),
+                        onClick = onNavigateBack,
+                        modifier = Modifier.padding(start = 4.dp)
                     )
                 },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(
-                            imageVector = TablerIcons.Outlined.ArrowLeft,
-                            contentDescription = stringResource(Res.string.schedule_back)
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface
-                )
+                containerColor = MaterialTheme.colorScheme.surface,
+                expandedTitleStyle = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
+                collapsedTitleStyle = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)
             )
         },
         floatingActionButton = {
             AnimatedVisibility(
                 visible = isScrolledAwayFromToday && todayIndex != -1 && !state.isLoading,
-                enter = slideInVertically { it * 2 } + fadeIn(),
-                exit = slideOutVertically { it * 2 } + fadeOut()
+                enter = slideInVertically(MaterialTheme.motionScheme.defaultSpatialSpec()) { it * 2 } +
+                    fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()),
+                exit = slideOutVertically(MaterialTheme.motionScheme.fastSpatialSpec()) { it * 2 } +
+                    fadeOut(MaterialTheme.motionScheme.fastEffectsSpec())
             ) {
                 FloatingActionButton(
                     onClick = {
@@ -288,7 +288,7 @@ fun AiringScheduleScreenContent(
                 }
             }
 
-            PullToRefreshBox(
+            ExpressivePullToRefreshBox(
                 isRefreshing = state.isRefreshing,
                 onRefresh = { viewModel.onRefresh() },
                 modifier = Modifier.fillMaxSize()
@@ -328,7 +328,9 @@ fun AiringScheduleScreenContent(
 
                         LazyColumn(
                             state = listState,
-                            modifier = Modifier.fillMaxSize(),
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .nestedScroll(scrollBehavior.nestedScrollConnection),
                             contentPadding = PaddingValues(vertical = responsive.mediumSpacing)
                         ) {
                             filteredScheduleDays.forEach { scheduleDay ->

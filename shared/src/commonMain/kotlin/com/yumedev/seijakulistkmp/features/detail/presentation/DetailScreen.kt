@@ -1,37 +1,32 @@
 package com.yumedev.seijakulistkmp.features.detail.presentation
 
-import androidx.compose.animation.core.*
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import cafe.adriel.voyager.core.screen.Screen
+import cafe.adriel.voyager.core.screen.ScreenKey
+import cafe.adriel.voyager.core.screen.uniqueScreenKey
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
-import com.yumedev.seijakulistkmp.core.error.ErrorType
-import com.yumedev.seijakulistkmp.core.error.ErrorUiMapper
-import com.yumedev.seijakulistkmp.core.utils.rememberImageColors
 import com.yumedev.seijakulistkmp.core.utils.rememberShareHelper
 import com.yumedev.seijakulistkmp.core.utils.rememberUrlOpener
 import com.yumedev.seijakulistkmp.features.character.presentation.CharacterScreen
+import com.yumedev.seijakulistkmp.features.search.presentation.browse.SearchBrowseScreen
+import com.yumedev.seijakulistkmp.features.detail.presentation.utils.toCore
 import com.yumedev.seijakulistkmp.features.detail.domain.model.MediaDetail
 import com.yumedev.seijakulistkmp.features.detail.domain.model.MediaType
 import com.yumedev.seijakulistkmp.features.detail.presentation.components.*
 import com.yumedev.seijakulistkmp.features.detail.presentation.mapper.toUiModel
 import com.yumedev.seijakulistkmp.features.detail.presentation.model.DetailStrings
+import com.yumedev.seijakulistkmp.features.detail.presentation.model.MediaCardUiModel
 import com.yumedev.seijakulistkmp.features.detail.presentation.model.MediaDetailUiModel
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListPriority
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListStatus
@@ -39,10 +34,9 @@ import com.yumedev.seijakulistkmp.features.tracking.domain.validator.MediaListVa
 import com.yumedev.seijakulistkmp.features.tracking.presentation.components.progressUndoMessage
 import androidx.compose.runtime.saveable.rememberSaveable
 import kotlinx.coroutines.launch
-import dev.seyfarth.tablericons.TablerIcons
-import dev.seyfarth.tablericons.outlined.AlertCircle
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import seijakulistkmp.shared.generated.resources.*
 import com.yumedev.seijakulistkmp.ui.theme.ResponsiveTheme
 import com.yumedev.seijakulistkmp.ui.components.AppSnackbarHost
@@ -51,11 +45,15 @@ data class DetailScreen(
     val mediaId: Int,
     val mediaType: MediaType
 ) : Screen {
+
+    override val key: ScreenKey = uniqueScreenKey
+
     @Composable
     override fun Content() {
         val navigator = LocalNavigator.currentOrThrow
-        val viewModel = koinViewModel<DetailViewModel>(key = "detail_${mediaId}_${mediaType.name}")
+        val viewModel = koinViewModel<DetailViewModel>(key = detailViewModelKey(mediaId, mediaType))
         val state by viewModel.state.collectAsState()
+        val nowSeconds by viewModel.nowSeconds.collectAsStateWithLifecycle()
         val urlOpener = rememberUrlOpener()
         val shareHelper = rememberShareHelper()
         val snackbarHostState = remember { SnackbarHostState() }
@@ -145,7 +143,7 @@ data class DetailScreen(
 
         when {
             state.error != null -> {
-                ErrorContent(
+                DetailError(
                     error = state.error!!,
                     onRetry = { viewModel.retry(mediaId, mediaType) },
                     onBack = { navigator.pop() }
@@ -159,9 +157,12 @@ data class DetailScreen(
                     listEntry = state.listEntry,
                     temporaryProgress = state.temporaryProgress,
                     latestReleased = state.latestReleased,
+                    isStale = state.isStale,
+                    nowSeconds = nowSeconds,
                     showDeleteDialog = state.showDeleteDialog,
                     snackbarHostState = snackbarHostState,
                     onBackClick = { navigator.pop() },
+                    onRetry = { viewModel.retry(mediaId, mediaType) },
                     onFavoriteClick = { viewModel.toggleFavorite() },
                     onShareClick = {
                         val typeText = if (mediaDetailUi.type == MediaType.ANIME) "anime" else "manga"
@@ -172,7 +173,6 @@ data class DetailScreen(
                         }
                         shareHelper.shareText(shareText, mediaDetailUi.title)
                     },
-                    onAddToListClick = { viewModel.toggleFavorite() },
                     onSaveToList = { status, progress, progressVolumes, score, note, startDate, rewatches, priority ->
                         viewModel.saveToList(status, progress, progressVolumes, score, note, startDate, rewatches, priority)
                     },
@@ -187,12 +187,20 @@ data class DetailScreen(
                     onCharacterClick = { characterId ->
                         navigator.push(CharacterScreen(characterId))
                     },
-                    onSeeAllChaptersClick = { /* TODO: Navigate to chapters list */ },
-                    onChapterClick = { /* TODO: Navigate to chapter/episode */ },
+                    onGenreClick = { genre ->
+                        navigator.push(SearchBrowseScreen.mediaGenre(genre, mediaType.toCore()))
+                    },
+                    onTagClick = { tag ->
+                        navigator.push(SearchBrowseScreen.mediaTag(tag, mediaType.toCore()))
+                    },
+                    onMediaClick = { media ->
+                        navigator.push(DetailScreen(media.id, media.type))
+                    },
+                    onSeeAllEpisodesClick = { navigator.push(DetailEpisodesScreen(mediaId, mediaType)) },
+                    onEpisodeClick = { url -> urlOpener.openUrl(url) },
                     onEpisodeFavoriteToggle = { episodeNumber, episodeTitle, thumbnailUrl ->
                         viewModel.toggleEpisodeFavorite(episodeNumber, episodeTitle, thumbnailUrl)
                     },
-                    onImageClick = { /* TODO: Open image viewer */ },
                     onExternalLinkClick = { url -> url?.let { urlOpener.openUrl(it) } },
                     onTrailerClick = { id, site ->
                         val url = when (site.lowercase()) {
@@ -205,205 +213,7 @@ data class DetailScreen(
                 )
             }
             else -> {
-                LoadingContent(onBack = { navigator.pop() })
-            }
-        }
-    }
-}
-
-@Composable
-private fun LoadingContent(onBack: () -> Unit) {
-    val responsive = ResponsiveTheme.values
-
-    Scaffold(
-        topBar = {
-            DetailTopBar(
-                onBackClick = onBack,
-                onFavoriteClick = {},
-                onShareClick = {},
-                isFavorite = false,
-                title = null
-            )
-        }
-    ) { paddingValues ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-                .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(responsive.xlargePadding)
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = responsive.horizontalPadding),
-                verticalArrangement = Arrangement.spacedBy(responsive.largePadding),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                ShimmerBox(
-                    modifier = Modifier
-                        .width(responsive.cardWidth)
-                        .height(responsive.cardImageHeight)
-                        .clip(RoundedCornerShape(responsive.cornerRadius))
-                )
-
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(responsive.mediumSpacing),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    ShimmerBox(
-                        modifier = Modifier
-                            .fillMaxWidth(0.7f)
-                            .height(responsive.largeIconSize / 2)
-                            .clip(RoundedCornerShape(responsive.mediumPadding))
-                    )
-                }
-
-                ShimmerBox(
-                    modifier = Modifier
-                        .fillMaxWidth(0.6f)
-                        .height(responsive.largePadding)
-                        .clip(RoundedCornerShape(responsive.mediumPadding))
-                )
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(responsive.mediumSpacing)
-                ) {
-                    repeat(3) {
-                        Surface(
-                            modifier = Modifier.weight(1f),
-                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
-                            shape = RoundedCornerShape(responsive.cornerRadius)
-                        ) {
-                            Column(
-                                modifier = Modifier.padding(vertical = responsive.largePadding),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(responsive.mediumSpacing)
-                            ) {
-                                ShimmerBox(
-                                    modifier = Modifier
-                                        .size(responsive.minTouchTarget, responsive.iconSize)
-                                        .clip(RoundedCornerShape(responsive.mediumPadding))
-                                )
-                                ShimmerBox(
-                                    modifier = Modifier
-                                        .size(responsive.minTouchTarget + responsive.mediumPadding, responsive.largePadding)
-                                        .clip(RoundedCornerShape(responsive.mediumPadding))
-                                )
-                            }
-                        }
-                    }
-                }
-
-                ShimmerBox(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(responsive.buttonHeight)
-                        .clip(RoundedCornerShape(50))
-                )
-            }
-
-            Column(
-                modifier = Modifier.padding(horizontal = responsive.horizontalPadding),
-                verticalArrangement = Arrangement.spacedBy(responsive.mediumSpacing)
-            ) {
-                ShimmerBox(
-                    modifier = Modifier
-                        .width(responsive.minTouchTarget * 2.5f)
-                        .height(responsive.iconSize)
-                        .clip(RoundedCornerShape(responsive.mediumPadding))
-                )
-                repeat(4) {
-                    ShimmerBox(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(responsive.largePadding)
-                            .clip(RoundedCornerShape(responsive.mediumPadding))
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(responsive.largePadding))
-        }
-    }
-}
-
-@Composable
-private fun ShimmerBox(modifier: Modifier = Modifier) {
-    val shimmerColors = listOf(
-        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
-        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
-    )
-
-    val transition = rememberInfiniteTransition(label = "shimmer")
-    val translateAnim = transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1000f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(1200, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart
-        ),
-        label = "shimmer"
-    )
-
-    val brush = Brush.linearGradient(
-        colors = shimmerColors,
-        start = androidx.compose.ui.geometry.Offset(translateAnim.value - 1000f, 0f),
-        end = androidx.compose.ui.geometry.Offset(translateAnim.value, 0f)
-    )
-
-    Box(
-        modifier = modifier.background(brush)
-    )
-}
-
-@Composable
-private fun ErrorContent(
-    error: ErrorType,
-    onRetry: () -> Unit,
-    onBack: () -> Unit
-) {
-    val responsive = ResponsiveTheme.values
-
-    Scaffold(
-        topBar = {
-            DetailTopBar(
-                onBackClick = onBack,
-                onFavoriteClick = {},
-                onShareClick = {},
-                isFavorite = false,
-                title = null
-            )
-        }
-    ) { paddingValues ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues),
-            contentAlignment = Alignment.Center
-        ) {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(responsive.largePadding),
-                modifier = Modifier.padding(responsive.xlargePadding)
-            ) {
-                Icon(
-                    imageVector = TablerIcons.Outlined.AlertCircle,
-                    contentDescription = null,
-                    modifier = Modifier.size(48.dp),
-                    tint = MaterialTheme.colorScheme.error
-                )
-                Text(
-                    text = stringResource(ErrorUiMapper.mapToStringResource(error)),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Button(onClick = onRetry) {
-                    Text(stringResource(Res.string.retry))
-                }
+                DetailSkeleton(onBack = { navigator.pop() })
             }
         }
     }
@@ -418,24 +228,94 @@ private fun rememberMediaDetailUiModel(mediaDetail: MediaDetail): MediaDetailUiM
         statusAiring = stringResource(Res.string.status_airing),
         statusNotYetAired = stringResource(Res.string.status_not_yet_aired),
         statusCancelled = stringResource(Res.string.status_cancelled),
-        votes = stringResource(Res.string.detail_votes, ""),
-        timeMinutes = stringResource(Res.string.detail_time_minutes),
-        timeHours = stringResource(Res.string.detail_time_hours),
-        timeDays = stringResource(Res.string.detail_time_days),
+        statusHiatus = stringResource(Res.string.status_hiatus),
+        statusPublishing = stringResource(Res.string.status_publishing),
+        statusNotYetReleased = stringResource(Res.string.status_not_yet_released),
+        formatLabels = mapOf(
+            "TV" to stringResource(Res.string.format_tv),
+            "TV_SHORT" to stringResource(Res.string.format_tv_short),
+            "MOVIE" to stringResource(Res.string.format_movie),
+            "SPECIAL" to stringResource(Res.string.format_special),
+            "OVA" to stringResource(Res.string.format_ova),
+            "ONA" to stringResource(Res.string.format_ona),
+            "MUSIC" to stringResource(Res.string.format_music),
+            "MANGA" to stringResource(Res.string.format_manga),
+            "NOVEL" to stringResource(Res.string.format_light_novel),
+            "ONE_SHOT" to stringResource(Res.string.format_one_shot)
+        ),
+        seasonLabels = mapOf(
+            "WINTER" to stringResource(Res.string.season_winter),
+            "SPRING" to stringResource(Res.string.season_spring),
+            "SUMMER" to stringResource(Res.string.season_summer),
+            "FALL" to stringResource(Res.string.season_fall)
+        ),
+        favouritesLabel = stringResource(Res.string.detail_favorites_label),
+        periodRankRated = stringResource(Res.string.detail_period_rank_rated),
+        periodRankPopular = stringResource(Res.string.detail_period_rank_popular),
         characterRoleMain = stringResource(Res.string.character_role_main),
         characterRoleSupporting = stringResource(Res.string.character_role_supporting),
-        infoType = stringResource(Res.string.detail_info_type),
+        infoFormat = stringResource(Res.string.detail_info_format),
         infoVolumes = stringResource(Res.string.detail_info_volumes),
-        infoStatus = stringResource(Res.string.detail_info_status),
         infoChapters = stringResource(Res.string.detail_info_chapters),
         infoEpisodes = stringResource(Res.string.detail_info_episodes),
-        infoPublication = stringResource(Res.string.detail_info_publication),
-        infoSerialization = stringResource(Res.string.detail_info_serialization),
+        infoDuration = stringResource(Res.string.detail_info_duration),
+        durationMinutes = stringResource(Res.string.detail_duration_minutes),
+        infoStartDate = stringResource(Res.string.detail_info_start_date),
+        infoEndDate = stringResource(Res.string.detail_info_end_date),
+        infoSeason = stringResource(Res.string.detail_info_season),
+        infoSource = stringResource(Res.string.detail_info_source),
+        infoCountry = stringResource(Res.string.detail_info_country),
+        sourceLabels = mapOf(
+            "ORIGINAL" to stringResource(Res.string.source_original),
+            "MANGA" to stringResource(Res.string.source_manga),
+            "LIGHT_NOVEL" to stringResource(Res.string.source_light_novel),
+            "VISUAL_NOVEL" to stringResource(Res.string.source_visual_novel),
+            "VIDEO_GAME" to stringResource(Res.string.source_video_game),
+            "NOVEL" to stringResource(Res.string.source_novel),
+            "WEB_NOVEL" to stringResource(Res.string.source_web_novel),
+            "ANIME" to stringResource(Res.string.source_anime),
+            "DOUJINSHI" to stringResource(Res.string.source_doujinshi),
+            "OTHER" to stringResource(Res.string.source_other)
+        ),
+        countryLabels = mapOf(
+            "JP" to stringResource(Res.string.country_japan),
+            "KR" to stringResource(Res.string.country_south_korea),
+            "CN" to stringResource(Res.string.country_china),
+            "TW" to stringResource(Res.string.country_taiwan)
+        ),
+        relationLabels = mapOf(
+            "PREQUEL" to stringResource(Res.string.relation_prequel),
+            "SEQUEL" to stringResource(Res.string.relation_sequel),
+            "PARENT" to stringResource(Res.string.relation_parent),
+            "SIDE_STORY" to stringResource(Res.string.relation_side_story),
+            "SPIN_OFF" to stringResource(Res.string.relation_spin_off),
+            "ADAPTATION" to stringResource(Res.string.relation_adaptation),
+            "SOURCE" to stringResource(Res.string.relation_source),
+            "ALTERNATIVE" to stringResource(Res.string.relation_alternative),
+            "SUMMARY" to stringResource(Res.string.relation_summary),
+            "COMPILATION" to stringResource(Res.string.relation_compilation),
+            "CONTAINS" to stringResource(Res.string.relation_contains),
+            "CHARACTER" to stringResource(Res.string.relation_character),
+            "OTHER" to stringResource(Res.string.relation_other)
+        ),
         infoAuthor = stringResource(Res.string.detail_info_author),
         infoArt = stringResource(Res.string.detail_info_art),
         infoDemographic = stringResource(Res.string.detail_info_demographic),
-        infoLicense = stringResource(Res.string.detail_info_license),
-        infoStudio = stringResource(Res.string.detail_info_studio)
+        infoStudio = stringResource(Res.string.detail_info_studio),
+        monthNames = listOf(
+            stringResource(Res.string.month_january),
+            stringResource(Res.string.month_february),
+            stringResource(Res.string.month_march),
+            stringResource(Res.string.month_april),
+            stringResource(Res.string.month_may),
+            stringResource(Res.string.month_june),
+            stringResource(Res.string.month_july),
+            stringResource(Res.string.month_august),
+            stringResource(Res.string.month_september),
+            stringResource(Res.string.month_october),
+            stringResource(Res.string.month_november),
+            stringResource(Res.string.month_december)
+        )
     )
 
     return remember(mediaDetail, strings, primaryColor) {
@@ -450,12 +330,14 @@ fun DetailScreenContent(
     listEntry: com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListEntry?,
     temporaryProgress: Int?,
     latestReleased: Int?,
+    isStale: Boolean,
+    nowSeconds: Long,
     showDeleteDialog: Boolean,
     snackbarHostState: SnackbarHostState,
     onBackClick: () -> Unit,
+    onRetry: () -> Unit,
     onFavoriteClick: () -> Unit,
     onShareClick: () -> Unit,
-    onAddToListClick: () -> Unit,
     onSaveToList: (MediaListStatus, Int, Int?, Float?, String, String?, Int, MediaListPriority) -> Unit,
     onProgressAction: () -> Unit,
     onDecrementProgress: () -> Unit,
@@ -466,16 +348,19 @@ fun DetailScreenContent(
     onDismissDeleteDialog: () -> Unit,
     onConfirmDelete: () -> Unit,
     onCharacterClick: (Int) -> Unit,
-    onSeeAllChaptersClick: () -> Unit,
-    onChapterClick: (Int) -> Unit,
+    onGenreClick: (String) -> Unit,
+    onTagClick: (String) -> Unit,
+    onMediaClick: (MediaCardUiModel) -> Unit,
+    onSeeAllEpisodesClick: () -> Unit,
+    onEpisodeClick: (String) -> Unit,
     onEpisodeFavoriteToggle: (Int, String, String?) -> Unit,
-    onImageClick: (String) -> Unit,
     onExternalLinkClick: (String?) -> Unit,
     onTrailerClick: (String, String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var showAddToListBottomSheet by remember { mutableStateOf(false) }
+    var showAddToListBottomSheet by rememberSaveable { mutableStateOf(false) }
     var showProgressInput by rememberSaveable { mutableStateOf(false) }
+    var viewerImage by rememberSaveable { mutableStateOf<DetailImageKind?>(null) }
     val coreMediaType = when (mediaDetail.type) {
         MediaType.ANIME -> com.yumedev.seijakulistkmp.core.domain.model.MediaType.ANIME
         MediaType.MANGA -> com.yumedev.seijakulistkmp.core.domain.model.MediaType.MANGA
@@ -507,7 +392,7 @@ fun DetailScreenContent(
             onDismiss = { showProgressInput = false }
         )
     }
-    val scrollState = rememberScrollState()
+    val listState = rememberLazyListState()
 
     if (showDeleteDialog) {
         AlertDialog(
@@ -534,17 +419,24 @@ fun DetailScreenContent(
     val responsive = ResponsiveTheme.values
     val density = LocalDensity.current
     var progressCardHeight by remember { mutableStateOf(0.dp) }
+    var fabHeight by remember { mutableStateOf(0.dp) }
 
-    val imageColors = rememberImageColors(
-        imageUrl = mediaDetail.coverImageUrl,
-        fallbackColor = MaterialTheme.colorScheme.surfaceVariant
-    )
+    val topBarState = rememberTopAppBarState()
+    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior(topBarState)
 
-    val dominantColor = imageColors.value.dominant
-
-    val showTitleInTopBar = scrollState.value > 300
-
-    val topBarColor = if (showTitleInTopBar) null else dominantColor
+    LaunchedEffect(listState, topBarState) {
+        snapshotFlow {
+            val scrolled = if (listState.firstVisibleItemIndex == 0) {
+                listState.firstVisibleItemScrollOffset.toFloat()
+            } else {
+                Float.MAX_VALUE
+            }
+            scrolled to topBarState.heightOffsetLimit
+        }.collect { (scrolled, limit) ->
+            topBarState.heightOffset = (-scrolled).coerceAtLeast(limit)
+        }
+    }
+    val openAddToList = { showAddToListBottomSheet = true }
 
     Scaffold(
         topBar = {
@@ -553,10 +445,21 @@ fun DetailScreenContent(
                 onFavoriteClick = onFavoriteClick,
                 onShareClick = onShareClick,
                 isFavorite = mediaDetail.isFavorite,
-                title = if (showTitleInTopBar) mediaDetail.title else null,
-                backgroundColor = topBarColor
+                title = mediaDetail.title,
+                scrollBehavior = scrollBehavior
             )
         },
+        floatingActionButton = {
+            if (!mediaDetail.isInList) {
+                DetailAddToListFab(
+                    onClick = openAddToList,
+                    modifier = Modifier.onSizeChanged { size ->
+                        fabHeight = with(density) { size.height.toDp() }
+                    }
+                )
+            }
+        },
+        floatingActionButtonPosition = FabPosition.End,
         snackbarHost = {
             AppSnackbarHost(
                 hostState = snackbarHostState,
@@ -567,81 +470,188 @@ fun DetailScreenContent(
         },
         modifier = modifier
     ) { paddingValues ->
+        val collapseRange = -topBarState.heightOffsetLimit
+        val collapsedOffset = if (collapseRange < Float.MAX_VALUE) {
+            with(density) { (-topBarState.heightOffset).coerceIn(0f, collapseRange).toDp() }
+        } else {
+            0.dp
+        }
+        val expandedTopBarHeight = paddingValues.calculateTopPadding() + collapsedOffset
+
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(paddingValues)
+                .padding(bottom = paddingValues.calculateBottomPadding())
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .verticalScroll(scrollState)
-                    .padding(bottom = if (listEntry != null) 100.dp else 0.dp),
+            val bottomPadding = when {
+                listEntry != null -> progressCardHeight + responsive.mediumPadding * 2
+                !mediaDetail.isInList -> fabHeight + responsive.largePadding * 2
+                else -> responsive.largePadding
+            }
+
+            LazyColumn(
+                state = listState,
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(bottom = bottomPadding),
                 verticalArrangement = Arrangement.spacedBy(responsive.xlargePadding)
             ) {
-                DetailHeader(
-                    coverImageUrl = mediaDetail.coverImageUrl,
-                    typeLabel = mediaDetail.typeLabel,
-                    demographic = mediaDetail.demographic,
-                    title = mediaDetail.title,
-                    titleNative = mediaDetail.titleNative,
-                    metadataText = mediaDetail.headerMetadata,
-                    formattedScore = mediaDetail.formattedScore,
-                    formattedVotes = mediaDetail.formattedVotes,
-                    rankingText = mediaDetail.rankingText,
-                    popularityText = mediaDetail.popularityText,
-                    nextAiringText = mediaDetail.nextAiringText,
-                    isInList = mediaDetail.isInList,
-                    onAddToListClick = { showAddToListBottomSheet = true }
-                )
+                item(key = "hero", contentType = "hero") {
+                    DetailHero(
+                        coverImageUrl = mediaDetail.coverImageUrl,
+                        bannerImageUrl = mediaDetail.bannerImageUrl,
+                        titleNative = mediaDetail.titleNative,
+                        metadata = mediaDetail.heroMetadata,
+                        topBarHeight = expandedTopBarHeight,
+                        mediaType = coreMediaType,
+                        listStatus = listEntry?.status,
+                        listScore = listEntry?.score,
+                        onImageClick = { kind -> viewerImage = kind }
+                    )
+                }
 
-                DetailSynopsis(
-                    synopsis = mediaDetail.description
-                )
+                if (isStale) {
+                    item(key = "stale", contentType = "stale") {
+                        DetailContentWidth {
+                            DetailStaleBanner(onRetry = onRetry)
+                        }
+                    }
+                }
 
-                DetailGenres(
-                    genres = mediaDetail.genres
-                )
+                val nextEpisode = mediaDetail.nextAiringEpisode
+                val nextAiringAt = mediaDetail.nextAiringAt
+                if (nextEpisode != null && nextAiringAt != null && nextAiringAt > nowSeconds) {
+                    item(key = "next_airing", contentType = "next_airing") {
+                        DetailContentWidth {
+                            DetailNextAiring(
+                                episode = nextEpisode,
+                                airingAt = nextAiringAt,
+                                nowSeconds = nowSeconds
+                            )
+                        }
+                    }
+                }
 
-                DetailInformation(
-                    items = mediaDetail.informationItems
-                )
+                mediaDetail.stats?.let { stats ->
+                    item(key = "stats", contentType = "stats") {
+                        DetailContentWidth {
+                            DetailStats(stats = stats)
+                        }
+                    }
+                }
+
+                if (mediaDetail.synopsis.isNotEmpty()) {
+                    item(key = "synopsis", contentType = "synopsis") {
+                        DetailContentWidth {
+                            DetailSynopsis(segments = mediaDetail.synopsis)
+                        }
+                    }
+                }
+
+                if (mediaDetail.genres.isNotEmpty()) {
+                    item(key = "genres", contentType = "genres") {
+                        DetailContentWidth {
+                            DetailGenres(
+                                genres = mediaDetail.genres,
+                                onGenreClick = onGenreClick
+                            )
+                        }
+                    }
+                }
+
+                if (mediaDetail.tags.isNotEmpty()) {
+                    item(key = "tags", contentType = "tags") {
+                        DetailContentWidth {
+                            DetailTags(
+                                tags = mediaDetail.tags,
+                                onTagClick = onTagClick
+                            )
+                        }
+                    }
+                }
+
+                if (mediaDetail.informationItems.isNotEmpty()) {
+                    item(key = "information", contentType = "information") {
+                        DetailContentWidth {
+                            DetailInformation(items = mediaDetail.informationItems)
+                        }
+                    }
+                }
 
                 mediaDetail.trailer?.let { trailer ->
-                    DetailTrailer(
-                        trailer = trailer,
-                        onTrailerClick = onTrailerClick
-                    )
+                    item(key = "trailer", contentType = "trailer") {
+                        DetailContentWidth {
+                            DetailTrailer(
+                                trailer = trailer,
+                                onTrailerClick = onTrailerClick
+                            )
+                        }
+                    }
                 }
 
-                DetailCharacters(
-                    characters = mediaDetail.characters,
-                    onCharacterClick = onCharacterClick
-                )
-
-                if (mediaDetail.type == MediaType.ANIME) {
-                    DetailExternalLinks(
-                        links = mediaDetail.externalLinks,
-                        onLinkClick = onExternalLinkClick
-                    )
+                if (mediaDetail.characters.isNotEmpty()) {
+                    item(key = "characters", contentType = "characters") {
+                        DetailFullBleed { inset ->
+                            DetailCharacters(
+                                characters = mediaDetail.characters,
+                                onCharacterClick = onCharacterClick,
+                                contentInset = inset
+                            )
+                        }
+                    }
                 }
 
-                DetailChaptersList(
-                    type = mediaDetail.type,
-                    chapters = mediaDetail.chaptersList,
-                    episodes = mediaDetail.episodesList,
-                    totalCount = mediaDetail.totalChapters ?: mediaDetail.totalEpisodes,
-                    onSeeAllClick = onSeeAllChaptersClick,
-                    onItemClick = onChapterClick,
-                    onEpisodeFavoriteToggle = onEpisodeFavoriteToggle
-                )
+                if (mediaDetail.externalLinks.isNotEmpty()) {
+                    item(key = "links", contentType = "links") {
+                        DetailContentWidth {
+                            DetailExternalLinks(
+                                links = mediaDetail.externalLinks,
+                                mediaType = mediaDetail.type,
+                                onLinkClick = onExternalLinkClick
+                            )
+                        }
+                    }
+                }
 
-                DetailImagesGrid(
-                    images = mediaDetail.images,
-                    onImageClick = onImageClick
-                )
+                if (mediaDetail.type == MediaType.ANIME && mediaDetail.episodesList.isNotEmpty()) {
+                    item(key = "episodes", contentType = "episodes") {
+                        DetailContentWidth {
+                            DetailEpisodesPreview(
+                                episodes = mediaDetail.episodesList,
+                                onSeeAllClick = onSeeAllEpisodesClick,
+                                onEpisodeClick = onEpisodeClick,
+                                onFavoriteToggle = { episode ->
+                                    onEpisodeFavoriteToggle(episode.key, episode.title.orEmpty(), episode.thumbnail)
+                                }
+                            )
+                        }
+                    }
+                }
 
-                Spacer(modifier = Modifier.height(responsive.largePadding))
+                if (mediaDetail.relations.isNotEmpty()) {
+                    item(key = "relations", contentType = "carousel") {
+                        DetailFullBleed { inset ->
+                            DetailMediaCarousel(
+                                title = stringResource(Res.string.detail_relations),
+                                items = mediaDetail.relations,
+                                onItemClick = onMediaClick,
+                                contentInset = inset
+                            )
+                        }
+                    }
+                }
+
+                if (mediaDetail.recommendations.isNotEmpty()) {
+                    item(key = "recommendations", contentType = "carousel") {
+                        DetailFullBleed { inset ->
+                            DetailMediaCarousel(
+                                title = stringResource(Res.string.detail_recommendations),
+                                items = mediaDetail.recommendations,
+                                onItemClick = onMediaClick,
+                                contentInset = inset
+                            )
+                        }
+                    }
+                }
             }
 
             listEntry?.let { entry ->
@@ -670,6 +680,26 @@ fun DetailScreenContent(
                         .onSizeChanged { size ->
                             progressCardHeight = with(density) { size.height.toDp() }
                         }
+                )
+            }
+        }
+
+        viewerImage?.let { kind ->
+            val imageUrl = when (kind) {
+                DetailImageKind.BANNER -> mediaDetail.bannerImageUrl
+                DetailImageKind.COVER -> mediaDetail.coverImageUrl
+            }
+            if (imageUrl != null) {
+                DetailImageViewer(
+                    imageUrl = imageUrl,
+                    description = stringResource(
+                        when (kind) {
+                            DetailImageKind.BANNER -> Res.string.detail_banner_image
+                            DetailImageKind.COVER -> Res.string.detail_cover_image
+                        },
+                        mediaDetail.title
+                    ),
+                    onDismiss = { viewerImage = null }
                 )
             }
         }

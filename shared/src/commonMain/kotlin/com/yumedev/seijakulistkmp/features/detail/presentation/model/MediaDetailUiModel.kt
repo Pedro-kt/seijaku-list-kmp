@@ -2,6 +2,7 @@ package com.yumedev.seijakulistkmp.features.detail.presentation.model
 
 import androidx.compose.ui.graphics.Color
 import com.yumedev.seijakulistkmp.features.detail.domain.model.MediaType
+import com.yumedev.seijakulistkmp.features.detail.domain.model.SynopsisSegment
 
 data class MediaDetailUiModel(
     val id: Int,
@@ -11,39 +12,51 @@ data class MediaDetailUiModel(
     val bannerImageUrl: String?,
     val type: MediaType,
     val status: String?,
-    val headerMetadata: String,
-    val typeLabel: String?,
-    val demographic: String?,
-    val year: Int?,
-    val formattedScore: String?,
-    val formattedVotes: String?,
-    val rankingText: String?,
-    val popularityText: String?,
-    val nextAiringText: String?,
+    val heroMetadata: String,
+    val stats: DetailStatsUiModel?,
     val nextAiringEpisode: Int?,
+    val nextAiringAt: Long?,
 
-    val description: String?,
+    val synopsis: List<SynopsisSegment>,
 
     val informationItems: List<InformationItemUiModel>,
 
     val genres: List<String>,
 
+    val tags: List<TagUiModel>,
+
     val characters: List<CharacterUiModel>,
 
     val externalLinks: List<ExternalLinkUiModel>,
 
-    val episodesList: List<EpisodeUiModel>?,
-    val chaptersList: List<ChapterUiModel>?,
+    val episodesList: List<EpisodeUiModel>,
     val totalEpisodes: Int?,
     val totalChapters: Int?,
     val totalVolumes: Int?,
 
-    val images: List<String>,
 
     val trailer: TrailerUiModel?,
 
+    val relations: List<MediaCardUiModel>,
+    val recommendations: List<MediaCardUiModel>,
+
     val isFavorite: Boolean = false,
     val isInList: Boolean = false
+)
+
+data class DetailStatsUiModel(
+    val averageScore: String?,
+    val averageScoreFraction: Float?,
+    val ranking: String?,
+    val periodRanking: String?,
+    val popularity: String?,
+    val favourites: String?
+)
+
+data class TagUiModel(
+    val name: String,
+    val relevance: String?,
+    val isSpoiler: Boolean
 )
 
 data class InformationItemUiModel(
@@ -64,27 +77,18 @@ data class ExternalLinkUiModel(
     val siteName: String,
     val backgroundColor: Color,
     val textColor: Color,
-    val iconUrl: String?
+    val iconUrl: String?,
+    val isStreaming: Boolean
 )
 
 data class EpisodeUiModel(
-    val number: Int,
-    val title: String,
+    val key: Int,
+    val displayNumber: Int?,
+    val title: String?,
     val thumbnail: String?,
     val url: String?,
     val site: String?,
-    val airDate: String?,
-    val duration: Int?,
-    val rating: Double?,
     val isFavorite: Boolean = false
-)
-
-data class ChapterUiModel(
-    val number: Int,
-    val title: String,
-    val volume: Int?,
-    val releaseDate: String?,
-    val rating: Double?
 )
 
 data class TrailerUiModel(
@@ -92,3 +96,15 @@ data class TrailerUiModel(
     val site: String,
     val thumbnail: String?
 )
+
+data class MediaCardUiModel(
+    val id: Int,
+    val type: MediaType,
+    val title: String,
+    val coverImageUrl: String?,
+    val label: String?,
+    val badge: String? = null,
+    val badgeTone: MediaCardBadgeTone? = null
+)
+
+enum class MediaCardBadgeTone { PRIMARY, SECONDARY, TERTIARY, NEUTRAL }
