@@ -205,3 +205,17 @@ val MIGRATION_15_16 = object : Migration(15, 16) {
         )
     }
 }
+
+val MIGRATION_16_17 = object : Migration(16, 17) {
+    override suspend fun migrate(connection: SQLiteConnection) {
+        connection.execSQL(
+            "CREATE TABLE IF NOT EXISTS `media_detail_cache` (`media_id` INTEGER NOT NULL, `media_type` TEXT NOT NULL, `json` TEXT NOT NULL, `fetched_at` INTEGER NOT NULL, PRIMARY KEY(`media_id`, `media_type`))"
+        )
+        connection.execSQL(
+            "CREATE INDEX IF NOT EXISTS `index_media_detail_cache_fetched_at` ON `media_detail_cache` (`fetched_at`)"
+        )
+        connection.execSQL(
+            "CREATE TABLE IF NOT EXISTS `favorite_media` (`media_id` INTEGER NOT NULL, `media_type` TEXT NOT NULL, `added_at` INTEGER NOT NULL, PRIMARY KEY(`media_id`, `media_type`))"
+        )
+    }
+}

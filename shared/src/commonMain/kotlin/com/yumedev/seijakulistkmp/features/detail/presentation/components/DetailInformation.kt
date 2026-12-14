@@ -1,17 +1,27 @@
 package com.yumedev.seijakulistkmp.features.detail.presentation.components
 
-import com.yumedev.seijakulistkmp.ui.theme.SmoothCornerShape
-import androidx.compose.foundation.layout.*
-import androidx.compose.material3.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.style.TextAlign
 import com.yumedev.seijakulistkmp.features.detail.presentation.model.InformationItemUiModel
-import org.jetbrains.compose.resources.stringResource
-import seijakulistkmp.shared.generated.resources.*
 import com.yumedev.seijakulistkmp.ui.theme.ResponsiveTheme
+import com.yumedev.seijakulistkmp.ui.theme.SmoothCornerShape
+import org.jetbrains.compose.resources.stringResource
+import seijakulistkmp.shared.generated.resources.Res
+import seijakulistkmp.shared.generated.resources.detail_information
 
 @Composable
 fun DetailInformation(
@@ -27,48 +37,19 @@ fun DetailInformation(
             .padding(horizontal = responsive.horizontalPadding),
         verticalArrangement = Arrangement.spacedBy(responsive.mediumPadding)
     ) {
-        Text(
-            text = stringResource(Res.string.detail_information),
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold
-        )
+        DetailSectionHeader(title = stringResource(Res.string.detail_information))
 
-        Column(
+        Surface(
             modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(responsive.mediumPadding)
+            shape = SmoothCornerShape(responsive.cornerRadius),
+            color = MaterialTheme.colorScheme.surfaceContainer
         ) {
-            items.chunked(2).forEach { rowItems ->
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(responsive.mediumPadding)
-                ) {
-                    Surface(
-                        modifier = Modifier.weight(1f),
-                        shape = SmoothCornerShape(responsive.cornerRadius),
-                        color = MaterialTheme.colorScheme.surfaceContainerHighest
-                    ) {
-                        InfoItemView(
-                            label = rowItems[0].label,
-                            value = rowItems[0].value,
-                            modifier = Modifier.padding(responsive.largePadding)
-                        )
+            Column(modifier = Modifier.padding(horizontal = responsive.largePadding, vertical = responsive.smallPadding)) {
+                items.forEachIndexed { index, item ->
+                    if (index > 0) {
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                     }
-
-                    if (rowItems.size == 2) {
-                        Surface(
-                            modifier = Modifier.weight(1f),
-                            shape = SmoothCornerShape(responsive.cornerRadius),
-                            color = MaterialTheme.colorScheme.surfaceContainerHighest
-                        ) {
-                            InfoItemView(
-                                label = rowItems[1].label,
-                                value = rowItems[1].value,
-                                modifier = Modifier.padding(responsive.largePadding)
-                            )
-                        }
-                    } else {
-                        Spacer(modifier = Modifier.weight(1f))
-                    }
+                    InformationRow(item)
                 }
             }
         }
@@ -76,28 +57,55 @@ fun DetailInformation(
 }
 
 @Composable
-private fun InfoItemView(
-    label: String,
-    value: String,
-    modifier: Modifier = Modifier
-) {
+private fun InformationRow(item: InformationItemUiModel) {
     val responsive = ResponsiveTheme.values
-    Column(
-        modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(responsive.smallPadding)
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
-        )
-        Text(
-            text = value,
-            style = MaterialTheme.typography.bodyLarge,
-            fontWeight = FontWeight.SemiBold,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
+    val stacked = LocalDensity.current.fontScale >= STACKED_FONT_SCALE
+    val rowModifier = Modifier
+        .fillMaxWidth()
+        .padding(vertical = responsive.mediumPadding + responsive.smallPadding)
+        .semantics(mergeDescendants = true) {}
+
+    if (stacked) {
+        Column(
+            modifier = rowModifier,
+            verticalArrangement = Arrangement.spacedBy(responsive.smallPadding)
+        ) {
+            InformationLabel(item.label)
+            InformationValue(item.value, TextAlign.Start)
+        }
+    } else {
+        Row(
+            modifier = rowModifier,
+            horizontalArrangement = Arrangement.spacedBy(responsive.largePadding),
+            verticalAlignment = Alignment.Top
+        ) {
+            InformationLabel(item.label, Modifier.weight(LABEL_WEIGHT))
+            InformationValue(item.value, TextAlign.End, Modifier.weight(1f - LABEL_WEIGHT))
+        }
     }
 }
 
+@Composable
+private fun InformationLabel(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodyLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = modifier
+    )
+}
+
+@Composable
+private fun InformationValue(text: String, textAlign: TextAlign, modifier: Modifier = Modifier) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodyLarge,
+        fontWeight = FontWeight.SemiBold,
+        color = MaterialTheme.colorScheme.onSurface,
+        textAlign = textAlign,
+        modifier = modifier
+    )
+}
+
+private const val LABEL_WEIGHT = 0.4f
+private const val STACKED_FONT_SCALE = 1.3f

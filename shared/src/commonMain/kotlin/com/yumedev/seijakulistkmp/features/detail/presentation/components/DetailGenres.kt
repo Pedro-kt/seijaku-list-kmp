@@ -1,41 +1,42 @@
 package com.yumedev.seijakulistkmp.features.detail.presentation.components
 
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
-import androidx.compose.foundation.layout.*
-import androidx.compose.material3.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
+import com.yumedev.seijakulistkmp.core.haptics.LocalAppHaptics
+import com.yumedev.seijakulistkmp.ui.theme.ResponsiveTheme
 import com.yumedev.seijakulistkmp.ui.theme.SeijakuTheme
 import org.jetbrains.compose.resources.stringResource
-import seijakulistkmp.shared.generated.resources.*
-import com.yumedev.seijakulistkmp.ui.theme.ResponsiveTheme
+import seijakulistkmp.shared.generated.resources.Res
+import seijakulistkmp.shared.generated.resources.detail_genres
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun DetailGenres(
     genres: List<String>,
+    onGenreClick: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     if (genres.isEmpty()) return
 
     val responsive = ResponsiveTheme.values
+    val haptics = LocalAppHaptics.current
     Column(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = responsive.horizontalPadding),
         verticalArrangement = Arrangement.spacedBy(responsive.mediumPadding)
     ) {
-        Text(
-            text = stringResource(Res.string.detail_genres),
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold
-        )
+        DetailSectionHeader(title = stringResource(Res.string.detail_genres))
 
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
@@ -43,45 +44,26 @@ fun DetailGenres(
             verticalArrangement = Arrangement.spacedBy(responsive.mediumSpacing)
         ) {
             genres.forEach { genre ->
-                GenreChip(genre = genre)
+                Surface(
+                    onClick = {
+                        haptics.tick()
+                        onGenreClick(genre)
+                    },
+                    shape = SeijakuTheme.shapes.chip,
+                    color = MaterialTheme.colorScheme.secondaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                ) {
+                    Text(
+                        text = genre,
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Medium,
+                        modifier = Modifier.padding(
+                            horizontal = responsive.largePadding,
+                            vertical = responsive.mediumPadding
+                        )
+                    )
+                }
             }
         }
-    }
-}
-
-@Composable
-private fun GenreChip(
-    genre: String,
-    modifier: Modifier = Modifier
-) {
-    val responsive = ResponsiveTheme.values
-    val interactionSource = remember { MutableInteractionSource() }
-    val isPressed by interactionSource.collectIsPressedAsState()
-
-    val scale by animateFloatAsState(
-        targetValue = if (isPressed) 0.94f else 1f,
-        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec()
-    )
-
-    val elevation by animateFloatAsState(
-        targetValue = if (isPressed) 3f else 1f,
-        animationSpec = MaterialTheme.motionScheme.fastEffectsSpec()
-    )
-
-    Surface(
-        onClick = { },
-        shape = SeijakuTheme.shapes.chip,
-        color = MaterialTheme.colorScheme.secondaryContainer,
-        tonalElevation = elevation.dp,
-        modifier = modifier.scale(scale),
-        interactionSource = interactionSource
-    ) {
-        Text(
-            text = genre,
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.Medium,
-            color = MaterialTheme.colorScheme.onSecondaryContainer,
-            modifier = Modifier.padding(horizontal = responsive.horizontalPadding, vertical = responsive.mediumSpacing)
-        )
     }
 }

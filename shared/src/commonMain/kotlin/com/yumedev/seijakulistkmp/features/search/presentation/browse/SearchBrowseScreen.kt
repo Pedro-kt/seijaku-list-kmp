@@ -77,7 +77,9 @@ enum class BrowseSource {
     TEXT,
     MOOD,
     GENRE,
-    QUICK
+    QUICK,
+    MEDIA_GENRE,
+    MEDIA_TAG
 }
 
 class SearchBrowseScreen(
@@ -102,6 +104,12 @@ class SearchBrowseScreen(
         fun genre(genre: Genre, mediaType: MediaType): SearchBrowseScreen =
             SearchBrowseScreen(source = BrowseSource.GENRE, value = genre.name, mediaType = mediaType)
 
+        fun mediaGenre(genre: String, mediaType: MediaType): SearchBrowseScreen =
+            SearchBrowseScreen(source = BrowseSource.MEDIA_GENRE, value = genre, mediaType = mediaType)
+
+        fun mediaTag(tag: String, mediaType: MediaType): SearchBrowseScreen =
+            SearchBrowseScreen(source = BrowseSource.MEDIA_TAG, value = tag, mediaType = mediaType)
+
         fun text(query: String, scope: SearchScope, filters: SearchFilters): SearchBrowseScreen =
             SearchBrowseScreen(
                 source = BrowseSource.TEXT,
@@ -124,6 +132,8 @@ class SearchBrowseScreen(
                 mediaType = mediaType
             )
             BrowseSource.QUICK -> SearchRequest.Quick(kind = QuickSearchKind.valueOf(value), mediaType = mediaType)
+            BrowseSource.MEDIA_GENRE -> SearchRequest.Genres(genres = listOf(value), tags = emptyList(), mediaType = mediaType)
+            BrowseSource.MEDIA_TAG -> SearchRequest.Genres(genres = emptyList(), tags = listOf(value), mediaType = mediaType)
         }
     }
 
@@ -133,6 +143,7 @@ class SearchBrowseScreen(
         BrowseSource.MOOD -> stringResource(MoodFilter.valueOf(value).titleRes)
         BrowseSource.GENRE -> Genre.valueOf(value).toLabel()
         BrowseSource.QUICK -> QuickSearchKind.valueOf(value).toQuickFilter().toLabel()
+        BrowseSource.MEDIA_GENRE, BrowseSource.MEDIA_TAG -> value
     }
 
     @Composable
