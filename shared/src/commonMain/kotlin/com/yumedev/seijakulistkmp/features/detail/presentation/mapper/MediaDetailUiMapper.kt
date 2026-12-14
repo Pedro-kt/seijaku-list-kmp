@@ -1,47 +1,34 @@
 package com.yumedev.seijakulistkmp.features.detail.presentation.mapper
 
 import androidx.compose.ui.graphics.Color
+import com.yumedev.seijakulistkmp.features.detail.domain.model.FuzzyDate
 import com.yumedev.seijakulistkmp.features.detail.domain.model.MediaDetail
 import com.yumedev.seijakulistkmp.features.detail.domain.model.MediaType
 import com.yumedev.seijakulistkmp.features.detail.presentation.model.*
 import com.yumedev.seijakulistkmp.features.detail.presentation.utils.DetailFormatters
+import com.yumedev.seijakulistkmp.features.detail.presentation.utils.EpisodeFavorites
 
 fun MediaDetail.toUiModel(
     strings: DetailStrings,
     primaryColor: Color
 ): MediaDetailUiModel {
 
-    val statusText = status?.let {
-        getStatusText(
-            it,
-            strings.statusFinished,
-            strings.statusAiring,
-            strings.statusNotYetAired,
-            strings.statusCancelled
-        )
-    }
+    val statusText = status?.let { statusLabel(it, type, strings) }
+    val formatText = format?.let { strings.formatLabels[it.uppercase()] ?: it }
 
-    val headerMetadata = DetailFormatters.buildMetadataString(
-        year = year,
-        format = format,
-        chapters = chapters,
-        volumes = volumes,
-        episodes = episodes,
-        statusText = statusText
+    val heroMetadata = DetailFormatters.joinMetadata(
+        listOf(
+            formatText,
+            seasonYearLabel(
+                season = season.takeIf { type == MediaType.ANIME },
+                year = year,
+                seasonLabels = strings.seasonLabels
+            ),
+            statusText
+        )
     )
 
-    val formattedScore = averageScore?.let { DetailFormatters.formatScore(it) }
-    val formattedVotes = DetailFormatters.formatVotes(totalVotes, strings.votes)
-
-    val nextAiringText = nextAiringEpisode?.let {
-        DetailFormatters.formatNextAiringText(
-            episode = it.episode,
-            timeUntilAiring = it.timeUntilAiring,
-            timeMinutesLabel = strings.timeMinutes,
-            timeHoursLabel = strings.timeHours,
-            timeDaysLabel = strings.timeDays
-        )
-    }
+    val stats = buildStats(strings)
 
     val charactersUi = mainCharacters.map { character ->
         CharacterUiModel(
@@ -67,30 +54,20 @@ fun MediaDetail.toUiModel(
             siteName = link.site,
             backgroundColor = bgColor,
             textColor = DetailFormatters.getContrastingTextColor(bgColor),
-            iconUrl = link.icon
+            iconUrl = link.icon,
+            isStreaming = link.type == "STREAMING"
         )
     }
 
-    val episodesUi = episodes_list?.map { episode ->
+    val episodesUi = episodeList.mapIndexed { index, episode ->
         EpisodeUiModel(
-            number = episode.number,
-            title = episode.title,
+            key = EpisodeFavorites.key(episode.number, index),
+            displayNumber = episode.number,
+            title = episode.title?.takeIf { it.isNotBlank() },
             thumbnail = episode.thumbnail,
             url = episode.url,
             site = episode.site,
-            airDate = episode.airDate,
-            duration = episode.duration,
-            rating = episode.rating
-        )
-    }
-
-    val chaptersUi = chapters_list?.map { chapter ->
-        ChapterUiModel(
-            number = chapter.number,
-            title = chapter.title,
-            volume = chapter.volume,
-            releaseDate = chapter.releaseDate,
-            rating = chapter.rating
+            isFavorite = episode.isFavorite
         )
     }
 
@@ -102,149 +79,152 @@ fun MediaDetail.toUiModel(
         )
     }
 
-    val informationItems = buildInformationItems(
-        type = type,
-        format = format,
-        volumes = volumes,
-        status = statusText,
-        chapters = chapters,
-        episodes = episodes,
-        startDate = startDate,
-        endDate = endDate,
-        serialization = serialization,
-        author = author,
-        artist = artist,
-        studio = studio,
-        demographic = demographic,
-        license = license,
-        strings = strings
-    )
+    val informationItems = buildInformationItems(formatText, strings)
+
+    val tagsUi = tags.map { tag ->
+        TagUiModel(
+            name = tag.name,
+            relevance = tag.rank?.takeIf { it > 0 }?.let { "$it%" },
+            isSpoiler = tag.isSpoiler
+        )
+    }
 
     return MediaDetailUiModel(
         id = id,
         title = title,
-        titleNative = titleNative,
+        titleNative = titleNative?.takeIf { it.isNotBlank() && it != title && it != titleRomaji },
         coverImageUrl = coverImageUrl,
         bannerImageUrl = bannerImageUrl,
         type = type,
         status = status,
-        headerMetadata = headerMetadata,
-        typeLabel = format,
-        demographic = demographic,
-        year = year,
-        formattedScore = formattedScore,
-        formattedVotes = formattedVotes,
-        rankingText = rankingPosition?.let { "#$it" },
-        popularityText = popularityPosition?.let { "#$it" },
-        nextAiringText = nextAiringText,
+        heroMetadata = heroMetadata,
+        stats = stats,
         nextAiringEpisode = nextAiringEpisode?.episode,
-        description = description,
+        nextAiringAt = nextAiringEpisode?.airingAt,
+        synopsis = synopsis,
         informationItems = informationItems,
         genres = genres,
+        tags = tagsUi,
+        relations = relations.map { relation ->
+            MediaCardUiModel(
+                id = relation.id,
+                type = relation.type,
+                title = relation.title,
+                coverImageUrl = relation.coverImageUrl,
+                label = relation.format?.let { strings.formatLabels[it.uppercase()] ?: it },
+                badge = strings.relationLabels[relation.relationType.uppercase()],
+                badgeTone = strings.relationLabels[relation.relationType.uppercase()]?.let {
+                    relationBadgeTone(relation.relationType)
+                }
+            )
+        },
+        recommendations = recommendations.map { recommendation ->
+            MediaCardUiModel(
+                id = recommendation.id,
+                type = recommendation.type,
+                title = recommendation.title,
+                coverImageUrl = recommendation.coverImageUrl,
+                label = recommendation.format?.let { strings.formatLabels[it.uppercase()] ?: it }
+            )
+        },
         characters = charactersUi,
         externalLinks = externalLinksUi,
         episodesList = episodesUi,
-        chaptersList = chaptersUi,
         totalEpisodes = episodes,
         totalChapters = chapters,
         totalVolumes = volumes,
-        images = images,
         trailer = trailerUi,
         isFavorite = isFavorite,
         isInList = isInList
     )
 }
 
-private fun getStatusText(
-    status: String,
-    finishedLabel: String,
-    airingLabel: String,
-    notYetAiredLabel: String,
-    cancelledLabel: String
-): String {
+private fun statusLabel(status: String, type: MediaType, strings: DetailStrings): String {
+    val isManga = type == MediaType.MANGA
     return when (status.uppercase()) {
-        "FINISHED" -> finishedLabel
-        "RELEASING" -> airingLabel
-        "NOT_YET_RELEASED" -> notYetAiredLabel
-        "CANCELLED" -> cancelledLabel
-        "HIATUS" -> cancelledLabel
+        "FINISHED" -> strings.statusFinished
+        "RELEASING" -> if (isManga) strings.statusPublishing else strings.statusAiring
+        "NOT_YET_RELEASED" -> if (isManga) strings.statusNotYetReleased else strings.statusNotYetAired
+        "CANCELLED" -> strings.statusCancelled
+        "HIATUS" -> strings.statusHiatus
         else -> status
     }
 }
 
-private fun buildInformationItems(
-    type: MediaType,
-    format: String?,
-    volumes: Int?,
-    status: String?,
-    chapters: Int?,
-    episodes: Int?,
-    startDate: String?,
-    endDate: String?,
-    serialization: String?,
-    author: String?,
-    artist: String?,
-    studio: String?,
-    demographic: String?,
-    license: String?,
+private fun seasonYearLabel(season: String?, year: Int?, seasonLabels: Map<String, String>): String? {
+    val seasonText = season?.let { seasonLabels[it.uppercase()] }
+    return DetailFormatters.joinMetadata(listOf(seasonText, year?.toString()), separator = " ")
+        .takeIf { it.isNotBlank() }
+}
+
+private fun MediaDetail.buildStats(strings: DetailStrings): DetailStatsUiModel? {
+    val period = periodRanking?.let { ranking ->
+        val context = seasonYearLabel(ranking.season, ranking.year, strings.seasonLabels) ?: ranking.year.toString()
+        val template = if (ranking.type == "POPULAR") strings.periodRankPopular else strings.periodRankRated
+        template.replace("%1\$d", ranking.rank.toString()).replace("%2\$s", context)
+    }
+    val stats = DetailStatsUiModel(
+        averageScore = averageScore?.let { DetailFormatters.formatScore(it) },
+        averageScoreFraction = averageScore?.let { (it / 100.0).toFloat().coerceIn(0f, 1f) },
+        ranking = rankingPosition?.let { "#$it" },
+        periodRanking = period,
+        popularity = popularityPosition?.let { "#$it" },
+        favourites = favourites?.takeIf { it > 0 }?.let { DetailFormatters.formatVotes(it, strings.favouritesLabel) }
+    )
+    val empty = stats.averageScore == null && stats.ranking == null && stats.periodRanking == null &&
+        stats.popularity == null && stats.favourites == null
+    return stats.takeUnless { empty }
+}
+
+private fun MediaDetail.buildInformationItems(
+    formatText: String?,
     strings: DetailStrings
 ): List<InformationItemUiModel> {
-    return buildList {
-        format?.let {
-            add(InformationItemUiModel(strings.infoType, it))
+    val isAnime = type == MediaType.ANIME
+    val entries = buildList<Pair<String, String?>> {
+        add(strings.infoFormat to formatText)
+        if (isAnime) {
+            add(strings.infoEpisodes to episodes?.toString())
+            add(strings.infoDuration to durationMinutes?.takeIf { it > 0 }?.let {
+                strings.durationMinutes.replace("%1\$d", it.toString())
+            })
+        } else {
+            add(strings.infoChapters to chapters?.toString())
+            add(strings.infoVolumes to volumes?.toString())
         }
-
-        if (type == MediaType.MANGA) {
-            volumes?.let {
-                add(InformationItemUiModel(strings.infoVolumes, it.toString()))
-            }
+        add(strings.infoStartDate to startDate?.let { formatFuzzyDate(it, strings.monthNames) })
+        add(strings.infoEndDate to endDate?.let { formatFuzzyDate(it, strings.monthNames) })
+        if (isAnime) {
+            add(strings.infoSeason to seasonYearLabel(season, year, strings.seasonLabels).takeIf { season != null })
         }
-
-        status?.let {
-            add(InformationItemUiModel(strings.infoStatus, it))
-        }
-
-        when (type) {
-            MediaType.MANGA -> chapters?.let {
-                add(InformationItemUiModel(strings.infoChapters, it.toString()))
-            }
-            MediaType.ANIME -> episodes?.let {
-                add(InformationItemUiModel(strings.infoEpisodes, it.toString()))
-            }
-        }
-
-        val publicationText = buildString {
-            startDate?.let { append(it) }
-            if (startDate != null && endDate != null) append(" - ")
-            endDate?.let { append(it) }
-        }.takeIf { it.isNotBlank() }
-
-        publicationText?.let {
-            add(InformationItemUiModel(strings.infoPublication, it))
-        }
-
-        serialization?.let {
-            add(InformationItemUiModel(strings.infoSerialization, it))
-        }
-
-        author?.let {
-            add(InformationItemUiModel(strings.infoAuthor, it))
-        }
-
-        artist?.let {
-            add(InformationItemUiModel(strings.infoArt, it))
-        }
-
-        studio?.let {
-            add(InformationItemUiModel(strings.infoStudio, it))
-        }
-
-        demographic?.let {
-            add(InformationItemUiModel(strings.infoDemographic, it))
-        }
-
-        license?.let {
-            add(InformationItemUiModel(strings.infoLicense, it))
+        add(strings.infoSource to source?.let { sourceLabel(it, strings.sourceLabels) })
+        if (isAnime) {
+            add(strings.infoStudio to studio)
+        } else {
+            add(strings.infoAuthor to author)
+            add(strings.infoArt to artist?.takeIf { it != author })
+            add(strings.infoDemographic to demographic)
+            add(strings.infoCountry to countryOfOrigin?.let { strings.countryLabels[it.uppercase()] ?: it })
         }
     }
+    return entries.mapNotNull { (label, value) ->
+        value?.takeIf { it.isNotBlank() }?.let { InformationItemUiModel(label, it) }
+    }
+}
+
+private fun sourceLabel(raw: String, labels: Map<String, String>): String =
+    labels[raw.uppercase()] ?: raw.lowercase().split('_').joinToString(" ").replaceFirstChar { it.uppercase() }
+
+private fun formatFuzzyDate(date: FuzzyDate, monthNames: List<String>): String? {
+    val monthName = date.month?.let { monthNames.getOrNull(it - 1) }
+    return listOfNotNull(monthName, date.year?.toString())
+        .joinToString(" ")
+        .takeIf { it.isNotBlank() }
+}
+
+internal fun relationBadgeTone(relationType: String): MediaCardBadgeTone = when (relationType.uppercase()) {
+    "PREQUEL", "SEQUEL", "PARENT" -> MediaCardBadgeTone.PRIMARY
+    "SIDE_STORY", "SPIN_OFF", "ALTERNATIVE" -> MediaCardBadgeTone.SECONDARY
+    "ADAPTATION", "SOURCE" -> MediaCardBadgeTone.TERTIARY
+    else -> MediaCardBadgeTone.NEUTRAL
 }

@@ -47,6 +47,18 @@
     <string name="quick_filter_airing_today">Airing today</string>
     <string name="quick_filter_top_100">Top 100</string>
     <string name="quick_filter_random">Random</string>
+    <string name="quick_filter_publishing">Publishing</string>
+    <string name="quick_filter_popular">Popular</string>
+    <string name="quick_filter_airing_today_subtitle">Today's episodes</string>
+    <string name="quick_filter_top_100_subtitle">Highest rated</string>
+    <string name="quick_filter_random_subtitle">Discover something new</string>
+    <string name="quick_filter_publishing_subtitle">Ongoing series</string>
+    <string name="quick_filter_popular_manga_subtitle">Most read</string>
+    <string name="quick_filter_popular_anime_subtitle">Most watched</string>
+    <string name="season_winter">Winter</string>
+    <string name="season_spring">Spring</string>
+    <string name="season_summer">Summer</string>
+    <string name="season_fall">Fall</string>
 
     <!-- Mood Filters -->
     <string name="mood_cry_title">To cry</string>
@@ -206,6 +218,8 @@
     <string name="settings_notification_permission_denied">Notification permission denied. Please enable it in settings.</string>
     <string name="settings_sfw_mode">Safe for work mode</string>
     <string name="settings_sfw_mode_desc">Hide NSFW content and adult anime</string>
+    <string name="settings_haptics">Vibration</string>
+    <string name="settings_haptics_desc">Short vibration when you update your list or tap key actions</string>
     <string name="settings_data">DATA</string>
     <string name="settings_sync_anilist">Sync with AniList</string>
     <string name="settings_sync_anilist_desc">Last time: %1$s</string>
@@ -259,6 +273,8 @@
     <string name="conflict_resolution_status">Status: %1$s</string>
     <string name="settings_clear_cache">Clear image cache</string>
     <string name="settings_clear_cache_desc">%1$s on device</string>
+    <string name="settings_rate_app">Rate the app</string>
+    <string name="settings_rate_app_desc">Leave a review on Google Play</string>
     <string name="settings_about">About</string>
     <string name="settings_about_desc">Licenses and AniList API data</string>
     <string name="settings_external_link_title">Opening external link</string>
@@ -291,7 +307,7 @@
 
     <!-- Detail Screen -->
     <string name="detail">View detail</string>
-    <string name="detail_add_to_list">Add to my list</string>
+    <string name="detail_add_to_list">Add to list</string>
     <string name="detail_edit_entry">Edit entry</string>
     <string name="detail_progress">Progress</string>
     <string name="detail_increment_progress">Increment progress</string>
@@ -299,45 +315,93 @@
     <string name="detail_started">Started</string>
     <string name="detail_read_more">Read more</string>
     <string name="detail_read_less">Read less</string>
-    <string name="detail_see_all_chapters">See chapters (%1$d)</string>
     <string name="detail_see_all_episodes">See episodes (%1$d)</string>
-    <string name="detail_see_less">See less</string>
     <string name="detail_watch_on">Watch on</string>
     <string name="detail_episode_number">Episode %1$d</string>
-    <string name="detail_next_episode">Episode %1$d in %2$d %3$s</string>
-    <string name="detail_next_episode_short">Ep. %1$d in %2$d%3$s</string>
     <string name="detail_time_minutes">m</string>
     <string name="detail_time_hours">h</string>
     <string name="detail_time_days">d</string>
 
     <!-- Detail Sections -->
+    <string name="detail_stale_notice">You're offline. Showing saved information that may be outdated.</string>
     <string name="detail_synopsis">Synopsis</string>
     <string name="detail_information">Information</string>
     <string name="detail_genres">Genres</string>
     <string name="detail_main_characters">Characters</string>
-    <string name="detail_chapters">Chapters</string>
     <string name="detail_episodes">Episodes</string>
-    <string name="detail_images">Images</string>
 
     <!-- Detail Info Labels -->
-    <string name="detail_info_type">Type</string>
     <string name="detail_info_volumes">Volumes</string>
-    <string name="detail_info_status">Status</string>
     <string name="detail_info_chapters">Chapters</string>
     <string name="detail_info_episodes">Episodes</string>
-    <string name="detail_info_publication">Publication</string>
-    <string name="detail_info_serialization">Serialization</string>
     <string name="detail_info_author">Author</string>
     <string name="detail_info_art">Art</string>
     <string name="detail_info_demographic">Demographic</string>
-    <string name="detail_info_license">License</string>
     <string name="detail_info_studio">Studio</string>
-    <string name="detail_info_broadcast">Broadcast</string>
 
     <!-- Detail Stats -->
+    <string name="detail_average_score">Average score</string>
+    <string name="detail_favorites_label">favorites</string>
+    <string name="detail_period_rank_rated">#%1$d highest rated of %2$s</string>
+    <string name="detail_period_rank_popular">#%1$d most popular of %2$s</string>
+    <string name="detail_next_episode_countdown">Episode %1$d in %2$s</string>
+    <string name="detail_spoiler_hidden">Spoiler, tap to reveal</string>
+    <string name="detail_my_score">Your score: %1$s</string>
+    <string name="detail_view_banner">View banner</string>
+    <string name="detail_view_cover">View cover</string>
+    <string name="detail_banner_image">%1$s banner</string>
+    <string name="detail_cover_image">%1$s cover</string>
+    <string name="detail_close_image">Close image</string>
+    <string name="detail_use_as_profile_banner">Use as profile banner</string>
+    <string name="detail_profile_banner_coming_soon">Coming soon: you will be able to use this image as your profile banner</string>
+    <string name="detail_tags">Tags</string>
+    <string name="detail_show_spoiler_tags">Show %1$d spoiler tags</string>
+    <string name="detail_hide_spoiler_tags">Hide spoiler tags</string>
+    <string name="detail_show_all_tags">Show all</string>
+    <string name="detail_show_fewer_tags">Show fewer</string>
+    <string name="detail_tag_relevance">%1$s, relevance %2$s</string>
+    <string name="detail_info_format">Format</string>
+    <string name="detail_info_duration">Episode duration</string>
+    <string name="detail_duration_minutes">%1$d min</string>
+    <string name="detail_info_start_date">Start date</string>
+    <string name="detail_info_end_date">End date</string>
+    <string name="detail_info_season">Season</string>
+    <string name="detail_info_source">Source</string>
+    <string name="detail_info_country">Country of origin</string>
+    <string name="source_original">Original</string>
+    <string name="source_manga">Manga</string>
+    <string name="source_light_novel">Light novel</string>
+    <string name="source_visual_novel">Visual novel</string>
+    <string name="source_video_game">Video game</string>
+    <string name="source_novel">Novel</string>
+    <string name="source_web_novel">Web novel</string>
+    <string name="source_anime">Anime</string>
+    <string name="source_doujinshi">Doujinshi</string>
+    <string name="source_other">Other</string>
+    <string name="country_japan">Japan</string>
+    <string name="country_south_korea">South Korea</string>
+    <string name="country_china">China</string>
+    <string name="country_taiwan">Taiwan</string>
+    <string name="detail_read_on">Read on</string>
+    <string name="detail_more_links">More links</string>
+    <string name="detail_play_trailer">Play trailer on %1$s</string>
+    <string name="detail_relations">Related</string>
+    <string name="detail_recommendations">Recommendations</string>
+    <string name="relation_prequel">Prequel</string>
+    <string name="relation_sequel">Sequel</string>
+    <string name="relation_parent">Main story</string>
+    <string name="relation_side_story">Side story</string>
+    <string name="relation_spin_off">Spin-off</string>
+    <string name="relation_adaptation">Adaptation</string>
+    <string name="relation_source">Source</string>
+    <string name="relation_alternative">Alternative</string>
+    <string name="relation_summary">Summary</string>
+    <string name="relation_compilation">Compilation</string>
+    <string name="relation_contains">Contains</string>
+    <string name="relation_character">Shared characters</string>
+    <string name="relation_other">Other</string>
     <string name="detail_ranking">Ranking</string>
     <string name="detail_popularity">Popularity</string>
-    <string name="detail_votes">%1$s votes</string>
     <string name="detail_chapters_count">%1$d chapters</string>
     <string name="detail_episodes_count">%1$d episodes</string>
     <string name="detail_trailer">Trailer</string>
@@ -402,6 +466,7 @@
     <string name="list_action_start">Start</string>
     <string name="list_action_complete">Mark as completed</string>
     <string name="list_increase">Increase</string>
+    <string name="list_suggest_completed">Mark as completed</string>
     <string name="list_your_score">Your score</string>
     <string name="list_not_scored">Not scored</string>
     <string name="list_note">Note</string>
@@ -838,4 +903,36 @@
         <item quantity="one">%1$d more to unlock</item>
         <item quantity="other">%1$d more to unlock</item>
     </plurals>
+
+    <!-- Search redesign -->
+    <string name="search_scope_all">All</string>
+    <string name="search_view_all">See all</string>
+    <string name="search_view_all_section">See all %1$s results</string>
+    <string name="search_clear_all">Clear all</string>
+    <string name="search_remove_recent">Remove %1$s from history</string>
+    <string name="search_back">Back</string>
+    <string name="search_cached_notice">You're offline. Showing saved results that may be outdated.</string>
+    <string name="search_no_results_for">No results for %1$s</string>
+    <string name="search_no_results_scope_hint">Try another search type or remove filters.</string>
+    <string name="search_load_more_error">Couldn't load more results</string>
+    <string name="search_filters_active">Filters, %1$d active</string>
+    <string name="search_trending">Trending</string>
+    <string name="search_trending_error">Couldn't load trending</string>
+    <string name="search_type_selector">Content type</string>
+    <string name="search_results_pane">Search results</string>
+    <string name="search_expanded_pane">Search</string>
+    <string name="search_add_to_list">Add %1$s to my list</string>
+    <string name="search_edit_in_list">Edit %1$s in my list</string>
+    <string name="search_open_detail">open details</string>
+    <string name="search_in_list">In your list: %1$s</string>
+    <string name="search_score">Score %1$s</string>
+    <string name="search_more_appearances">+%1$d more</string>
+    <string name="search_status_cancelled">Cancelled</string>
+    <string name="search_status_hiatus">On hiatus</string>
+    <string name="search_role_main">Main</string>
+    <string name="search_role_supporting">Supporting</string>
+    <string name="search_role_background">Background</string>
+    <string name="search_loading_results">Searching results</string>
+    <string name="search_recent_scope">%1$s, %2$s search</string>
+    <string name="search_quick_actions">Quick actions</string>
 </resources>

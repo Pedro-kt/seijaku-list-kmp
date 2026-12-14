@@ -1,8 +1,8 @@
 package com.yumedev.seijakulistkmp.features.character.presentation.components
 
+import com.yumedev.seijakulistkmp.ui.theme.SmoothCornerShape
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -104,7 +104,7 @@ fun CharacterHeader(
 
             roleLabel?.let { label ->
                 Surface(
-                    shape = RoundedCornerShape(responsive.cornerRadius),
+                    shape = SmoothCornerShape(responsive.cornerRadius),
                     color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
                     modifier = Modifier.padding(top = responsive.smallPadding)
                 ) {
@@ -158,7 +158,7 @@ private fun StatCard(
     Surface(
         modifier = modifier,
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
-        shape = RoundedCornerShape(responsive.cornerRadius)
+        shape = SmoothCornerShape(responsive.cornerRadius)
     ) {
         Column(
             modifier = Modifier.padding(vertical = responsive.largePadding),

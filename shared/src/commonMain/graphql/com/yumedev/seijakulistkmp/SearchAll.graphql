@@ -1,0 +1,49 @@
+query SearchAll(
+    $search: String!,
+    $perPage: Int,
+    $status: MediaStatus,
+    $format: MediaFormat,
+    $minScore: Int,
+    $isAdult: Boolean
+) {
+    anime: Page(page: 1, perPage: $perPage) {
+        pageInfo {
+            hasNextPage
+        }
+        media(
+            type: ANIME,
+            search: $search,
+            status: $status,
+            format: $format,
+            averageScore_greater: $minScore,
+            sort: [SEARCH_MATCH, POPULARITY_DESC],
+            isAdult: $isAdult
+        ) {
+            ...SearchMediaFields
+        }
+    }
+    manga: Page(page: 1, perPage: $perPage) {
+        pageInfo {
+            hasNextPage
+        }
+        media(
+            type: MANGA,
+            search: $search,
+            status: $status,
+            format: $format,
+            averageScore_greater: $minScore,
+            sort: [SEARCH_MATCH, POPULARITY_DESC],
+            isAdult: $isAdult
+        ) {
+            ...SearchMediaFields
+        }
+    }
+    characters: Page(page: 1, perPage: $perPage) {
+        pageInfo {
+            hasNextPage
+        }
+        characters(search: $search, sort: [SEARCH_MATCH, FAVOURITES_DESC]) {
+            ...SearchCharacterFields
+        }
+    }
+}

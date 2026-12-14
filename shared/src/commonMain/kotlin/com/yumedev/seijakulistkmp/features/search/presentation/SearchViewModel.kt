@@ -1,726 +1,198 @@
 package com.yumedev.seijakulistkmp.features.search.presentation
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.apollographql.apollo.ApolloClient
-import com.apollographql.apollo.api.Optional
-import com.yumedev.seijakulistkmp.core.domain.model.MediaType as CoreMediaType
+import com.yumedev.seijakulistkmp.core.domain.model.MediaType
 import com.yumedev.seijakulistkmp.core.domain.model.Result
 import com.yumedev.seijakulistkmp.core.error.ErrorMapper
-import com.yumedev.seijakulistkmp.core.util.MediaStringFormatter
-import com.yumedev.seijakulistkmp.features.tracking.domain.model.CachedMediaInfo
+import com.yumedev.seijakulistkmp.features.search.domain.model.RecentSearch
+import com.yumedev.seijakulistkmp.features.search.domain.model.SearchFilters
+import com.yumedev.seijakulistkmp.features.search.domain.model.SearchRequest
+import com.yumedev.seijakulistkmp.features.search.domain.model.SearchScope
+import com.yumedev.seijakulistkmp.features.search.domain.repository.RecentSearchRepository
+import com.yumedev.seijakulistkmp.features.search.domain.usecase.GetTrendingUseCase
+import com.yumedev.seijakulistkmp.features.search.domain.usecase.ObserveListStatusesUseCase
+import com.yumedev.seijakulistkmp.features.search.presentation.common.AddToListController
+import com.yumedev.seijakulistkmp.features.search.presentation.common.SearchResultsLoader
+import com.yumedev.seijakulistkmp.features.search.presentation.model.MediaResultUi
+import com.yumedev.seijakulistkmp.features.search.presentation.model.ResultsUiState
+import com.yumedev.seijakulistkmp.features.search.presentation.model.TrendingUiState
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListPriority
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListStatus
-import com.yumedev.seijakulistkmp.features.tracking.domain.usecase.AddToListUseCase
-import com.yumedev.seijakulistkmp.features.tracking.domain.usecase.CheckInListUseCase
-import com.yumedev.seijakulistkmp.features.tracking.domain.usecase.GetListEntryUseCase
-import com.yumedev.seijakulistkmp.features.tracking.domain.usecase.UpdateListEntryUseCase
-import com.yumedev.seijakulistkmp.data.remote.graphql.SearchAnimeQuery
-import com.yumedev.seijakulistkmp.data.remote.graphql.SearchMangaQuery
-import com.yumedev.seijakulistkmp.data.remote.graphql.SearchCharacterQuery
-import com.yumedev.seijakulistkmp.data.remote.graphql.SearchAnimeByGenreQuery
-import com.yumedev.seijakulistkmp.data.remote.graphql.SearchAnimeByEpisodesQuery
-import com.yumedev.seijakulistkmp.data.remote.graphql.GetCurrentSeasonAnimeQuery
-import com.yumedev.seijakulistkmp.data.remote.graphql.GetAiringTodayAnimeQuery
-import com.yumedev.seijakulistkmp.data.remote.graphql.GetTopRatedAnimeQuery
-import com.yumedev.seijakulistkmp.data.remote.graphql.GetRandomAnimeQuery
-import com.yumedev.seijakulistkmp.data.remote.graphql.GetTrendingAnimeQuery
-import com.yumedev.seijakulistkmp.data.remote.graphql.type.MediaSort
-import com.yumedev.seijakulistkmp.data.remote.graphql.type.MediaSeason
-import com.yumedev.seijakulistkmp.features.search.data.RecentSearchRepository
-import com.yumedev.seijakulistkmp.features.search.presentation.mapper.toSearchResultItems
-import com.yumedev.seijakulistkmp.features.search.presentation.mapper.toCharacterResultItems
-import com.yumedev.seijakulistkmp.features.search.presentation.mapper.toTrendingAnimes
-import com.yumedev.seijakulistkmp.features.settings.domain.repository.SettingsRepository
-import kotlinx.coroutines.flow.firstOrNull
-import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
-import com.yumedev.seijakulistkmp.features.search.presentation.model.MediaFormat
-import com.yumedev.seijakulistkmp.features.search.presentation.model.MediaStatus
-import com.yumedev.seijakulistkmp.features.search.presentation.model.QuickFilter
-import com.yumedev.seijakulistkmp.features.search.presentation.model.RecentSearch
-import com.yumedev.seijakulistkmp.features.search.presentation.model.SearchFilter
-import com.yumedev.seijakulistkmp.features.search.presentation.model.SearchResultItem
-import com.yumedev.seijakulistkmp.features.search.presentation.model.TrendingAnime
-import com.yumedev.seijakulistkmp.features.search.presentation.model.toApiValue
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock
-import kotlinx.datetime.toInstant
 
 class SearchViewModel(
-    private val apolloClient: ApolloClient,
-    private val mediaStringFormatter: MediaStringFormatter,
+    private val savedStateHandle: SavedStateHandle,
+    private val resultsLoader: SearchResultsLoader,
+    private val addToListController: AddToListController,
+    private val getTrending: GetTrendingUseCase,
+    private val observeListStatuses: ObserveListStatusesUseCase,
     private val recentSearchRepository: RecentSearchRepository,
-    private val settingsRepository: SettingsRepository,
-    private val addToListUseCase: AddToListUseCase,
-    private val updateListEntryUseCase: UpdateListEntryUseCase,
-    private val checkInListUseCase: CheckInListUseCase,
-    private val getListEntryUseCase: GetListEntryUseCase
+    private val currentTimeMillis: () -> Long = { Clock.System.now().toEpochMilliseconds() }
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow(SearchState())
+    private val _state = MutableStateFlow(
+        SearchState(
+            isExpanded = savedStateHandle[KEY_EXPANDED] ?: false,
+            query = savedStateHandle[KEY_QUERY] ?: "",
+            scope = savedStateHandle.get<String>(KEY_SCOPE)?.let { name ->
+                SearchScope.entries.firstOrNull { it.name == name }
+            } ?: SearchScope.ALL,
+            browseMediaType = savedStateHandle.get<String>(KEY_BROWSE_TYPE)?.let { name ->
+                MediaType.entries.firstOrNull { it.name == name }
+            } ?: MediaType.ANIME
+        )
+    )
     val state: StateFlow<SearchState> = _state.asStateFlow()
 
-    init {
-        observeRecentSearches()
-        loadTrendingAnimes()
-    }
+    val results = resultsLoader.state
+    val addToList = addToListController.state
 
-    private fun observeRecentSearches() {
+    private val triggers = MutableStateFlow<SearchTrigger?>(null)
+    private var debounceJob: Job? = null
+    private var trendingJob: Job? = null
+    private var triggerCounter = 0L
+
+    init {
         viewModelScope.launch {
             recentSearchRepository.recentSearches.collect { searches ->
                 _state.update { it.copy(recentSearches = searches) }
             }
         }
-    }
-
-    private fun loadTrendingAnimes() {
         viewModelScope.launch {
-            _state.update { it.copy(isLoadingTrending = true) }
-
-            try {
-                val sfwModeEnabled = settingsRepository.getSfwMode().firstOrNull() ?: true
-                val isAdultFilter = if (sfwModeEnabled) false else null
-
-                val response = apolloClient
-                    .query(
-                        GetTrendingAnimeQuery(
-                            page = Optional.present(1),
-                            perPage = Optional.present(4),
-                            isAdult = if (isAdultFilter != null) Optional.present(isAdultFilter) else Optional.absent()
-                        )
-                    )
-                    .execute()
-
-                response.exception?.let { throw it }
-                response.errors?.firstOrNull()?.let { error ->
-                    throw Exception(error.message ?: "GraphQL error")
-                }
-
-                val trendingAnimes = response.data?.Page?.media
-                    ?.filterNotNull()
-                    ?.filter { !(it.isAdult ?: false) } // SFW safety filter
-                    ?.let { it.toTrendingAnimes() }
-                    ?: emptyList()
-
-                _state.update {
-                    it.copy(
-                        trendingAnimes = trendingAnimes,
-                        isLoadingTrending = false,
-                        trendingError = null
-                    )
-                }
-            } catch (e: Exception) {
-                val errorType = ErrorMapper.mapToErrorType(e)
-                _state.update {
-                    it.copy(
-                        isLoadingTrending = false,
-                        trendingError = errorType
-                    )
+            observeListStatuses().collect { statuses ->
+                _state.update { it.copy(listStatuses = statuses) }
+            }
+        }
+        viewModelScope.launch {
+            triggers.collectLatest { trigger ->
+                if (trigger == null) {
+                    resultsLoader.clear()
+                } else {
+                    resultsLoader.load(trigger.request)
                 }
             }
         }
-    }
-
-    fun expandSearch() {
-        _state.update { it.copy(isExpanded = true) }
-    }
-
-    fun collapseSearch() {
-        _state.update { it.copy(isExpanded = false, searchQuery = "") }
-    }
-
-    fun setExpandedState(expanded: Boolean) {
-        _state.update { it.copy(isExpanded = expanded) }
-    }
-
-    fun updateSearchQuery(query: String) {
-        _state.update { it.copy(searchQuery = query) }
-    }
-
-    fun selectFilter(filter: SearchFilter) {
-        _state.update {
-            val shouldResetFormat = it.selectedFilter != filter &&
-                    (filter == SearchFilter.ANIME || filter == SearchFilter.MANGA)
-
-            it.copy(
-                selectedFilter = filter,
-                filterFormat = if (shouldResetFormat) MediaFormat.ALL else it.filterFormat
-            )
+        loadTrending()
+        val restored = _state.value
+        if (restored.isExpanded && restored.query.isSearchable()) {
+            triggerSearch(restored.query.trim())
         }
     }
 
-    fun removeRecentSearch(search: RecentSearch) {
-        recentSearchRepository.removeRecentSearch(search.id)
-    }
-
-    private fun addRecentSearch(query: String) {
-        if (query.isBlank()) return
-
-        val searchType = _state.value.selectedFilter
-        val timestamp = Clock.System.now().toEpochMilliseconds()
-
-        recentSearchRepository.addRecentSearch(query, searchType, timestamp)
-    }
-
-    fun performSearch(query: String) {
-        if (query.isBlank()) return
-
-        addRecentSearch(query)
-
-        val currentFilter = _state.value.selectedFilter
-
-        viewModelScope.launch {
-            _state.update { it.copy(isSearching = true, searchError = null, hasSearched = true) }
-
-            try {
-                when (currentFilter) {
-                    SearchFilter.CHARACTERS -> {
-                        val response = apolloClient
-                            .query(
-                                SearchCharacterQuery(
-                                    search = query,
-                                    page = Optional.present(1),
-                                    perPage = Optional.present(20)
-                                )
-                            )
-                            .execute()
-
-                        response.exception?.let { throw it }
-                        response.errors?.firstOrNull()?.let { error ->
-                            throw Exception(error.message ?: "GraphQL error")
-                        }
-
-                        val characterResults = response.data?.Page?.characters?.toCharacterResultItems() ?: emptyList()
-
-                        _state.update {
-                            it.copy(
-                                characterResults = characterResults,
-                                searchResults = emptyList(),
-                                isSearching = false,
-                                searchError = null
-                            )
-                        }
-                    }
-                    SearchFilter.MANGA -> {
-                        val status = _state.value.filterStatus.toApiValue()
-                        val format = _state.value.filterFormat.toApiValue()
-                        val minScore = _state.value.filterMinScore
-                        val sfwModeEnabled = settingsRepository.getSfwMode().firstOrNull() ?: true
-                        val isAdultFilter = if (sfwModeEnabled) false else null
-
-                        val response = apolloClient
-                            .query(
-                                SearchMangaQuery(
-                                    search = query,
-                                    page = Optional.present(1),
-                                    perPage = Optional.present(20),
-                                    status = Optional.presentIfNotNull(status?.let { com.yumedev.seijakulistkmp.data.remote.graphql.type.MediaStatus.valueOf(it) }),
-                                    format = Optional.presentIfNotNull(format?.let { com.yumedev.seijakulistkmp.data.remote.graphql.type.MediaFormat.valueOf(it) }),
-                                    averageScore_greater = Optional.presentIfNotNull(minScore),
-                                    isAdult = if (isAdultFilter != null) Optional.present(isAdultFilter) else Optional.absent()
-                                )
-                            )
-                            .execute()
-
-                        response.exception?.let { throw it }
-                        response.errors?.firstOrNull()?.let { error ->
-                            throw Exception(error.message ?: "GraphQL error")
-                        }
-
-                        val results = response.data?.Page?.media
-                            ?.filterNotNull()
-                            ?.filter { !(it.isAdult ?: false) }
-                            ?.let { it.toSearchResultItems(mediaStringFormatter) }
-                            ?: emptyList()
-
-                        _state.update {
-                            it.copy(
-                                searchResults = results,
-                                characterResults = emptyList(),
-                                isSearching = false,
-                                searchError = null
-                            )
-                        }
-                    }
-                    SearchFilter.ANIME -> {
-                        val status = _state.value.filterStatus.toApiValue()
-                        val format = _state.value.filterFormat.toApiValue()
-                        val minScore = _state.value.filterMinScore
-                        val sfwModeEnabled = settingsRepository.getSfwMode().firstOrNull() ?: true
-                        val isAdultFilter = if (sfwModeEnabled) false else null
-
-                        val response = apolloClient
-                            .query(
-                                SearchAnimeQuery(
-                                    search = query,
-                                    page = Optional.present(1),
-                                    perPage = Optional.present(20),
-                                    status = Optional.presentIfNotNull(status?.let { com.yumedev.seijakulistkmp.data.remote.graphql.type.MediaStatus.valueOf(it) }),
-                                    format = Optional.presentIfNotNull(format?.let { com.yumedev.seijakulistkmp.data.remote.graphql.type.MediaFormat.valueOf(it) }),
-                                    averageScore_greater = Optional.presentIfNotNull(minScore),
-                                    isAdult = if (isAdultFilter != null) Optional.present(isAdultFilter) else Optional.absent()
-                                )
-                            )
-                            .execute()
-
-                        response.exception?.let { throw it }
-                        response.errors?.firstOrNull()?.let { error ->
-                            throw Exception(error.message ?: "GraphQL error")
-                        }
-
-                        val results = response.data?.Page?.media
-                            ?.filterNotNull()
-                            ?.filter { !(it.isAdult ?: false) }
-                            ?.let { it.toSearchResultItems(mediaStringFormatter) }
-                            ?: emptyList()
-
-                        _state.update {
-                            it.copy(
-                                searchResults = results,
-                                characterResults = emptyList(),
-                                isSearching = false,
-                                searchError = null
-                            )
-                        }
-                    }
-                }
-            } catch (e: Exception) {
-                val errorType = ErrorMapper.mapToErrorType(e)
-                _state.update {
-                    it.copy(
-                        isSearching = false,
-                        searchError = errorType
-                    )
-                }
-            }
+    fun onExpandedChange(expanded: Boolean) {
+        if (expanded == _state.value.isExpanded) return
+        if (expanded) {
+            updateState { it.copy(isExpanded = true) }
+        } else {
+            debounceJob?.cancel()
+            triggers.value = null
+            updateState { it.copy(isExpanded = false, query = "") }
         }
     }
 
-    fun retrySearch() {
-        val currentQuery = _state.value.searchQuery
-        if (currentQuery.isNotBlank()) {
-            performSearch(currentQuery)
-        }
-    }
-
-    fun clearSearchResults() {
-        _state.update {
-            it.copy(
-                searchResults = emptyList(),
-                characterResults = emptyList(),
-                searchError = null,
-                hasSearched = false,
-                searchQuery = "" // Clear the query when going back
-            )
-        }
-    }
-
-    fun searchByMood(genres: List<String>, moodName: String) {
-        searchByGenres(genres, moodName)
-    }
-
-    private fun searchByGenres(genres: List<String>, moodName: String) {
-        // Handle Marathon mood (filter by episodes >= 75)
-        if (genres.isEmpty()) {
-            searchByEpisodeCount(minEpisodes = 75, moodName = moodName)
+    fun onQueryChange(query: String) {
+        if (query == _state.value.query) return
+        updateState { it.copy(query = query) }
+        debounceJob?.cancel()
+        val trimmed = query.trim()
+        if (!trimmed.isSearchable()) {
+            triggers.value = null
             return
         }
-
-        viewModelScope.launch {
-            _state.update { it.copy(isSearching = true, searchError = null, hasSearched = true, searchQuery = moodName) }
-
-            try {
-                val sfwModeEnabled = settingsRepository.getSfwMode().firstOrNull() ?: true
-                val isAdultFilter = if (sfwModeEnabled) false else null
-
-                val response = apolloClient
-                    .query(
-                        SearchAnimeByGenreQuery(
-                            genres = Optional.present(genres),
-                            page = Optional.present(1),
-                            perPage = Optional.present(20),
-                            sort = Optional.present(listOf(MediaSort.TRENDING_DESC, MediaSort.POPULARITY_DESC)),
-                            isAdult = if (isAdultFilter != null) Optional.present(isAdultFilter) else Optional.absent()
-                        )
-                    )
-                    .execute()
-
-                response.exception?.let { throw it }
-                response.errors?.firstOrNull()?.let { error ->
-                    throw Exception(error.message ?: "GraphQL error")
-                }
-
-                val results = response.data?.Page?.media
-                    ?.filterNotNull()
-                    ?.filter { !(it.isAdult ?: false) }
-                    ?.let { it.toSearchResultItems(mediaStringFormatter) }
-                    ?: emptyList()
-
-                _state.update {
-                    it.copy(
-                        searchResults = results,
-                        isSearching = false,
-                        searchError = null
-                    )
-                }
-            } catch (e: Exception) {
-                val errorType = ErrorMapper.mapToErrorType(e)
-                _state.update {
-                    it.copy(
-                        isSearching = false,
-                        searchError = errorType
-                    )
-                }
-            }
+        debounceJob = viewModelScope.launch {
+            delay(DEBOUNCE_MILLIS)
+            triggerSearch(trimmed)
         }
     }
 
-    private fun searchByEpisodeCount(minEpisodes: Int, moodName: String) {
-        viewModelScope.launch {
-            _state.update { it.copy(isSearching = true, searchError = null, hasSearched = true, searchQuery = moodName) }
-
-            try {
-                val sfwModeEnabled = settingsRepository.getSfwMode().firstOrNull() ?: true
-                val isAdultFilter = if (sfwModeEnabled) false else null
-
-                val response = apolloClient
-                    .query(
-                        SearchAnimeByEpisodesQuery(
-                            minEpisodes = Optional.present(minEpisodes),
-                            page = Optional.present(1),
-                            perPage = Optional.present(20),
-                            sort = Optional.present(listOf(MediaSort.POPULARITY_DESC, MediaSort.SCORE_DESC)),
-                            isAdult = if (isAdultFilter != null) Optional.present(isAdultFilter) else Optional.absent()
-                        )
-                    )
-                    .execute()
-
-                response.exception?.let { throw it }
-                response.errors?.firstOrNull()?.let { error ->
-                    throw Exception(error.message ?: "GraphQL error")
-                }
-
-                val results = response.data?.Page?.media
-                    ?.filterNotNull()
-                    ?.filter { !(it.isAdult ?: false) }
-                    ?.let { it.toSearchResultItems(mediaStringFormatter) }
-                    ?: emptyList()
-
-                _state.update {
-                    it.copy(
-                        searchResults = results,
-                        isSearching = false,
-                        searchError = null
-                    )
-                }
-            } catch (e: Exception) {
-                val errorType = ErrorMapper.mapToErrorType(e)
-                _state.update {
-                    it.copy(
-                        isSearching = false,
-                        searchError = errorType
-                    )
-                }
-            }
+    fun onSearchSubmit() {
+        val trimmed = _state.value.query.trim()
+        if (!trimmed.isSearchable()) return
+        debounceJob?.cancel()
+        saveRecent(trimmed, _state.value.scope)
+        val currentRequest = triggers.value?.request
+        if (currentRequest != textRequest(trimmed) || results.value is ResultsUiState.Error) {
+            triggerSearch(trimmed)
         }
     }
 
-    fun updateFilterStatus(status: MediaStatus) {
-        _state.update { it.copy(filterStatus = status) }
+    fun onScopeChange(scope: SearchScope) {
+        if (scope == _state.value.scope) return
+        updateState { it.copy(scope = scope) }
+        rerunIfSearchable()
     }
 
-    fun updateFilterFormat(format: MediaFormat) {
-        _state.update { it.copy(filterFormat = format) }
+    fun onFiltersApply(filters: SearchFilters) {
+        if (filters == _state.value.filters) return
+        updateState { it.copy(filters = filters) }
+        rerunIfSearchable()
     }
 
-    fun updateFilterMinScore(score: Int?) {
-        _state.update { it.copy(filterMinScore = score) }
+    fun onRecentSearchClick(recent: RecentSearch) {
+        debounceJob?.cancel()
+        updateState { it.copy(isExpanded = true, query = recent.query, scope = recent.scope) }
+        saveRecent(recent.query, recent.scope)
+        triggerSearch(recent.query)
     }
 
-    fun resetFilters() {
-        _state.update {
-            it.copy(
-                filterStatus = MediaStatus.ALL,
-                filterFormat = MediaFormat.ALL,
-                filterMinScore = null
-            )
+    fun onRemoveRecentSearch(recent: RecentSearch) {
+        recentSearchRepository.removeRecentSearch(recent.id)
+    }
+
+    fun onClearRecentSearches() {
+        recentSearchRepository.clearAllRecentSearches()
+    }
+
+    fun onResultOpened() {
+        val trimmed = _state.value.query.trim()
+        if (_state.value.isExpanded && trimmed.isSearchable()) {
+            saveRecent(trimmed, _state.value.scope)
         }
     }
 
-    fun searchByQuickFilter(filter: QuickFilter, filterName: String) {
-        when (filter) {
-            QuickFilter.CurrentSeason -> searchCurrentSeason(filterName)
-            QuickFilter.AiringToday -> searchAiringToday(filterName)
-            QuickFilter.Top100 -> searchTop100(filterName)
-            QuickFilter.Random -> searchRandom(filterName)
-        }
+    fun retry() {
+        val current = triggers.value ?: return
+        triggerCounter += 1
+        triggers.value = current.copy(id = triggerCounter)
     }
 
-    private fun searchCurrentSeason(filterName: String) {
-        viewModelScope.launch {
-            _state.update { it.copy(isSearching = true, searchError = null, hasSearched = true, searchQuery = filterName) }
-
-            try {
-                val (season, year) = getCurrentSeason()
-                val sfwModeEnabled = settingsRepository.getSfwMode().firstOrNull() ?: true
-                val isAdultFilter = if (sfwModeEnabled) false else null
-
-                val response = apolloClient
-                    .query(
-                        GetCurrentSeasonAnimeQuery(
-                            season = Optional.present(season),
-                            seasonYear = Optional.present(year),
-                            page = Optional.present(1),
-                            perPage = Optional.present(20),
-                            isAdult = if (isAdultFilter != null) Optional.present(isAdultFilter) else Optional.absent()
-                        )
-                    )
-                    .execute()
-
-                response.exception?.let { throw it }
-                response.errors?.firstOrNull()?.let { error ->
-                    throw Exception(error.message ?: "GraphQL error")
-                }
-
-                val results = response.data?.Page?.media
-                    ?.filterNotNull()
-                    ?.filter { !(it.isAdult ?: false) }
-                    ?.let { it.toSearchResultItems(mediaStringFormatter) }
-                    ?: emptyList()
-
-                _state.update {
-                    it.copy(
-                        searchResults = results,
-                        isSearching = false,
-                        searchError = null
-                    )
-                }
-            } catch (e: Exception) {
-                val errorType = ErrorMapper.mapToErrorType(e)
-                _state.update {
-                    it.copy(
-                        isSearching = false,
-                        searchError = errorType
-                    )
-                }
-            }
-        }
+    fun loadMore() {
+        resultsLoader.loadMore(viewModelScope)
     }
 
-    private fun searchAiringToday(filterName: String) {
-        viewModelScope.launch {
-            _state.update { it.copy(isSearching = true, searchError = null, hasSearched = true, searchQuery = filterName) }
-
-            try {
-                val (startOfDay, endOfDay) = getTodayTimestamps()
-
-                val response = apolloClient
-                    .query(
-                        GetAiringTodayAnimeQuery(
-                            airingAtGreater = Optional.present(startOfDay),
-                            airingAtLesser = Optional.present(endOfDay),
-                            page = Optional.present(1),
-                            perPage = Optional.present(20)
-                        )
-                    )
-                    .execute()
-
-                response.exception?.let { throw it }
-                response.errors?.firstOrNull()?.let { error ->
-                    throw Exception(error.message ?: "GraphQL error")
-                }
-
-                val results = response.data?.Page?.airingSchedules
-                    ?.filterNotNull()
-                    ?.filter { !(it.media?.isAdult ?: false) }
-                    ?.let { it.toSearchResultItems(mediaStringFormatter) }
-                    ?: emptyList()
-
-                _state.update {
-                    it.copy(
-                        searchResults = results,
-                        isSearching = false,
-                        searchError = null
-                    )
-                }
-            } catch (e: Exception) {
-                val errorType = ErrorMapper.mapToErrorType(e)
-                _state.update {
-                    it.copy(
-                        isSearching = false,
-                        searchError = errorType
-                    )
-                }
-            }
-        }
+    fun onBrowseMediaTypeChange(mediaType: MediaType) {
+        if (mediaType == _state.value.browseMediaType) return
+        updateState { it.copy(browseMediaType = mediaType) }
+        loadTrending()
     }
 
-    private fun searchTop100(filterName: String) {
-        viewModelScope.launch {
-            _state.update { it.copy(isSearching = true, searchError = null, hasSearched = true, searchQuery = filterName) }
-
-            try {
-                val sfwModeEnabled = settingsRepository.getSfwMode().firstOrNull() ?: true
-                val isAdultFilter = if (sfwModeEnabled) false else null
-
-                val response = apolloClient
-                    .query(
-                        GetTopRatedAnimeQuery(
-                            page = Optional.present(1),
-                            perPage = Optional.present(100),
-                            isAdult = if (isAdultFilter != null) Optional.present(isAdultFilter) else Optional.absent()
-                        )
-                    )
-                    .execute()
-
-                response.exception?.let { throw it }
-                response.errors?.firstOrNull()?.let { error ->
-                    throw Exception(error.message ?: "GraphQL error")
-                }
-
-                val results = response.data?.Page?.media
-                    ?.filterNotNull()
-                    ?.filter { !(it.isAdult ?: false) }
-                    ?.let { it.toSearchResultItems(mediaStringFormatter) }
-                    ?: emptyList()
-
-                _state.update {
-                    it.copy(
-                        searchResults = results,
-                        isSearching = false,
-                        searchError = null
-                    )
-                }
-            } catch (e: Exception) {
-                val errorType = ErrorMapper.mapToErrorType(e)
-                _state.update {
-                    it.copy(
-                        isSearching = false,
-                        searchError = errorType
-                    )
-                }
-            }
-        }
+    fun retryTrending() {
+        loadTrending()
     }
 
-    private fun searchRandom(filterName: String) {
-        viewModelScope.launch {
-            _state.update { it.copy(isSearching = true, searchError = null, hasSearched = true, searchQuery = filterName) }
-
-            try {
-                val randomPage = (1..10).random()
-                val sfwModeEnabled = settingsRepository.getSfwMode().firstOrNull() ?: true
-                val isAdultFilter = if (sfwModeEnabled) false else null
-
-                val response = apolloClient
-                    .query(
-                        GetRandomAnimeQuery(
-                            page = Optional.present(randomPage),
-                            perPage = Optional.present(20),
-                            isAdult = if (isAdultFilter != null) Optional.present(isAdultFilter) else Optional.absent()
-                        )
-                    )
-                    .execute()
-
-                response.exception?.let { throw it }
-                response.errors?.firstOrNull()?.let { error ->
-                    throw Exception(error.message ?: "GraphQL error")
-                }
-
-                val results = response.data?.Page?.media
-                    ?.filterNotNull()
-                    ?.filter { !(it.isAdult ?: false) }
-                    ?.let { it.toSearchResultItems(mediaStringFormatter) }
-                    ?: emptyList()
-
-                _state.update {
-                    it.copy(
-                        searchResults = results,
-                        isSearching = false,
-                        searchError = null
-                    )
-                }
-            } catch (e: Exception) {
-                val errorType = ErrorMapper.mapToErrorType(e)
-                _state.update {
-                    it.copy(
-                        isSearching = false,
-                        searchError = errorType
-                    )
-                }
-            }
-        }
+    fun onAddToListClick(item: MediaResultUi) {
+        addToListController.open(viewModelScope, item)
     }
 
-    private fun getCurrentSeason(): Pair<MediaSeason, Int> {
-        val now = Clock.System.now()
-        val localDateTime = now.toLocalDateTime(TimeZone.currentSystemDefault())
-
-        val year = localDateTime.year
-        val month = localDateTime.monthNumber
-
-        val season = when (month) {
-            in 1..3 -> MediaSeason.WINTER
-            in 4..6 -> MediaSeason.SPRING
-            in 7..9 -> MediaSeason.SUMMER
-            in 10..12 -> MediaSeason.FALL
-            else -> MediaSeason.WINTER
-        }
-
-        return Pair(season, year)
+    fun onAddToListDismiss() {
+        addToListController.dismiss()
     }
 
-    private fun getTodayTimestamps(): Pair<Int, Int> {
-        val now = Clock.System.now()
-        val timeZone = TimeZone.currentSystemDefault()
-        val localDateTime = now.toLocalDateTime(timeZone)
-
-        val startOfDay = kotlinx.datetime.LocalDateTime(
-            year = localDateTime.year,
-            monthNumber = localDateTime.monthNumber,
-            dayOfMonth = localDateTime.dayOfMonth,
-            hour = 0,
-            minute = 0,
-            second = 0
-        ).toInstant(timeZone).epochSeconds.toInt()
-
-        val endOfDay = kotlinx.datetime.LocalDateTime(
-            year = localDateTime.year,
-            monthNumber = localDateTime.monthNumber,
-            dayOfMonth = localDateTime.dayOfMonth,
-            hour = 23,
-            minute = 59,
-            second = 59
-        ).toInstant(timeZone).epochSeconds.toInt()
-
-        return Pair(startOfDay, endOfDay)
+    fun onAddToListEventConsumed() {
+        addToListController.consumeEvent()
     }
 
-    fun showAddToListBottomSheet(item: SearchResultItem) {
-        _state.update {
-            it.copy(
-                showAddToListBottomSheet = true,
-                selectedItemForList = item
-            )
-        }
-    }
-
-    fun hideAddToListBottomSheet() {
-        _state.update {
-            it.copy(
-                showAddToListBottomSheet = false,
-                selectedItemForList = null
-            )
-        }
-    }
-
-    fun saveToList(
+    fun onAddToListSave(
         status: MediaListStatus,
         progress: Int,
         progressVolumes: Int?,
@@ -730,75 +202,65 @@ class SearchViewModel(
         rewatches: Int,
         priority: MediaListPriority
     ) {
-        viewModelScope.launch {
-            val selectedItem = _state.value.selectedItemForList ?: return@launch
+        addToListController.save(
+            viewModelScope, status, progress, progressVolumes, score, note, startDate, rewatches, priority
+        )
+    }
 
-            val mediaType = when (selectedItem.mediaType) {
-                com.yumedev.seijakulistkmp.features.search.presentation.model.MediaType.ANIME -> CoreMediaType.ANIME
-                com.yumedev.seijakulistkmp.features.search.presentation.model.MediaType.MANGA -> CoreMediaType.MANGA
+    private fun loadTrending() {
+        trendingJob?.cancel()
+        val mediaType = _state.value.browseMediaType
+        trendingJob = viewModelScope.launch {
+            _state.update { it.copy(trending = TrendingUiState.Loading) }
+            val trending = when (val result = getTrending(mediaType)) {
+                is Result.Success -> TrendingUiState.Content(result.data.items, result.data.fromCache)
+                is Result.Failure -> TrendingUiState.Error(ErrorMapper.mapToErrorType(result.exception))
             }
-
-            val isInList = checkInListUseCase(selectedItem.id, mediaType)
-
-            val mediaInfo = CachedMediaInfo(
-                title = selectedItem.title,
-                coverImage = selectedItem.coverImage,
-                totalEpisodes = selectedItem.episodes,
-                totalChapters = selectedItem.chapters,
-                totalVolumes = null,
-                mediaStatus = selectedItem.status,
-                format = null,
-                startYear = selectedItem.year,
-                genres = selectedItem.genres.takeIf { it.isNotEmpty() }
-            )
-
-            val result = if (isInList) {
-                updateListEntryUseCase(
-                    mediaId = selectedItem.id,
-                    mediaType = mediaType,
-                    status = status,
-                    progress = progress,
-                    progressVolumes = progressVolumes,
-                    score = score ?: 0f,
-                    notes = note,
-                    startDate = startDate,
-                    repeatCount = rewatches,
-                    priority = priority
-                )
-            } else {
-                addToListUseCase(
-                    mediaId = selectedItem.id,
-                    mediaType = mediaType,
-                    status = status,
-                    mediaInfo = mediaInfo,
-                    progress = progress,
-                    progressVolumes = progressVolumes,
-                    score = score,
-                    notes = note.takeIf { it.isNotBlank() },
-                    startDate = startDate,
-                    repeatCount = rewatches,
-                    priority = priority,
-                    idMal = selectedItem.idMal
-                )
-            }
-
-            when (result) {
-                is Result.Success -> {
-                    hideAddToListBottomSheet()
-                    _state.update { it.copy(addToListSuccessMessage = "list_added_success") }
-                }
-                is Result.Failure -> {
-                    _state.update { it.copy(addToListErrorMessage = "list_add_failed") }
-                }
-            }
+            _state.update { it.copy(trending = trending) }
         }
     }
 
-    fun clearAddToListSuccessMessage() {
-        _state.update { it.copy(addToListSuccessMessage = null) }
+    private fun rerunIfSearchable() {
+        val trimmed = _state.value.query.trim()
+        if (_state.value.isExpanded && trimmed.isSearchable()) {
+            debounceJob?.cancel()
+            triggerSearch(trimmed)
+        }
     }
 
-    fun clearAddToListErrorMessage() {
-        _state.update { it.copy(addToListErrorMessage = null) }
+    private fun triggerSearch(query: String) {
+        triggerCounter += 1
+        triggers.value = SearchTrigger(textRequest(query), triggerCounter)
+    }
+
+    private fun textRequest(query: String): SearchRequest.Text {
+        val current = _state.value
+        return SearchRequest.Text(query = query, scope = current.scope, filters = current.filters)
+    }
+
+    private fun saveRecent(query: String, scope: SearchScope) {
+        recentSearchRepository.addRecentSearch(query, scope, currentTimeMillis())
+    }
+
+    private inline fun updateState(transform: (SearchState) -> SearchState) {
+        _state.update(transform)
+        val current = _state.value
+        savedStateHandle[KEY_EXPANDED] = current.isExpanded
+        savedStateHandle[KEY_QUERY] = current.query
+        savedStateHandle[KEY_SCOPE] = current.scope.name
+        savedStateHandle[KEY_BROWSE_TYPE] = current.browseMediaType.name
+    }
+
+    private fun String.isSearchable(): Boolean = trim().length >= MIN_QUERY_LENGTH
+
+    private data class SearchTrigger(val request: SearchRequest, val id: Long)
+
+    companion object {
+        const val MIN_QUERY_LENGTH = 2
+        const val DEBOUNCE_MILLIS = 300L
+        private const val KEY_EXPANDED = "search_expanded"
+        private const val KEY_QUERY = "search_query"
+        private const val KEY_SCOPE = "search_scope"
+        private const val KEY_BROWSE_TYPE = "search_browse_type"
     }
 }

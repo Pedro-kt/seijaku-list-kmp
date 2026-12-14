@@ -1,12 +1,11 @@
 package com.yumedev.seijakulistkmp.features.home.presentation.components
 
+import com.yumedev.seijakulistkmp.ui.theme.SmoothShapes
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -24,7 +23,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.yumedev.seijakulistkmp.features.home.presentation.model.AnimeCardItem
-import com.yumedev.seijakulistkmp.ui.theme.ExpressiveMotion
 import com.yumedev.seijakulistkmp.ui.theme.InteractionAnimations
 import com.yumedev.seijakulistkmp.ui.theme.ResponsiveTheme
 import com.yumedev.seijakulistkmp.ui.theme.SeijakuTheme
@@ -41,13 +39,13 @@ fun AnimeCard(
     modifier: Modifier = Modifier
 ) {
     val responsiveValues = ResponsiveTheme.values
-    val cardShape = RoundedCornerShape(16.dp)
+    val cardShape = SmoothShapes.corner16
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
 
     val scale by animateFloatAsState(
         targetValue = if (isPressed) InteractionAnimations.PRESS_SCALE else 1f,
-        animationSpec = ExpressiveMotion.quickSpring
+        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec()
     )
 
     Column (

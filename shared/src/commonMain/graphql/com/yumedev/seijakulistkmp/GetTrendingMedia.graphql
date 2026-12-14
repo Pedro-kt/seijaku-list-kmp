@@ -1,0 +1,19 @@
+query GetTrendingMedia($type: MediaType, $perPage: Int, $isAdult: Boolean) {
+    Page(page: 1, perPage: $perPage) {
+        media(type: $type, sort: [TRENDING_DESC, POPULARITY_DESC], isAdult: $isAdult) {
+            id
+            type
+            title {
+                romaji
+                english
+                native
+            }
+            coverImage {
+                large
+                medium
+            }
+            averageScore
+            isAdult
+        }
+    }
+}

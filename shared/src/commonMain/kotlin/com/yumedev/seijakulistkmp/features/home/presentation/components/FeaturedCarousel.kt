@@ -1,9 +1,8 @@
 package com.yumedev.seijakulistkmp.features.home.presentation.components
 
+import com.yumedev.seijakulistkmp.ui.theme.SmoothCornerShape
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.Spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -31,9 +30,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
+import com.yumedev.seijakulistkmp.core.utils.contrastingContentColor
 import com.yumedev.seijakulistkmp.core.utils.rememberImageColors
 import com.yumedev.seijakulistkmp.features.home.presentation.model.FeaturedMediaItem
-import com.yumedev.seijakulistkmp.ui.theme.ExpressiveMotion
 import com.yumedev.seijakulistkmp.ui.theme.InteractionAnimations
 import com.yumedev.seijakulistkmp.ui.theme.SeijakuTheme
 import dev.seyfarth.tablericons.TablerIcons
@@ -137,7 +136,7 @@ private fun FeaturedCarouselItem(
 
     val scale by animateFloatAsState(
         targetValue = if (isPressed) 0.97f else 1f,
-        animationSpec = ExpressiveMotion.quickSpring
+        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec()
     )
 
     Card(
@@ -146,7 +145,7 @@ private fun FeaturedCarouselItem(
             .fillMaxWidth()
             .padding(horizontal = responsive.horizontalPadding)
             .scale(scale),
-        shape = RoundedCornerShape(responsive.xlargePadding),
+        shape = SmoothCornerShape(responsive.xlargePadding),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerHighest
         ),
@@ -209,7 +208,7 @@ private fun FeaturedCarouselItem(
                         text = statusText.uppercase(),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Medium,
-                        color = imageColors.value.dominant.getContrastColor().copy(alpha = 0.7f),
+                        color = imageColors.value.dominant.contrastingContentColor().copy(alpha = 0.7f),
                         letterSpacing = 1.2.sp
                     )
                 }
@@ -218,7 +217,7 @@ private fun FeaturedCarouselItem(
                     text = item.title,
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Normal,
-                    color = imageColors.value.dominant.getContrastColor(),
+                    color = imageColors.value.dominant.contrastingContentColor(),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -228,7 +227,7 @@ private fun FeaturedCarouselItem(
                         text = item.metadata,
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Normal,
-                        color = imageColors.value.dominant.getContrastColor().copy(alpha = 0.8f),
+                        color = imageColors.value.dominant.contrastingContentColor().copy(alpha = 0.8f),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -238,48 +237,32 @@ private fun FeaturedCarouselItem(
     }
 }
 
-private fun Color.getContrastColor(): Color {
-    val luminance = (0.299 * red + 0.587 * green + 0.114 * blue)
-    return if (luminance > 0.5f) Color.Black else Color.White
-}
-
 @Composable
 private fun ExpressivePageIndicator(
     isActive: Boolean,
     modifier: Modifier = Modifier
 ) {
     val responsive = ResponsiveTheme.values
+    val motion = MaterialTheme.motionScheme
 
     val width by animateDpAsState(
         targetValue = if (isActive) responsive.xlargePadding else responsive.mediumSpacing,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessMedium
-        )
+        animationSpec = motion.defaultSpatialSpec()
     )
 
     val height by animateDpAsState(
         targetValue = responsive.mediumSpacing,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessMedium
-        )
+        animationSpec = motion.defaultSpatialSpec()
     )
 
     val scale by animateFloatAsState(
         targetValue = if (isActive) 1f else 0.8f,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessHigh
-        )
+        animationSpec = motion.fastSpatialSpec()
     )
 
     val alpha by animateFloatAsState(
         targetValue = if (isActive) 1f else 0.3f,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioLowBouncy,
-            stiffness = Spring.StiffnessMedium
-        )
+        animationSpec = motion.defaultEffectsSpec()
     )
 
     Box(

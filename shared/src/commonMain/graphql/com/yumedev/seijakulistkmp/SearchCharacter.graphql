@@ -1,35 +1,36 @@
+fragment SearchCharacterFields on Character {
+    id
+    name {
+        full
+        native
+    }
+    image {
+        large
+        medium
+    }
+    media(page: 1, perPage: 3, sort: [POPULARITY_DESC]) {
+        nodes {
+            id
+            type
+            title {
+                romaji
+                english
+            }
+        }
+        edges {
+            characterRole
+        }
+    }
+}
+
 query SearchCharacter($search: String!, $page: Int, $perPage: Int) {
     Page(page: $page, perPage: $perPage) {
         pageInfo {
-            total
             currentPage
-            lastPage
             hasNextPage
-            perPage
         }
-        characters(search: $search) {
-            id
-            name {
-                full
-                native
-            }
-            image {
-                large
-                medium
-            }
-            media(page: 1, perPage: 3) {
-                nodes {
-                    id
-                    title {
-                        romaji
-                        english
-                    }
-                    type
-                }
-                edges {
-                    characterRole
-                }
-            }
+        characters(search: $search, sort: [SEARCH_MATCH, FAVOURITES_DESC]) {
+            ...SearchCharacterFields
         }
     }
 }

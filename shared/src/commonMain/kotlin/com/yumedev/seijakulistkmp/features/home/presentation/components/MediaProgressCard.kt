@@ -4,7 +4,6 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
@@ -34,8 +33,8 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
@@ -61,14 +60,14 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import com.yumedev.seijakulistkmp.core.haptics.LocalAppHaptics
 import com.yumedev.seijakulistkmp.core.domain.model.MediaType
 import com.yumedev.seijakulistkmp.features.schedule.domain.model.CountdownUnit
 import com.yumedev.seijakulistkmp.features.schedule.domain.model.NextAiring
 import com.yumedev.seijakulistkmp.features.schedule.domain.model.NextAiringCountdown
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.CachedMediaInfo
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListEntry
-import com.yumedev.seijakulistkmp.ui.theme.ExpressiveMotion
-import com.yumedev.seijakulistkmp.ui.theme.MotionTokens
+import com.yumedev.seijakulistkmp.ui.components.ExpressiveLinearProgress
 import com.yumedev.seijakulistkmp.ui.theme.SeijakuTheme
 import dev.seyfarth.tablericons.TablerIcons
 import dev.seyfarth.tablericons.outlined.Check
@@ -153,7 +152,7 @@ fun MediaProgressCard(
     val isPressed by interactionSource.collectIsPressedAsState()
     val scale by animateFloatAsState(
         targetValue = if (isPressed) CardPressScale else 1f,
-        animationSpec = ExpressiveMotion.quickSpring
+        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec()
     )
 
     Card(
@@ -337,6 +336,7 @@ private fun ProgressSummary(
     modifier: Modifier = Modifier
 ) {
     val colorScheme = MaterialTheme.colorScheme
+    val motion = MaterialTheme.motionScheme
 
     Row(
         modifier = modifier.fillMaxWidth(),
@@ -346,16 +346,15 @@ private fun ProgressSummary(
         if (total != null) {
             val fraction by animateFloatAsState(
                 targetValue = (progress.toFloat() / total).coerceIn(0f, 1f),
-                animationSpec = ExpressiveMotion.standardEase
+                animationSpec = motion.defaultSpatialSpec()
             )
 
-            LinearProgressIndicator(
+            ExpressiveLinearProgress(
                 progress = { fraction },
-                modifier = Modifier
-                    .weight(1f)
-                    .height(ProgressTrackHeight),
+                modifier = Modifier.weight(1f),
                 color = colorScheme.primary,
-                trackColor = colorScheme.surfaceContainerHighest
+                trackColor = colorScheme.surfaceContainerHighest,
+                thickness = ProgressTrackHeight
             )
         } else {
             ReleaseStatus(
@@ -366,7 +365,7 @@ private fun ProgressSummary(
 
         AnimatedContent(
             targetState = progress,
-            transitionSpec = { rollTransition() }
+            transitionSpec = { rollTransition(motion) }
         ) { value ->
             Text(
                 text = if (total != null) {
@@ -441,13 +440,17 @@ private fun AdvanceProgressButton(
         nextValue,
         title
     )
+    val haptics = LocalAppHaptics.current
     val iconRotation by animateFloatAsState(
         targetValue = progress * QuarterTurnDegrees,
-        animationSpec = ExpressiveMotion.quickSpring
+        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec()
     )
 
     FilledTonalButton(
-        onClick = onClick,
+        onClick = {
+            if (completesMedia) haptics.confirm() else haptics.tick()
+            onClick()
+        },
         modifier = modifier
             .fillMaxWidth()
             .semantics { contentDescription = actionDescription },
@@ -477,12 +480,14 @@ private fun RowScope.NextProgressLabel(
     nextValue: Int,
     mediaType: MediaType
 ) {
+    val motion = MaterialTheme.motionScheme
+
     AnimatedContent(
         targetState = nextValue,
         modifier = Modifier
             .weight(1f, fill = false)
             .clearAndSetSemantics { },
-        transitionSpec = { rollTransition() }
+        transitionSpec = { rollTransition(motion) }
     ) { value ->
         Text(
             text = shortProgressLabel(mediaType, value),
@@ -493,13 +498,12 @@ private fun RowScope.NextProgressLabel(
     }
 }
 
-private fun AnimatedContentTransitionScope<Int>.rollTransition(): ContentTransform {
+private fun AnimatedContentTransitionScope<Int>.rollTransition(motion: MotionScheme): ContentTransform {
     val direction = if (targetState >= initialState) 1 else -1
-    val duration = MotionTokens.DURATION_MEDIUM
 
-    return (slideInVertically(tween(duration)) { it * direction } + fadeIn(tween(duration)))
+    return (slideInVertically(motion.defaultSpatialSpec()) { it * direction } + fadeIn(motion.defaultEffectsSpec()))
         .togetherWith(
-            slideOutVertically(tween(duration)) { -it * direction } + fadeOut(tween(duration))
+            slideOutVertically(motion.defaultSpatialSpec()) { -it * direction } + fadeOut(motion.defaultEffectsSpec())
         )
 }
 

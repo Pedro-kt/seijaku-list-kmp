@@ -1,9 +1,8 @@
 package com.yumedev.seijakulistkmp.features.achievements.presentation.components
 
+import com.yumedev.seijakulistkmp.ui.theme.SmoothShapes
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,7 +14,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
@@ -209,6 +207,7 @@ private fun AnimatedBadge(
     badgeSize: Dp
 ) {
     val reduceMotion = LocalReduceMotion.current
+    val spec = MaterialTheme.motionScheme.slowSpatialSpec<Float>()
     val scale = remember { Animatable(if (reduceMotion) 1f else 0.6f) }
     val rotation = remember { Animatable(if (reduceMotion || !isUnlocked) 0f else -8f) }
     val sweep = remember { Animatable(0f) }
@@ -219,10 +218,6 @@ private fun AnimatedBadge(
     LaunchedEffect(Unit) {
         if (reduceMotion) return@LaunchedEffect
         delay(BADGE_ENTRANCE_DELAY_MS)
-        val spec = spring<Float>(
-            dampingRatio = if (isUnlocked) Spring.DampingRatioMediumBouncy else Spring.DampingRatioNoBouncy,
-            stiffness = Spring.StiffnessLow
-        )
         launch { rotation.animateTo(0f, spec) }
         scale.animateTo(1f, spec)
         if (isUnlocked) {
@@ -309,7 +304,7 @@ private fun StatTile(
 ) {
     Surface(
         modifier = modifier.semantics(mergeDescendants = true) { },
-        shape = RoundedCornerShape(16.dp),
+        shape = SmoothShapes.corner16,
         color = MaterialTheme.colorScheme.surfaceContainerHigh
     ) {
         Column(
@@ -400,7 +395,7 @@ private fun InfoBlock(
         modifier = Modifier
             .fillMaxWidth()
             .semantics(mergeDescendants = true) { },
-        shape = RoundedCornerShape(16.dp),
+        shape = SmoothShapes.corner16,
         color = container,
         contentColor = content
     ) {

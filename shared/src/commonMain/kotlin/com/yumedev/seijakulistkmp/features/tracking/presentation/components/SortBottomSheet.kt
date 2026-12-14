@@ -16,6 +16,7 @@ import dev.seyfarth.tablericons.outlined.ArrowDown
 import dev.seyfarth.tablericons.outlined.ArrowUp
 import org.jetbrains.compose.resources.stringResource
 import seijakulistkmp.shared.generated.resources.*
+import com.yumedev.seijakulistkmp.ui.components.ExpressiveFilterChip
 import com.yumedev.seijakulistkmp.ui.theme.ResponsiveTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -97,7 +98,7 @@ fun SortBottomSheet(
                     .padding(horizontal = responsive.xlargePadding),
                 horizontalArrangement = Arrangement.spacedBy(responsive.mediumPadding)
             ) {
-                FilterChip(
+                ExpressiveFilterChip(
                     selected = ascending,
                     onClick = { onSortOptionSelected(selectedSortOption, true) },
                     label = { Text(stringResource(Res.string.list_sort_ascending)) },
@@ -111,7 +112,7 @@ fun SortBottomSheet(
                     modifier = Modifier.weight(1f)
                 )
 
-                FilterChip(
+                ExpressiveFilterChip(
                     selected = !ascending,
                     onClick = { onSortOptionSelected(selectedSortOption, false) },
                     label = { Text(stringResource(Res.string.list_sort_descending)) },

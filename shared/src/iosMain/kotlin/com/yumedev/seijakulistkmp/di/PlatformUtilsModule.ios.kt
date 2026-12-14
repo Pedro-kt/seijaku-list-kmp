@@ -5,9 +5,12 @@ import com.yumedev.seijakulistkmp.core.cleanup.NoOpDeviceUserDataCleaner
 import com.yumedev.seijakulistkmp.core.sync.CloudPendingWritesMonitor
 import com.yumedev.seijakulistkmp.core.sync.NoOpCloudPendingWritesMonitor
 import com.yumedev.seijakulistkmp.core.utils.ImageReader
+import com.yumedev.seijakulistkmp.core.network.ConnectivityObserver
+import com.yumedev.seijakulistkmp.core.network.IosConnectivityObserver
 import org.koin.dsl.module
 
 actual val platformUtilsModule = module {
+    single<ConnectivityObserver> { IosConnectivityObserver() }
     single<CloudPendingWritesMonitor> { NoOpCloudPendingWritesMonitor() }
     single { ImageReader() }
     single<DeviceUserDataCleaner> { NoOpDeviceUserDataCleaner() }

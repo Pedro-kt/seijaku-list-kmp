@@ -23,6 +23,7 @@ class UserDataCleanupLocalDataSource(
             "media_list_entries",
             "user_profiles",
             "favorite_episodes",
+            "favorite_media",
             "user_achievements",
             "user_level",
             "airing_schedules",

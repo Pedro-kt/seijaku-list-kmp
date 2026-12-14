@@ -1,8 +1,8 @@
 package com.yumedev.seijakulistkmp.features.tracking.presentation.components
 
+import com.yumedev.seijakulistkmp.ui.theme.SmoothCornerShape
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -24,6 +24,8 @@ import dev.seyfarth.tablericons.outlined.Trash
 import org.jetbrains.compose.resources.stringResource
 import seijakulistkmp.shared.generated.resources.*
 import com.yumedev.seijakulistkmp.ui.theme.ResponsiveTheme
+import com.yumedev.seijakulistkmp.core.haptics.LocalAppHaptics
+import com.yumedev.seijakulistkmp.ui.components.ExpressiveLinearProgress
 
 @Composable
 fun ListMediaListCard(
@@ -36,6 +38,7 @@ fun ListMediaListCard(
     modifier: Modifier = Modifier
 ) {
     val responsive = ResponsiveTheme.values
+    val haptics = LocalAppHaptics.current
     var showMenu by remember { mutableStateOf(false) }
     var showDeleteDialog by remember { mutableStateOf(false) }
 
@@ -59,7 +62,7 @@ fun ListMediaListCard(
                     modifier = Modifier
                         .width(85.dp)
                         .fillMaxHeight()
-                        .clip(RoundedCornerShape(responsive.mediumSpacing)),
+                        .clip(SmoothCornerShape(responsive.mediumSpacing)),
                     contentScale = ContentScale.Crop
                 )
 
@@ -148,7 +151,7 @@ fun ListMediaListCard(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        LinearProgressIndicator(
+                        ExpressiveLinearProgress(
                             progress = {
                                 val total = when (entry.mediaType) {
                                     MediaType.ANIME -> entry.mediaInfo?.totalEpisodes
@@ -160,12 +163,11 @@ fun ListMediaListCard(
                                     0f
                                 }
                             },
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(responsive.smallPadding)
-                                .clip(RoundedCornerShape(responsive.smallPadding / 2)),
+                            modifier = Modifier.weight(1f),
                             color = MaterialTheme.colorScheme.primary,
-                            trackColor = MaterialTheme.colorScheme.surfaceVariant
+                            trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                            thickness = responsive.smallPadding,
+                            animated = false
                         )
 
                         Spacer(modifier = Modifier.width(responsive.mediumSpacing))
@@ -234,7 +236,10 @@ fun ListMediaListCard(
                     entry.status == MediaListStatus.REPEATING
 
             FilledIconButton(
-                onClick = onIncrementProgress,
+                onClick = {
+                    haptics.tick()
+                    onIncrementProgress()
+                },
                 enabled = canIncrement,
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
@@ -321,7 +326,7 @@ private fun ListStatusChip(
     val statusColor = status.statusColor()
 
     Surface(
-        shape = RoundedCornerShape(responsive.smallPadding),
+        shape = SmoothCornerShape(responsive.smallPadding),
         color = statusColor.copy(alpha = 0.2f),
         modifier = modifier
     ) {

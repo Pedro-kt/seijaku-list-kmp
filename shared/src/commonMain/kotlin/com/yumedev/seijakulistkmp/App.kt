@@ -1,11 +1,16 @@
 package com.yumedev.seijakulistkmp
 
+import com.yumedev.seijakulistkmp.core.review.InAppReviewHost
+import com.yumedev.seijakulistkmp.core.review.MarkReviewPromptedUseCase
+import com.yumedev.seijakulistkmp.core.review.RecordAppLaunchUseCase
+import com.yumedev.seijakulistkmp.core.review.ReviewRequests
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.Lifecycle
@@ -27,13 +32,14 @@ import com.yumedev.seijakulistkmp.features.tracking.data.sync.MediaListSyncSched
 import com.yumedev.seijakulistkmp.features.settings.domain.model.ThemeMode
 import com.yumedev.seijakulistkmp.features.settings.domain.model.ThemeVariant
 import com.yumedev.seijakulistkmp.features.settings.domain.usecase.GetThemeModeUseCase
+import com.yumedev.seijakulistkmp.features.settings.domain.usecase.GetHapticsEnabledUseCase
 import com.yumedev.seijakulistkmp.features.settings.domain.usecase.GetThemeVariantUseCase
 import com.yumedev.seijakulistkmp.ui.theme.ProvideResponsiveValues
 import com.yumedev.seijakulistkmp.ui.theme.SeijakuTheme
 import com.yumedev.seijakulistkmp.ui.theme.rememberWindowSizeClass
 import org.koin.compose.KoinContext
-import androidx.compose.runtime.CompositionLocalProvider
-import com.yumedev.seijakulistkmp.core.utils.LocalReduceMotion
+import com.yumedev.seijakulistkmp.core.haptics.ProvideAppHaptics
+import com.yumedev.seijakulistkmp.core.utils.SystemBarsAppearance
 import com.yumedev.seijakulistkmp.core.utils.rememberReduceMotion
 import org.koin.compose.koinInject
 
@@ -52,6 +58,7 @@ fun App() {
     KoinContext {
         val getThemeModeUseCase: GetThemeModeUseCase = koinInject()
         val getThemeVariantUseCase: GetThemeVariantUseCase = koinInject()
+        val getHapticsEnabledUseCase: GetHapticsEnabledUseCase = koinInject()
         val mediaListSyncScheduler: MediaListSyncScheduler = koinInject()
         val malIdBackfillScheduler: MalIdBackfillScheduler = koinInject()
         val completePendingLogoutCleanup: CompletePendingLogoutCleanupUseCase = koinInject()
@@ -59,6 +66,9 @@ fun App() {
         val achievementsBootstrap: AchievementsBootstrapUseCase = koinInject()
         val mediaMetadataBackfillScheduler: MediaMetadataBackfillScheduler = koinInject()
         val uploadPendingProfileInfo: UploadPendingProfileInfoUseCase = koinInject()
+        val recordAppLaunch: RecordAppLaunchUseCase = koinInject()
+        val markReviewPrompted: MarkReviewPromptedUseCase = koinInject()
+        val reviewRequests: ReviewRequests = koinInject()
 
         LaunchedEffect(Unit) {
             completePendingLogoutCleanup()
@@ -76,6 +86,15 @@ fun App() {
             uploadPendingProfileInfo()
         }
 
+        LaunchedEffect(Unit) {
+            recordAppLaunch()
+        }
+
+        InAppReviewHost(
+            requests = reviewRequests,
+            onPrompted = { markReviewPrompted() }
+        )
+
         LifecycleEventEffect(Lifecycle.Event.ON_START) {
             mediaListSyncScheduler.flushInBackground()
             malIdBackfillScheduler.runInBackground()
@@ -88,6 +107,8 @@ fun App() {
 
         val themeMode by getThemeModeUseCase().collectAsState(initial = ThemeMode.SYSTEM)
         val themeVariant by getThemeVariantUseCase().collectAsState(initial = ThemeVariant.SUMI)
+        val hapticsEnabledFlow = remember(getHapticsEnabledUseCase) { getHapticsEnabledUseCase() }
+        val hapticsEnabled by hapticsEnabledFlow.collectAsState(initial = true)
         val isSystemInDark = isSystemInDarkTheme()
 
         val darkTheme = when (themeMode) {
@@ -96,9 +117,12 @@ fun App() {
             ThemeMode.SYSTEM -> isSystemInDark
         }
 
+        SystemBarsAppearance(darkTheme = darkTheme)
+
         SeijakuTheme(
             darkTheme = darkTheme,
-            themeVariant = themeVariant
+            themeVariant = themeVariant,
+            reduceMotion = rememberReduceMotion()
         ) {
             BoxWithConstraints {
                 val density = LocalDensity.current
@@ -108,7 +132,7 @@ fun App() {
                 val windowSizeClass = rememberWindowSizeClass(widthDp)
 
                 ProvideResponsiveValues(windowSizeClass) {
-                    CompositionLocalProvider(LocalReduceMotion provides rememberReduceMotion()) {
+                    ProvideAppHaptics(enabled = hapticsEnabled) {
                         Navigator(MainScreen()) { navigator ->
                             SlideTransition(navigator)
                         }

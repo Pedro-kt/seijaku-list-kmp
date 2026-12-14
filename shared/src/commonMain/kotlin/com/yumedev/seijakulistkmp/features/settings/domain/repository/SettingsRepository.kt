@@ -24,4 +24,7 @@ interface SettingsRepository {
 
     fun getAiringNotifications(): Flow<Boolean>
     suspend fun setAiringNotifications(enabled: Boolean)
+
+    fun getHapticsEnabled(): Flow<Boolean>
+    suspend fun setHapticsEnabled(enabled: Boolean)
 }

@@ -3,12 +3,11 @@ package com.yumedev.seijakulistkmp.features.achievements.presentation.utils
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
@@ -20,7 +19,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.yumedev.seijakulistkmp.core.utils.LocalReduceMotion
-import com.yumedev.seijakulistkmp.ui.theme.ExpressiveMotion
 import com.yumedev.seijakulistkmp.ui.theme.MotionTokens
 import kotlinx.coroutines.delay
 
@@ -30,22 +28,18 @@ const val ACHIEVEMENTS_INTRO_DURATION_MS = 700L
 private const val PRESSED_SCALE = 0.97f
 private const val COUNT_DURATION_MS = 900
 
-private val entranceSpring = spring<Float>(
-    dampingRatio = Spring.DampingRatioNoBouncy,
-    stiffness = Spring.StiffnessMediumLow
-)
-
 fun staggerDelay(index: Int): Long =
     index.coerceIn(0, ACHIEVEMENTS_MAX_STAGGER_INDEX) * MotionTokens.STAGGER_DELAY_SHORT
 
 @Composable
 fun rememberEntranceProgress(play: Boolean, delayMillis: Long = 0L): Animatable<Float, AnimationVector1D> {
     val reduceMotion = LocalReduceMotion.current
+    val entranceSpec = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
     val progress = remember { Animatable(if (play && !reduceMotion) 0f else 1f) }
     LaunchedEffect(Unit) {
         if (progress.value < 1f) {
             delay(delayMillis)
-            progress.animateTo(1f, entranceSpring)
+            progress.animateTo(1f, entranceSpec)
         }
     }
     return progress
@@ -56,7 +50,7 @@ fun Modifier.entrance(play: Boolean, delayMillis: Long = 0L, offset: Dp = 24.dp)
     val progress = rememberEntranceProgress(play, delayMillis)
     return graphicsLayer {
         val value = progress.value
-        alpha = value
+        alpha = value.coerceIn(0f, 1f)
         translationY = (1f - value) * offset.toPx()
     }
 }
@@ -67,7 +61,7 @@ fun Modifier.pressScale(interactionSource: InteractionSource): Modifier {
     val pressed by interactionSource.collectIsPressedAsState()
     val scale = animateFloatAsState(
         targetValue = if (pressed && !reduceMotion) PRESSED_SCALE else 1f,
-        animationSpec = ExpressiveMotion.quickSpring,
+        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
         label = "pressScale"
     )
     return graphicsLayer {

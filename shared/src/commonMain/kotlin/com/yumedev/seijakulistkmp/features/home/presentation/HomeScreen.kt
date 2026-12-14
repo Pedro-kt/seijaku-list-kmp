@@ -1,26 +1,25 @@
 package com.yumedev.seijakulistkmp.features.home.presentation
 
+import com.yumedev.seijakulistkmp.ui.components.ExpressivePullToRefreshBox
+import com.yumedev.seijakulistkmp.ui.components.TopBarButton
+import com.yumedev.seijakulistkmp.ui.components.TopBarButtonDefaults
+import com.yumedev.seijakulistkmp.ui.components.TopBarButtonGroup
+import com.yumedev.seijakulistkmp.ui.components.TopBarButtonPosition
+import com.yumedev.seijakulistkmp.ui.components.TopBarIconButton
+import com.yumedev.seijakulistkmp.ui.theme.SmoothCornerShape
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
-import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.*
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -40,6 +39,7 @@ import androidx.compose.ui.layout.ContentScale
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
 import com.yumedev.seijakulistkmp.features.detail.domain.model.MediaType
+import com.yumedev.seijakulistkmp.core.domain.model.MediaType as CoreMediaType
 import com.yumedev.seijakulistkmp.features.detail.presentation.DetailScreen
 import com.yumedev.seijakulistkmp.features.detail.presentation.components.AddToListBottomSheet
 import com.yumedev.seijakulistkmp.features.detail.presentation.utils.toCore
@@ -51,19 +51,17 @@ import com.yumedev.seijakulistkmp.features.home.presentation.components.Featured
 import com.yumedev.seijakulistkmp.features.home.presentation.components.FeaturedCarouselSkeleton
 import com.yumedev.seijakulistkmp.features.home.presentation.components.HomeLoadingSkeleton
 import com.yumedev.seijakulistkmp.features.home.presentation.components.MangaSection
-import com.yumedev.seijakulistkmp.features.home.presentation.components.QuickFilterChipsSkeleton
-import com.yumedev.seijakulistkmp.features.search.presentation.components.QuickFilterChips
-import com.yumedev.seijakulistkmp.features.search.presentation.model.QuickFilter
+import com.yumedev.seijakulistkmp.features.home.presentation.components.QuickActionCardsSkeleton
+import com.yumedev.seijakulistkmp.features.search.presentation.components.QuickActionCards
+import com.yumedev.seijakulistkmp.ui.components.MediaTypeTabRow
 import com.yumedev.seijakulistkmp.features.home.presentation.model.AnimeCardItem
 import com.yumedev.seijakulistkmp.features.home.presentation.model.FeaturedMediaItem
 import com.yumedev.seijakulistkmp.features.home.presentation.sectionlist.SectionListScreen
 import com.yumedev.seijakulistkmp.features.schedule.presentation.AiringScheduleScreen
-import com.yumedev.seijakulistkmp.features.search.presentation.SearchScreen
+import com.yumedev.seijakulistkmp.features.search.presentation.browse.SearchBrowseScreen
 import dev.seyfarth.tablericons.TablerIcons
 import dev.seyfarth.tablericons.outlined.AlertCircle
 import dev.seyfarth.tablericons.outlined.Calendar
-import dev.seyfarth.tablericons.outlined.Book
-import dev.seyfarth.tablericons.outlined.DeviceTv
 import dev.seyfarth.tablericons.outlined.Search
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -206,65 +204,10 @@ fun HomeScreenContent(
                 .fillMaxSize()
                 .padding(paddingValues)
         ) {
-            TabRow(
-                selectedTabIndex = selectedTabIndex,
-                containerColor = MaterialTheme.colorScheme.surface,
-                contentColor = MaterialTheme.colorScheme.onSurface,
-                indicator = { tabPositions ->
-                    if (selectedTabIndex < tabPositions.size) {
-                        Box(
-                            Modifier
-                                .tabIndicatorOffset(tabPositions[selectedTabIndex])
-                                .wrapContentSize(Alignment.Center)
-                                .width(120.dp)
-                                .height(responsive.smallPadding)
-                                .background(
-                                    color = MaterialTheme.colorScheme.primary,
-                                    shape = RoundedCornerShape(topStart = responsive.mediumPadding, topEnd = responsive.mediumPadding)
-                                )
-                        )
-                    }
-                }
-            ) {
-                Tab(
-                    selected = selectedTabIndex == 0,
-                    onClick = { selectedTabIndex = 0 },
-                    text = {
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(responsive.mediumSpacing),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(
-                                imageVector = TablerIcons.Outlined.DeviceTv,
-                                contentDescription = null
-                            )
-                            Text(
-                                text = stringResource(Res.string.nav_anime),
-                                style = MaterialTheme.typography.titleMedium
-                            )
-                        }
-                    }
-                )
-                Tab(
-                    selected = selectedTabIndex == 1,
-                    onClick = { selectedTabIndex = 1 },
-                    text = {
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(responsive.mediumSpacing),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(
-                                imageVector = TablerIcons.Outlined.Book,
-                                contentDescription = null
-                            )
-                            Text(
-                                text = stringResource(Res.string.nav_manga),
-                                style = MaterialTheme.typography.titleMedium
-                            )
-                        }
-                    }
-                )
-            }
+            MediaTypeTabRow(
+                selectedIndex = selectedTabIndex,
+                onSelect = { selectedTabIndex = it }
+            )
 
             val showInitialLoading = if (selectedTabIndex == 0) {
                 animeState.isInitialLoading
@@ -350,7 +293,7 @@ private fun AnimeTabContent(
         }
     }
 
-    PullToRefreshBox(
+    ExpressivePullToRefreshBox(
         isRefreshing = state.isRefreshing,
         onRefresh = onRefresh,
         enabled = !state.isLoadingFeaturedAnime && state.featuredAnimeError == null,
@@ -373,7 +316,7 @@ private fun AnimeTabContent(
 
                     AnimatedVisibility(
                         visible = true,
-                        enter = fadeIn(animationSpec = tween(400))
+                        enter = fadeIn(animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec())
                     ) {
                         Row(
                             modifier = Modifier
@@ -384,7 +327,7 @@ private fun AnimeTabContent(
                         ) {
                             Surface(
                                 modifier = Modifier.weight(1f),
-                                shape = RoundedCornerShape(responsive.cornerRadius),
+                                shape = SmoothCornerShape(responsive.cornerRadius),
                                 color = MaterialTheme.colorScheme.surfaceVariant
                             ) {
                                 Row(
@@ -444,14 +387,13 @@ private fun AnimeTabContent(
                 Spacer(modifier = Modifier.height(responsive.mediumSpacing))
                 when {
                     state.isLoadingFeaturedAnime -> {
-                        QuickFilterChipsSkeleton()
+                        QuickActionCardsSkeleton()
                     }
                     else -> {
-                        QuickFilterChips(
-                            onFilterClick = { filter, label ->
-                                navigator?.push(
-                                    SearchScreen(quickFilter = filter)
-                                )
+                        QuickActionCards(
+                            mediaType = CoreMediaType.ANIME,
+                            onActionClick = { filter ->
+                                navigator?.push(SearchBrowseScreen.quick(filter, CoreMediaType.ANIME))
                             }
                         )
                     }
@@ -576,7 +518,7 @@ private fun MangaTabContent(
     val navigator = LocalNavigator.current
     val responsive = ResponsiveTheme.values
 
-    PullToRefreshBox(
+    ExpressivePullToRefreshBox(
         isRefreshing = state.isRefreshing,
         onRefresh = onRefresh,
         enabled = !state.isLoadingFeaturedManga && state.featuredMangaError == null,
@@ -599,7 +541,7 @@ private fun MangaTabContent(
 
                     AnimatedVisibility(
                         visible = true,
-                        enter = fadeIn(animationSpec = tween(400))
+                        enter = fadeIn(animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec())
                     ) {
                         Row(
                             modifier = Modifier
@@ -610,7 +552,7 @@ private fun MangaTabContent(
                         ) {
                             Surface(
                                 modifier = Modifier.weight(1f),
-                                shape = RoundedCornerShape(responsive.cornerRadius),
+                                shape = SmoothCornerShape(responsive.cornerRadius),
                                 color = MaterialTheme.colorScheme.surfaceVariant
                             ) {
                                 Row(
@@ -670,14 +612,13 @@ private fun MangaTabContent(
                 Spacer(modifier = Modifier.height(responsive.mediumSpacing))
                 when {
                     state.isLoadingFeaturedManga -> {
-                        QuickFilterChipsSkeleton()
+                        QuickActionCardsSkeleton()
                     }
                     else -> {
-                        QuickFilterChips(
-                            onFilterClick = { filter, _ ->
-                                navigator?.push(
-                                    SearchScreen(quickFilter = filter)
-                                )
+                        QuickActionCards(
+                            mediaType = CoreMediaType.MANGA,
+                            onActionClick = { filter ->
+                                navigator?.push(SearchBrowseScreen.quick(filter, CoreMediaType.MANGA))
                             }
                         )
                     }
@@ -842,33 +783,17 @@ private fun HomeTopAppBar(
             )
         },
         actions = {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(responsive.smallSpacing),
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(end = responsive.mediumPadding)
-            ) {
+            TopBarButtonGroup(modifier = Modifier.padding(end = responsive.mediumPadding)) {
                 ExpandableSearchChip(
                     isExpanded = isScrolled,
                     onClick = onSearchClick
                 )
-
-                Surface(
+                TopBarIconButton(
+                    icon = TablerIcons.Outlined.Calendar,
+                    contentDescription = "Airing Schedule",
                     onClick = onCalendarClick,
-                    shape = CircleShape,
-                    color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                    modifier = Modifier.size(40.dp)
-                ) {
-                    Box(
-                        contentAlignment = Alignment.Center,
-                        modifier = Modifier.fillMaxSize()
-                    ) {
-                        Icon(
-                            imageVector = TablerIcons.Outlined.Calendar,
-                            contentDescription = "Airing Schedule",
-                            tint = MaterialTheme.colorScheme.onSurface
-                        )
-                    }
-                }
+                    position = TopBarButtonPosition.Trailing
+                )
             }
         },
         colors = TopAppBarDefaults.topAppBarColors(
@@ -884,22 +809,17 @@ private fun ExpandableSearchChip(
     onClick: () -> Unit
 ) {
     val responsive = ResponsiveTheme.values
+    val motion = MaterialTheme.motionScheme
 
     val chipWidth by animateDpAsState(
-        targetValue = if (isExpanded) 100.dp else 40.dp,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessMedium
-        )
+        targetValue = if (isExpanded) 100.dp else TopBarButtonDefaults.GroupItemWidth,
+        animationSpec = motion.defaultSpatialSpec()
     )
 
-    Surface(
+    TopBarButton(
         onClick = onClick,
-        shape = RoundedCornerShape(responsive.cornerRadius + responsive.smallPadding),
-        color = MaterialTheme.colorScheme.surfaceContainerHighest,
-        modifier = Modifier
-            .width(chipWidth)
-            .height(40.dp)
+        position = TopBarButtonPosition.Leading,
+        width = chipWidth
     ) {
         Row(
             modifier = Modifier
@@ -918,12 +838,11 @@ private fun ExpandableSearchChip(
             AnimatedVisibility(
                 visible = isExpanded,
                 enter = expandHorizontally(
-                    animationSpec = spring(
-                        dampingRatio = Spring.DampingRatioMediumBouncy,
-                        stiffness = Spring.StiffnessMedium
-                    )
-                ) + fadeIn(),
-                exit = shrinkHorizontally() + fadeOut()
+                    animationSpec = motion.defaultSpatialSpec()
+                ) + fadeIn(animationSpec = motion.defaultEffectsSpec()),
+                exit = shrinkHorizontally(
+                    animationSpec = motion.defaultSpatialSpec()
+                ) + fadeOut(animationSpec = motion.defaultEffectsSpec())
             ) {
                 Text(
                     text = stringResource(Res.string.search),

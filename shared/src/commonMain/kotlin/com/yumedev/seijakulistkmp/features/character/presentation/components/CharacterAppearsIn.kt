@@ -1,5 +1,6 @@
 package com.yumedev.seijakulistkmp.features.character.presentation.components
 
+import com.yumedev.seijakulistkmp.ui.theme.SmoothCornerShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -73,7 +74,7 @@ private fun MediaAppearanceCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(responsive.cardImageHeight)
-                .clip(RoundedCornerShape(responsive.cornerRadius))
+                .clip(SmoothCornerShape(responsive.cornerRadius))
                 .clickable(onClick = onClick)
         ) {
             AsyncImage(

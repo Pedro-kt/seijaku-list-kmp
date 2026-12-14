@@ -116,7 +116,7 @@ fun WelcomeScreenContent(
             ) {
                 val skipButtonAlpha by animateFloatAsState(
                     targetValue = if (pagerState.currentPage < pages.size - 1) 1f else 0f,
-                    animationSpec = tween(durationMillis = 300),
+                    animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
                     label = "skip_button_alpha"
                 )
 
@@ -427,10 +427,7 @@ private fun PageIndicator(
 
     val width by animateDpAsState(
         targetValue = if (isSelected) responsive.xlargePadding else responsive.mediumSpacing,
-        animationSpec = spring(
-            dampingRatio = 0.7f,
-            stiffness = 300f
-        ),
+        animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
         label = "indicator_width"
     )
 
@@ -439,7 +436,7 @@ private fun PageIndicator(
             MaterialTheme.colorScheme.primary
         else
             MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f),
-        animationSpec = tween(durationMillis = 300),
+        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
         label = "indicator_color"
     )
 

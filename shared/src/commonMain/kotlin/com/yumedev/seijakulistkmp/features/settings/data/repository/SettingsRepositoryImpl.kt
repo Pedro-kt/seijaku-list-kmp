@@ -7,14 +7,16 @@ import com.yumedev.seijakulistkmp.features.settings.domain.model.ThemeMode
 import com.yumedev.seijakulistkmp.features.settings.domain.model.ThemeVariant
 import com.yumedev.seijakulistkmp.features.settings.domain.repository.SettingsRepository
 import com.yumedev.seijakulistkmp.features.tracking.presentation.components.MediaListCardType
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
 class SettingsRepositoryImpl(
-    private val settings: ObservableSettings
+    private val settings: ObservableSettings,
+    flowDispatcher: CoroutineDispatcher? = null
 ) : SettingsRepository {
 
-    private val flowSettings = settings.toFlowSettings()
+    private val flowSettings = flowDispatcher?.let { settings.toFlowSettings(it) } ?: settings.toFlowSettings()
 
     override fun getThemeMode(): Flow<ThemeMode> {
         return flowSettings.getStringFlow(KEY_THEME_MODE, ThemeMode.SYSTEM.name)
@@ -96,6 +98,14 @@ class SettingsRepositoryImpl(
         settings.putBoolean(KEY_AIRING_NOTIFICATIONS, enabled)
     }
 
+    override fun getHapticsEnabled(): Flow<Boolean> {
+        return flowSettings.getBooleanFlow(KEY_HAPTICS_ENABLED, true)
+    }
+
+    override suspend fun setHapticsEnabled(enabled: Boolean) {
+        settings.putBoolean(KEY_HAPTICS_ENABLED, enabled)
+    }
+
     companion object {
         private const val KEY_THEME_MODE = "theme_mode"
         private const val KEY_THEME_VARIANT = "theme_variant"
@@ -103,5 +113,6 @@ class SettingsRepositoryImpl(
         private const val KEY_SFW_MODE = "sfw_mode"
         private const val KEY_CARD_TYPE = "card_type"
         private const val KEY_AIRING_NOTIFICATIONS = "airing_notifications"
+        private const val KEY_HAPTICS_ENABLED = "haptics_enabled"
     }
 }

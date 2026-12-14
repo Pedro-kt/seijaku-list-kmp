@@ -1,8 +1,11 @@
 package com.yumedev.seijakulistkmp.features.home.presentation.components
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.gestures.snapping.SnapPosition
+import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -77,9 +80,15 @@ fun AnimeSection(
             }
         }
 
+        val listState = rememberLazyListState()
         LazyRow(
+            state = listState,
             horizontalArrangement = Arrangement.spacedBy(responsiveValues.spacingBetweenCards),
-            contentPadding = PaddingValues(horizontal = responsiveValues.horizontalPadding)
+            contentPadding = PaddingValues(horizontal = responsiveValues.horizontalPadding),
+            flingBehavior = rememberSnapFlingBehavior(
+                lazyListState = listState,
+                snapPosition = SnapPosition.Start
+            )
         ) {
             items(items) { item ->
                 AnimeCard(

@@ -4,6 +4,8 @@ import androidx.compose.ui.graphics.Color
 
 object DetailFormatters {
 
+    private const val METADATA_SEPARATOR = " · "
+
     fun formatScore(score: Double): String {
         val formatted = (score / 10.0 * 100).toInt() / 100.0
         return formatted.toString().take(4).trimEnd('.')
@@ -24,37 +26,26 @@ object DetailFormatters {
         }
     }
 
-    fun buildMetadataString(
-        year: Int?,
-        format: String?,
-        chapters: Int?,
-        volumes: Int?,
-        episodes: Int?,
-        statusText: String?
-    ): String {
-        return buildList {
-            year?.let { add(it.toString()) }
-            format?.let { add(it) }
-            chapters?.let { add("$it cap") }
-            volumes?.let { add("$it vol") }
-            episodes?.let { add("$it ep") }
-            statusText?.let { add(it) }
-        }.joinToString(" · ")
-    }
+    fun joinMetadata(parts: List<String?>, separator: String = METADATA_SEPARATOR): String =
+        parts.mapNotNull { it?.trim()?.takeIf { part -> part.isNotEmpty() } }.joinToString(separator)
 
-    fun formatNextAiringText(
-        episode: Int,
-        timeUntilAiring: Long,
-        timeMinutesLabel: String,
-        timeHoursLabel: String,
-        timeDaysLabel: String
+    fun secondsUntil(airingAt: Long, nowSeconds: Long): Long = airingAt - nowSeconds
+
+    fun formatCountdown(
+        secondsLeft: Long,
+        daysLabel: String,
+        hoursLabel: String,
+        minutesLabel: String
     ): String {
-        val (timeValue, timeUnit) = when {
-            timeUntilAiring < 3600 -> (timeUntilAiring / 60).toInt() to timeMinutesLabel
-            timeUntilAiring < 86400 -> (timeUntilAiring / 3600).toInt() to timeHoursLabel
-            else -> (timeUntilAiring / 86400).toInt() to timeDaysLabel
+        val totalMinutes = ((secondsLeft + 59) / 60).coerceAtLeast(1)
+        val days = totalMinutes / (60 * 24)
+        val hours = (totalMinutes / 60) % 24
+        val minutes = totalMinutes % 60
+        return when {
+            days > 0 -> joinMetadata(listOf("$days$daysLabel", hours.takeIf { it > 0 }?.let { "$it$hoursLabel" }), " ")
+            hours > 0 -> joinMetadata(listOf("$hours$hoursLabel", minutes.takeIf { it > 0 }?.let { "$it$minutesLabel" }), " ")
+            else -> "$minutes$minutesLabel"
         }
-        return "Ep. $episode en $timeValue$timeUnit"
     }
 
     fun parseHexColor(colorString: String, defaultColor: Color): Color {
@@ -79,34 +70,5 @@ object DetailFormatters {
         } else {
             Color.White
         }
-    }
-
-    fun formatDate(year: Int?, month: Int?, day: Int?): String? {
-        return buildString {
-            day?.let {
-                append(it.toString().padStart(2, '0'))
-                append(" ")
-            }
-            month?.let {
-                val monthName = when (it) {
-                    1 -> "ene"
-                    2 -> "feb"
-                    3 -> "mar"
-                    4 -> "abr"
-                    5 -> "may"
-                    6 -> "jun"
-                    7 -> "jul"
-                    8 -> "ago"
-                    9 -> "sep"
-                    10 -> "oct"
-                    11 -> "nov"
-                    12 -> "dic"
-                    else -> return@let
-                }
-                append(monthName)
-                append(" ")
-            }
-            year?.let { append(it) }
-        }.takeIf { it.isNotBlank() }
     }
 }
