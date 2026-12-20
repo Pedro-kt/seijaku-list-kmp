@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt">
+
+    <aapt:attr name="android:drawable">
+        <vector
+            android:width="240dp"
+            android:height="240dp"
+            android:viewportWidth="512"
+            android:viewportHeight="512">
+            <group
+                android:pivotX="256"
+                android:pivotY="256"
+                android:scaleX="0.65"
+                android:scaleY="0.65">
+
+                <group
+                    android:name="kasagi"
+                    android:translateY="-60">
+                    <path
+                        android:name="kasagiPath"
+                        android:fillAlpha="0"
+                        android:fillColor="@color/splash_torii"
+                        android:pathData="M59.92,92.05 C135.16,131.03 376.84,131.03 452.08,92.05 L436.12,159.31 C351.76,182.11 160.24,182.11 75.88,159.31 Z" />
+                </group>
+
+                <group
+                    android:name="nuki"
+                    android:pivotX="256"
+                    android:pivotY="239.9"
+                    android:scaleX="0">
+                    <path
+                        android:fillColor="@color/splash_torii"
+                        android:pathData="M118.86,217.67 L393.14,217.67 A22.23,22.23 0 0,1 415.37,239.90 A22.23,22.23 0 0,1 393.14,262.13 L118.86,262.13 A22.23,22.23 0 0,1 96.63,239.90 A22.23,22.23 0 0,1 118.86,217.67 Z" />
+                </group>
+
+                <group
+                    android:name="pillars"
+                    android:pivotX="256"
+                    android:pivotY="418.09"
+                    android:scaleY="0">
+                    <path
+                        android:fillColor="@color/splash_torii"
+                        android:pathData="M166.97,149.05 L187.71,149.05 A14.82,14.82 0 0,1 202.53,163.87 L202.53,403.27 A14.82,14.82 0 0,1 187.71,418.09 L166.97,418.09 A14.82,14.82 0 0,1 152.15,403.27 L152.15,163.87 A14.82,14.82 0 0,1 166.97,149.05 Z" />
+                    <path
+                        android:fillColor="@color/splash_torii"
+                        android:pathData="M324.29,149.05 L345.03,149.05 A14.82,14.82 0 0,1 359.85,163.87 L359.85,403.27 A14.82,14.82 0 0,1 345.03,418.09 L324.29,418.09 A14.82,14.82 0 0,1 309.47,403.27 L309.47,163.87 A14.82,14.82 0 0,1 324.29,149.05 Z" />
+                </group>
+
+                <group
+                    android:name="banner"
+                    android:pivotX="256"
+                    android:pivotY="264.19"
+                    android:rotation="14"
+                    android:translateY="-24">
+                    <path
+                        android:name="cordPath"
+                        android:fillAlpha="0"
+                        android:fillColor="@color/splash_torii"
+                        android:pathData="M251.83,264.19 L260.17,264.19 L260.17,300.35 L251.83,300.35 Z" />
+                    <path
+                        android:name="bannerPath"
+                        android:fillAlpha="0"
+                        android:fillColor="@color/splash_banner"
+                        android:pathData="M211.49,297.56 L300.51,297.56 L300.51,419.95 L256.00,386.58 L211.49,419.95 Z" />
+                </group>
+            </group>
+        </vector>
+    </aapt:attr>
+
+    <target android:name="pillars">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:duration="290"
+                android:interpolator="@android:interpolator/fast_out_slow_in"
+                android:propertyName="scaleY"
+                android:valueFrom="0"
+                android:valueTo="1"
+                android:valueType="floatType" />
+        </aapt:attr>
+    </target>
+
+    <target android:name="kasagi">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:duration="280"
+                android:interpolator="@android:interpolator/decelerate_cubic"
+                android:propertyName="translateY"
+                android:startOffset="140"
+                android:valueFrom="-60"
+                android:valueTo="0"
+                android:valueType="floatType" />
+        </aapt:attr>
+    </target>
+
+    <target android:name="kasagiPath">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:duration="140"
+                android:interpolator="@android:interpolator/linear"
+                android:propertyName="fillAlpha"
+                android:startOffset="140"
+                android:valueFrom="0"
+                android:valueTo="1"
+                android:valueType="floatType" />
+        </aapt:attr>
+    </target>
+
+    <target android:name="nuki">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:duration="210"
+                android:interpolator="@android:interpolator/fast_out_slow_in"
+                android:propertyName="scaleX"
+                android:startOffset="270"
+                android:valueFrom="0"
+                android:valueTo="1"
+                android:valueType="floatType" />
+        </aapt:attr>
+    </target>
+
+    <target android:name="banner">
+        <aapt:attr name="android:animation">
+            <set android:ordering="together">
+                <objectAnimator
+                    android:duration="270"
+                    android:interpolator="@android:interpolator/overshoot"
+                    android:propertyName="rotation"
+                    android:startOffset="430"
+                    android:valueFrom="14"
+                    android:valueTo="0"
+                    android:valueType="floatType" />
+                <objectAnimator
+                    android:duration="210"
+                    android:interpolator="@android:interpolator/decelerate_cubic"
+                    android:propertyName="translateY"
+                    android:startOffset="430"
+                    android:valueFrom="-24"
+                    android:valueTo="0"
+                    android:valueType="floatType" />
+            </set>
+        </aapt:attr>
+    </target>
+
+    <target android:name="cordPath">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:duration="110"
+                android:interpolator="@android:interpolator/linear"
+                android:propertyName="fillAlpha"
+                android:startOffset="430"
+                android:valueFrom="0"
+                android:valueTo="1"
+                android:valueType="floatType" />
+        </aapt:attr>
+    </target>
+
+    <target android:name="bannerPath">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:duration="110"
+                android:interpolator="@android:interpolator/linear"
+                android:propertyName="fillAlpha"
+                android:startOffset="430"
+                android:valueFrom="0"
+                android:valueTo="1"
+                android:valueType="floatType" />
+        </aapt:attr>
+    </target>
+</animated-vector>

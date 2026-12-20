@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Splash Screen Colors -->
     <color name="splash_background">#9DAFF5</color>
     <color name="splash_icon_background">#9DAFF5</color>
+    <color name="splash_torii">#1B2342</color>
+    <color name="splash_banner">#E2557A</color>
 </resources>
