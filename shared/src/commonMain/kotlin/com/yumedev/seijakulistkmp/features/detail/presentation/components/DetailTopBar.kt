@@ -1,25 +1,39 @@
 package com.yumedev.seijakulistkmp.features.detail.presentation.components
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.yumedev.seijakulistkmp.core.haptics.LocalAppHaptics
 import com.yumedev.seijakulistkmp.ui.components.CollapsingTopBar
+import com.yumedev.seijakulistkmp.ui.components.TopBarButton
 import com.yumedev.seijakulistkmp.ui.components.TopBarButtonGroup
 import com.yumedev.seijakulistkmp.ui.components.TopBarButtonPosition
 import com.yumedev.seijakulistkmp.ui.components.TopBarIconButton
 import dev.seyfarth.tablericons.TablerIcons
+import dev.seyfarth.tablericons.filled.Star
 import dev.seyfarth.tablericons.outlined.ArrowLeft
 import dev.seyfarth.tablericons.outlined.Share
 import dev.seyfarth.tablericons.outlined.Star
+import org.jetbrains.compose.resources.stringResource
+import seijakulistkmp.shared.generated.resources.Res
+import seijakulistkmp.shared.generated.resources.detail_favorite_title_add
+import seijakulistkmp.shared.generated.resources.detail_favorite_title_remove
 
 private const val DETAIL_TITLE_MAX_LINES = 3
 private const val EXPANDED_BACKGROUND_ALPHA = 0.5f
+private const val FAVORITE_ICON_INITIAL_SCALE = 0.6f
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -87,21 +101,45 @@ private fun DetailActions(
     val haptics = LocalAppHaptics.current
 
     TopBarButtonGroup(modifier = Modifier.padding(end = 8.dp)) {
-        TopBarIconButton(
-            icon = TablerIcons.Outlined.Star,
-            contentDescription = "Favorite",
+        TopBarButton(
             onClick = {
                 haptics.toggle(!isFavorite)
                 onFavoriteClick()
             },
-            position = TopBarButtonPosition.Leading,
-            contentColor = if (isFavorite) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
-        )
+            position = TopBarButtonPosition.Leading
+        ) {
+            FavoriteStarIcon(isFavorite = isFavorite)
+        }
         TopBarIconButton(
             icon = TablerIcons.Outlined.Share,
             contentDescription = "Share",
             onClick = onShareClick,
             position = TopBarButtonPosition.Trailing
+        )
+    }
+}
+
+@Composable
+private fun FavoriteStarIcon(isFavorite: Boolean) {
+    val motion = MaterialTheme.motionScheme
+    val description = stringResource(
+        if (isFavorite) Res.string.detail_favorite_title_remove else Res.string.detail_favorite_title_add
+    )
+
+    AnimatedContent(
+        targetState = isFavorite,
+        transitionSpec = {
+            (scaleIn(motion.fastSpatialSpec(), initialScale = FAVORITE_ICON_INITIAL_SCALE) +
+                fadeIn(motion.fastEffectsSpec())) togetherWith
+                fadeOut(motion.fastEffectsSpec())
+        },
+        contentAlignment = Alignment.Center,
+        label = "favoriteStar"
+    ) { favorite ->
+        Icon(
+            imageVector = if (favorite) TablerIcons.Filled.Star else TablerIcons.Outlined.Star,
+            contentDescription = description,
+            tint = if (favorite) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
         )
     }
 }

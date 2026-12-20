@@ -407,6 +407,8 @@
     <string name="detail_trailer">Tráiler</string>
     <string name="detail_favorite_episode">Marcar como favorito</string>
     <string name="detail_unfavorite_episode">Quitar de favoritos</string>
+    <string name="detail_favorite_title_add">Agregar a favoritos</string>
+    <string name="detail_favorite_title_remove">Quitar de favoritos</string>
 
     <!-- Detail Errors -->
     <string name="detail_error_status_change">No se puede cambiar a este estado mientras el medio está %1$s</string>

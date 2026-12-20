@@ -407,6 +407,8 @@
     <string name="detail_trailer">Trailer</string>
     <string name="detail_favorite_episode">Mark as favorite</string>
     <string name="detail_unfavorite_episode">Remove from favorites</string>
+    <string name="detail_favorite_title_add">Add to favorites</string>
+    <string name="detail_favorite_title_remove">Remove from favorites</string>
 
     <!-- Detail Errors -->
     <string name="detail_error_status_change">Cannot change to this status while media is %1$s</string>
