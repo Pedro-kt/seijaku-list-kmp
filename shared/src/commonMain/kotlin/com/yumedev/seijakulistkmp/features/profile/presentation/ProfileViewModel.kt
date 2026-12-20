@@ -7,9 +7,12 @@ import com.yumedev.seijakulistkmp.core.domain.model.Result
 import com.yumedev.seijakulistkmp.core.featureflags.AchievementsFeatureFlag
 import com.yumedev.seijakulistkmp.features.achievements.domain.usecases.ObserveAchievementsSummaryUseCase
 import com.yumedev.seijakulistkmp.features.auth.domain.usecase.GetCurrentUserUseCase
+import com.yumedev.seijakulistkmp.features.detail.domain.model.MediaType as DetailMediaType
+import com.yumedev.seijakulistkmp.features.detail.domain.usecase.CompleteFavoriteMediaMetadataUseCase
 import com.yumedev.seijakulistkmp.features.detail.domain.usecase.DeleteFavoriteEpisodeUseCase
 import com.yumedev.seijakulistkmp.features.detail.domain.usecase.GetAllFavoriteEpisodesUseCase
 import com.yumedev.seijakulistkmp.features.detail.domain.usecase.ObserveAllFavoriteEpisodesUseCase
+import com.yumedev.seijakulistkmp.features.detail.domain.usecase.ObserveFavoriteMediaListUseCase
 import com.yumedev.seijakulistkmp.features.detail.domain.usecase.UpdateFavoriteEpisodeUseCase
 import com.yumedev.seijakulistkmp.features.profile.domain.repository.ProfileRepository
 import com.yumedev.seijakulistkmp.features.profile.domain.usecase.EnsureLocalProfileExistsUseCase
@@ -49,6 +52,8 @@ class ProfileViewModel(
     private val mediaListDao: com.yumedev.seijakulistkmp.features.tracking.data.local.dao.MediaListDao,
     private val observeAchievementsSummary: ObserveAchievementsSummaryUseCase,
     private val achievementsFeatureFlag: AchievementsFeatureFlag,
+    private val observeFavoriteMediaList: ObserveFavoriteMediaListUseCase,
+    private val completeFavoriteMediaMetadata: CompleteFavoriteMediaMetadataUseCase,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ProfileUiState())
@@ -58,6 +63,7 @@ class ProfileViewModel(
         loadProfile()
         loadStats()
         loadFavorites()
+        loadFavoriteTitles()
         loadFavoriteEpisodes()
         loadAchievementsData()
         observeAuthState()
@@ -145,6 +151,28 @@ class ProfileViewModel(
                     _uiState.update { it.copy(favoriteManga = favorites) }
                 }
             } catch (e: Exception) {
+            }
+        }
+    }
+
+    private fun loadFavoriteTitles() {
+        viewModelScope.launch {
+            observeFavoriteMediaList(DetailMediaType.ANIME)
+                .catch { emit(emptyList()) }
+                .collect { favorites -> _uiState.update { it.copy(favoriteAnimeTitles = favorites) } }
+        }
+        viewModelScope.launch {
+            observeFavoriteMediaList(DetailMediaType.MANGA)
+                .catch { emit(emptyList()) }
+                .collect { favorites -> _uiState.update { it.copy(favoriteMangaTitles = favorites) } }
+        }
+        viewModelScope.launch {
+            try {
+                completeFavoriteMediaMetadata()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                return@launch
             }
         }
     }

@@ -55,6 +55,7 @@ class UserRemoteDataDeletionDataSource {
         val USER_SUBCOLLECTIONS = listOf(
             "mediaList",
             "favoriteEpisodes",
+            "favoriteMedia",
             "achievements",
             "user_level",
             "animes"

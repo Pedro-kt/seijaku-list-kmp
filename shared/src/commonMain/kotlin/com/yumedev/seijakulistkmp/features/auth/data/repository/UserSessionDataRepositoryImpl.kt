@@ -13,6 +13,7 @@ import com.yumedev.seijakulistkmp.features.detail.data.local.entity.FavoriteEpis
 import com.yumedev.seijakulistkmp.features.detail.data.mapper.toDomain
 import com.yumedev.seijakulistkmp.features.detail.data.remote.FirestoreFavoriteEpisodeDataSource
 import com.yumedev.seijakulistkmp.features.detail.data.remote.mapper.toDto
+import com.yumedev.seijakulistkmp.features.detail.domain.repository.FavoriteMediaRepository
 import com.yumedev.seijakulistkmp.features.profile.domain.repository.ProfileRepository
 import com.yumedev.seijakulistkmp.features.tracking.data.sync.MediaListSyncScheduler
 import kotlinx.coroutines.CancellationException
@@ -33,7 +34,8 @@ class UserSessionDataRepositoryImpl(
     private val cloudPendingWritesMonitor: CloudPendingWritesMonitor,
     private val settings: Settings,
     private val achievementsCloudSync: AchievementsCloudSync,
-    private val achievementsWriteLock: AchievementsWriteLock
+    private val achievementsWriteLock: AchievementsWriteLock,
+    private val favoriteMediaRepository: FavoriteMediaRepository
 ) : UserSessionDataRepository {
 
     override suspend fun uploadPendingChanges(): Int {
@@ -44,6 +46,7 @@ class UserSessionDataRepositoryImpl(
                 launch { syncScheduler.flush() }
                 launch { uploadPendingFavorites(user.uid) }
                 launch { uploadPendingAchievements(user.uid) }
+                launch { uploadPendingFavoriteMedia() }
             }
             awaitCloudPendingWrites()
             true
@@ -51,7 +54,8 @@ class UserSessionDataRepositoryImpl(
 
         val localPending = syncScheduler.pendingCount() +
             favoriteEpisodeDao.getUnsyncedByUser(user.uid).size +
-            achievementsCloudSync.pendingCount(user.uid)
+            achievementsCloudSync.pendingCount(user.uid) +
+            favoriteMediaRepository.pendingCount()
         return if (allWritesConfirmed) localPending else maxOf(localPending, 1)
     }
 
@@ -92,6 +96,16 @@ class UserSessionDataRepositoryImpl(
     private suspend fun uploadPendingAchievements(uid: String) {
         try {
             achievementsCloudSync.sync(uid)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            return
+        }
+    }
+
+    private suspend fun uploadPendingFavoriteMedia() {
+        try {
+            favoriteMediaRepository.uploadPending()
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {

@@ -76,6 +76,9 @@ import com.yumedev.seijakulistkmp.core.utils.rememberFilePicker
 import com.yumedev.seijakulistkmp.core.utils.rememberToastManager
 import com.yumedev.seijakulistkmp.features.profile.domain.model.UserProfile
 import com.yumedev.seijakulistkmp.features.detail.domain.model.FavoriteEpisode
+import com.yumedev.seijakulistkmp.features.detail.domain.model.FavoriteMedia
+import com.yumedev.seijakulistkmp.features.detail.presentation.DetailScreen
+import com.yumedev.seijakulistkmp.features.profile.presentation.components.ProfileFavoriteTitlesSection
 import com.yumedev.seijakulistkmp.features.profile.presentation.components.AchievementsBadge
 import com.yumedev.seijakulistkmp.features.profile.presentation.components.EditFavoriteEpisodeBottomSheet
 import com.yumedev.seijakulistkmp.features.profile.presentation.components.FavoriteEpisodesSection
@@ -189,6 +192,9 @@ class ProfileScreen : Screen {
             onEpisodeFavoriteClick = { episode ->
                 selectedEpisode = episode
             },
+            onFavoriteTitleClick = { favorite ->
+                navigator.push(DetailScreen(favorite.id, favorite.type))
+            },
             onToggleEpisodesSearch = viewModel::onToggleEpisodesSearch,
             onEpisodesSearchQueryChange = viewModel::onEpisodesSearchQueryChange,
             onEpisodesSortChange = viewModel::onEpisodesSortChange,
@@ -239,6 +245,7 @@ fun ProfileScreenContent(
     onRemoveFavorite: (Int) -> Unit,
     onReorderFavorites: (Int, Int, Boolean) -> Unit,
     onEpisodeFavoriteClick: (FavoriteEpisode) -> Unit,
+    onFavoriteTitleClick: (FavoriteMedia) -> Unit,
     onToggleEpisodesSearch: () -> Unit,
     onEpisodesSearchQueryChange: (String) -> Unit,
     onEpisodesSortChange: (com.yumedev.seijakulistkmp.features.profile.presentation.model.EpisodeSortOption) -> Unit,
@@ -276,6 +283,8 @@ fun ProfileScreenContent(
                     mangaStats = uiState.mangaStats,
                     favoriteAnime = uiState.favoriteAnime,
                     favoriteManga = uiState.favoriteManga,
+                    favoriteAnimeTitles = uiState.favoriteAnimeTitles,
+                    favoriteMangaTitles = uiState.favoriteMangaTitles,
                     favoriteEpisodes = uiState.favoriteEpisodes,
                     groupedFavoriteEpisodes = uiState.groupedFavoriteEpisodes,
                     isFavoriteEpisodesLoading = uiState.isFavoriteEpisodesLoading,
@@ -301,6 +310,7 @@ fun ProfileScreenContent(
                     },
                     onReorderFavorites = onReorderFavorites,
                     onEpisodeFavoriteClick = onEpisodeFavoriteClick,
+                    onFavoriteTitleClick = onFavoriteTitleClick,
                     onToggleEpisodesSearch = onToggleEpisodesSearch,
                     onEpisodesSearchQueryChange = onEpisodesSearchQueryChange,
                     onEpisodesSortChange = onEpisodesSortChange,
@@ -378,6 +388,8 @@ fun ProfileContent(
     mangaStats: MediaListStats?,
     favoriteAnime: List<com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListEntry>,
     favoriteManga: List<com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListEntry>,
+    favoriteAnimeTitles: List<FavoriteMedia>,
+    favoriteMangaTitles: List<FavoriteMedia>,
     favoriteEpisodes: List<com.yumedev.seijakulistkmp.features.detail.domain.model.FavoriteEpisode>,
     groupedFavoriteEpisodes: List<com.yumedev.seijakulistkmp.features.profile.presentation.model.AnimeGroup>,
     isFavoriteEpisodesLoading: Boolean,
@@ -401,6 +413,7 @@ fun ProfileContent(
     onFavoriteClick: (com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListEntry) -> Unit,
     onReorderFavorites: (Int, Int, Boolean) -> Unit,
     onEpisodeFavoriteClick: (FavoriteEpisode) -> Unit,
+    onFavoriteTitleClick: (FavoriteMedia) -> Unit,
     onToggleEpisodesSearch: () -> Unit,
     onEpisodesSearchQueryChange: (String) -> Unit,
     onEpisodesSortChange: (com.yumedev.seijakulistkmp.features.profile.presentation.model.EpisodeSortOption) -> Unit,
@@ -514,6 +527,14 @@ fun ProfileContent(
                     modifier = Modifier.fillMaxWidth()
                 )
 
+                Spacer(modifier = Modifier.height(responsive.xlargePadding))
+
+                ProfileFavoriteTitlesSection(
+                    favorites = if (isAnime) favoriteAnimeTitles else favoriteMangaTitles,
+                    isAnime = isAnime,
+                    onFavoriteClick = onFavoriteTitleClick,
+                    modifier = Modifier.fillMaxWidth()
+                )
 
                 if (isAnime) {
                     Spacer(modifier = Modifier.height(responsive.xlargePadding))

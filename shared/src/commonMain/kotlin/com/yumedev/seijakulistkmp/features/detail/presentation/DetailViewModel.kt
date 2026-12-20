@@ -249,7 +249,7 @@ class DetailViewModel(
         val favorite = !isTitleFavorite.value
         isTitleFavorite.value = favorite
         applicationScope.launch {
-            setFavoriteMediaUseCase(detail.id, detail.type, favorite)
+            setFavoriteMediaUseCase(detail.id, detail.type, favorite, detail.title, detail.coverImageUrl)
         }
     }
 

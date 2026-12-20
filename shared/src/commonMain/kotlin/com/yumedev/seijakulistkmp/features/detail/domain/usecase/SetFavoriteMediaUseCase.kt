@@ -6,6 +6,11 @@ import com.yumedev.seijakulistkmp.features.detail.domain.repository.FavoriteMedi
 class SetFavoriteMediaUseCase(
     private val repository: FavoriteMediaRepository
 ) {
-    suspend operator fun invoke(id: Int, type: MediaType, favorite: Boolean) =
-        repository.setFavorite(id, type, favorite)
+    suspend operator fun invoke(
+        id: Int,
+        type: MediaType,
+        favorite: Boolean,
+        title: String?,
+        coverImageUrl: String?
+    ) = repository.setFavorite(id, type, favorite, title, coverImageUrl)
 }

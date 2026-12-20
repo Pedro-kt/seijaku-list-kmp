@@ -219,3 +219,11 @@ val MIGRATION_16_17 = object : Migration(16, 17) {
         )
     }
 }
+
+val MIGRATION_17_18 = object : Migration(17, 18) {
+    override suspend fun migrate(connection: SQLiteConnection) {
+        connection.execSQL("ALTER TABLE favorite_media ADD COLUMN title TEXT DEFAULT NULL")
+        connection.execSQL("ALTER TABLE favorite_media ADD COLUMN cover_image_url TEXT DEFAULT NULL")
+        connection.execSQL("ALTER TABLE favorite_media ADD COLUMN synced_at INTEGER DEFAULT NULL")
+    }
+}

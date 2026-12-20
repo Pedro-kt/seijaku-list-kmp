@@ -407,6 +407,8 @@
     <string name="detail_trailer">Trailer</string>
     <string name="detail_favorite_episode">Mark as favorite</string>
     <string name="detail_unfavorite_episode">Remove from favorites</string>
+    <string name="detail_favorite_title_add">Add to favorites</string>
+    <string name="detail_favorite_title_remove">Remove from favorites</string>
 
     <!-- Detail Errors -->
     <string name="detail_error_status_change">Cannot change to this status while media is %1$s</string>
@@ -564,6 +566,10 @@
     <string name="profile_add_banner">Add banner</string>
     <string name="profile_top_anime">Top 5 Anime</string>
     <string name="profile_top_manga">Top 5 Manga</string>
+    <string name="profile_favorite_titles_anime">Favorite anime</string>
+    <string name="profile_favorite_titles_manga">Favorite manga</string>
+    <string name="profile_favorite_titles_anime_empty">You don't have any favorite anime yet.\nTap the star in an anime's detail view to add it here.</string>
+    <string name="profile_favorite_titles_manga_empty">You don't have any favorite manga yet.\nTap the star in a manga's detail view to add it here.</string>
     <string name="profile_favorite_episodes_title">Favorite Episodes</string>
     <string name="profile_favorite_episodes_empty">You don't have any favorite episodes yet.\nMark your favorite episodes from the anime detail view.</string>
     <string name="profile_favorite_episode_edit_title">Edit Favorite Episode</string>
