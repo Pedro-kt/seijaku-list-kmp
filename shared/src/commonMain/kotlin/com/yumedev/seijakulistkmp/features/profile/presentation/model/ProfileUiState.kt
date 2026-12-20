@@ -2,6 +2,7 @@ package com.yumedev.seijakulistkmp.features.profile.presentation.model
 
 import com.yumedev.seijakulistkmp.features.achievements.domain.models.UserLevel
 import com.yumedev.seijakulistkmp.features.detail.domain.model.FavoriteEpisode
+import com.yumedev.seijakulistkmp.features.detail.domain.model.FavoriteMedia
 import com.yumedev.seijakulistkmp.features.profile.domain.model.UserProfile
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListEntry
 import com.yumedev.seijakulistkmp.features.tracking.domain.model.MediaListStats
@@ -12,6 +13,8 @@ data class ProfileUiState(
     val mangaStats: MediaListStats? = null,
     val favoriteAnime: List<MediaListEntry> = emptyList(),
     val favoriteManga: List<MediaListEntry> = emptyList(),
+    val favoriteAnimeTitles: List<FavoriteMedia> = emptyList(),
+    val favoriteMangaTitles: List<FavoriteMedia> = emptyList(),
     val favoriteEpisodes: List<FavoriteEpisode> = emptyList(),
     val isFavoriteEpisodesLoading: Boolean = false,
     val selectedTab: Int = 0,

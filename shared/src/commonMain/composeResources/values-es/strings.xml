@@ -556,6 +556,10 @@
     <string name="profile_add_banner">Añadir banner</string>
     <string name="profile_top_anime">Top 5 Anime</string>
     <string name="profile_top_manga">Top 5 Manga</string>
+    <string name="profile_favorite_titles_anime">Animes favoritos</string>
+    <string name="profile_favorite_titles_manga">Mangas favoritos</string>
+    <string name="profile_favorite_titles_anime_empty">Aún no tienes animes favoritos.\nToca la estrella en el detalle de un anime para agregarlo aquí.</string>
+    <string name="profile_favorite_titles_manga_empty">Aún no tienes mangas favoritos.\nToca la estrella en el detalle de un manga para agregarlo aquí.</string>
     <string name="profile_favorite_episodes_title">Episodios Favoritos</string>
     <string name="profile_favorite_episodes_empty">Aún no tienes episodios favoritos.\nMarca tus episodios favoritos desde la vista de detalle de un anime.</string>
     <string name="profile_favorite_episode_edit_title">Editar Episodio Favorito</string>
