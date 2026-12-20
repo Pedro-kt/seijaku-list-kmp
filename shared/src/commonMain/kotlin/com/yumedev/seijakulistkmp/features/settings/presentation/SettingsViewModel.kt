@@ -17,6 +17,7 @@ import com.yumedev.seijakulistkmp.features.auth.domain.usecase.ReauthenticateUse
 import com.yumedev.seijakulistkmp.features.auth.domain.usecase.GetCurrentUserUseCase
 import com.yumedev.seijakulistkmp.features.auth.domain.usecase.LogoutUseCase
 import com.yumedev.seijakulistkmp.features.detail.domain.usecase.SyncFavoriteEpisodesWithFirestoreUseCase
+import com.yumedev.seijakulistkmp.features.detail.domain.usecase.SyncFavoriteMediaWithFirestoreUseCase
 import com.yumedev.seijakulistkmp.features.profile.domain.usecase.GetCurrentProfileUseCase
 import com.yumedev.seijakulistkmp.features.profile.domain.usecase.SyncProfileWithFirestoreUseCase
 import com.yumedev.seijakulistkmp.features.settings.domain.model.LanguageMode
@@ -89,6 +90,7 @@ class SettingsViewModel(
     private val deleteAccountUseCase: DeleteAccountUseCase,
     private val getHapticsEnabledUseCase: GetHapticsEnabledUseCase,
     private val setHapticsEnabledUseCase: SetHapticsEnabledUseCase,
+    private val syncFavoriteMediaWithFirestoreUseCase: SyncFavoriteMediaWithFirestoreUseCase,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(SettingsUiState())
@@ -266,6 +268,7 @@ class SettingsViewModel(
                 syncProfileWithFirestoreUseCase()
                 syncMediaListWithFirestoreUseCase()
                 syncFavoriteEpisodesWithFirestoreUseCase()
+                syncFavoriteMediaWithFirestoreUseCase()
 
                 _state.update { it.copy(
                     isSyncing = false,

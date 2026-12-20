@@ -9,6 +9,7 @@ import com.yumedev.seijakulistkmp.features.achievements.domain.usecases.SyncAchi
 import com.yumedev.seijakulistkmp.features.auth.domain.model.AuthError
 import com.yumedev.seijakulistkmp.features.auth.domain.usecase.*
 import com.yumedev.seijakulistkmp.features.detail.domain.usecase.SyncFavoriteEpisodesWithFirestoreUseCase
+import com.yumedev.seijakulistkmp.features.detail.domain.usecase.SyncFavoriteMediaWithFirestoreUseCase
 import com.yumedev.seijakulistkmp.features.profile.domain.usecase.SyncProfileWithFirestoreUseCase
 import com.yumedev.seijakulistkmp.features.tracking.domain.usecase.SyncMediaListWithFirestoreUseCase
 import kotlinx.coroutines.channels.Channel
@@ -29,6 +30,7 @@ class AuthViewModel(
     private val syncFavoriteEpisodesWithFirestore: SyncFavoriteEpisodesWithFirestoreUseCase,
     private val syncAchievementsWithFirestore: SyncAchievementsWithFirestoreUseCase,
     private val analyticsManager: AnalyticsManager,
+    private val syncFavoriteMediaWithFirestore: SyncFavoriteMediaWithFirestoreUseCase,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(AuthState())
@@ -304,6 +306,7 @@ class AuthViewModel(
             runSync(flow, "media_list", printStackTrace) { syncMediaListWithFirestore() },
             runSync(flow, "favorite_episodes", printStackTrace) { syncFavoriteEpisodesWithFirestore() },
             runSync(flow, "achievements", printStackTrace) { syncAchievementsWithFirestore() },
+            runSync(flow, "favorite_media", printStackTrace) { syncFavoriteMediaWithFirestore() },
         ).count { !it }
     }
 
